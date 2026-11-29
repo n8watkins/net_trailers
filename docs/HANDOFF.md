@@ -1,84 +1,83 @@
 # NetTrailers handoff
 
-## Current state and open work (2026-10-27): start here
+## Current state and open work (2026-11-29): start here
 
 This section is the entry point for a fresh session.
 Where older docs disagree with it, this section wins.
 
 ### What this is and where it lives
 
-NetTrailers is a Netflix-style movie and TV discovery app: TMDB browsing and trailers, Gemini-powered smart search, collections, rankings, polls and notifications.
-Stack: Next.js 16, React 19, Turso (libSQL) with Drizzle, Auth.js (magic link only since 2026-11-10), Sentry, Tailwind 4 plus MUI.
-Live at https://net-trailers.n8builds.dev (Cloudflare Worker; every push to `main` deploys). 2026-11-10: Turnstile on sign-in, a nonce-based CSP, no account cap, email through Cloudflare Email Service; the owner's remaining Vercel steps are in DEPLOYMENT.md, "Moving off Vercel".
-2026-11-03: the app also runs on Cloudflare Workers (DEPLOYMENT.md), on the same Turso database; uploads are in R2, the crons are Cron Triggers (off until Vercel is turned off), and Cloudflare Web Analytics replaces Vercel Analytics.
-The owner's remaining steps for the move are in DEPLOYMENT.md, "Moving off Vercel".
-The address is `net-trailers.n8builds.dev` (a Workers custom domain); the old `nettrailers.n8builds.dev` 301s there, and the workers.dev address is off.
-Setup and features: `README.md`; architecture and conventions for agents: `CLAUDE.md`; deploy and env vars: `DEPLOYMENT.md`; AI endpoints: `docs/gemini-api-usage.md`.
+NetTrailers is a Netflix-style movie and TV discovery app: TMDB browsing and trailers, Gemini-powered smart search, collections, rankings, threads, polls and notifications.
+Stack: Next.js 16, React 19, Turso (libSQL) with Drizzle, Auth.js (email magic link, Turnstile on the form), Sentry, Tailwind 4 plus MUI.
+Live at https://net-trailers.n8builds.dev, a Cloudflare Worker built with the OpenNext adapter.
+The old addresses `nettrailers.n8builds.dev` and `net-trailers.vercel.app` both redirect there.
+The repo is public: `n8watkins/net_trailers`.
 
-### Status today
+Where to read more:
 
-- The site is up (HTTP 200; the first response took about 6 seconds in the audit and 2.9 seconds on 2026-10-27).
-- The last change that reached production is from June 2026 (the Firebase to Turso migration, PR #2).
-  PR #3 (MIT license) and PR #4 (plain hyphens instead of em dashes) are merged but **not live yet**: Vercel refused both builds with "Deployment rate limited - retry in 24 hours".
-  The next push to `main` after the limit lifts deploys them.
-- PR #5 (switch every AI feature to `gemini-3.5-flash-lite`) is **open on purpose** until a new Gemini key exists.
-- The repo has no GitHub Actions CI.
-  Before merging, run `npx tsc --noEmit`, `npx eslint .`, `npx jest --ci` and `npx next build` locally.
-  On 2026-10-27 all four passed (lint: 0 errors, 340 warnings; tests: 283 passed, 18 skipped).
-- Two stray hosting integrations report failures on every push, and neither serves the app:
-  GitHub Pages (`pages-build-deployment`, failing its build) and a Netlify site (`silly-palmier-862249`, "Deploy Preview failed").
-  The owner should switch both off; agents must not change hosting settings.
-- Analytics go to the n8builds.dev GA4 property (`NEXT_PUBLIC_GA_MEASUREMENT_ID`, `G-JZQGKY9Q37`, loaded behind the n8builds.dev consent rules by `lib/consent.ts` and `components/utility/Analytics.tsx`) plus Cloudflare Web Analytics (`components/utility/WebAnalytics.tsx`, once its token is set).
-  The owner may later unify it with the other n8builds properties.
+- Setup and features: `README.md`.
+- Architecture and conventions for agents: `CLAUDE.md`.
+- Deploying, configuration, secrets by name, logs and rollback: `DEPLOYMENT.md`.
+- Commit messages, pull requests and releases: `RELEASING.md`.
+- AI endpoints: `docs/gemini-api-usage.md`.
+
+### How changes land
+
+- Every change goes through a pull request; a pre-push hook blocks pushing to `main`.
+- Commit messages are Conventional Commits, checked by a hook and by the `Commit messages` workflow.
+  `feat` and `fix` subjects become the public changelog, so write them as patch notes for users.
+- CI (`.github/workflows/ci.yml`) runs type check, lint, Jest, the Worker build and its checks, and Playwright end-to-end tests.
+  `Security scan` runs the OSV and secret checks.
+- Every push to `main` deploys to production (`deploy.yml`), then checks the deployment.
+- Dependabot opens grouped update pull requests.
+  `auto-merge.yml` merges patch updates once checks pass and minor updates after they have been open 3 days.
+- Releases are cut by release-kit (`npm run release`, or the Monday release train); never edit `CHANGELOG.md`, bump versions or tag by hand.
+- Put worktrees in `~/n8builds/worktrees/net_trailers-<branch>` and remove them when the pull request merges.
+
+### Status on 2026-11-29
+
+- The site is up; the home page answered in about 1 second.
+- The latest release is v1.7.0 (2026-11-27).
+- `main` is green and there are no open Dependabot alerts.
+- `/api/health/ai` reports `ok`, so the Gemini key on the Worker works.
+- The three crons run on the Worker (`CRONS_ENABLED` is `"true"` in `wrangler.jsonc`); Vercel only redirects.
+- Lint: 0 errors, 258 warnings, almost all `@typescript-eslint/no-explicit-any`.
+- Checked in a real browser at 390 and 1440 pixels wide: no sideways scroll and no console errors on the home page, a title window, smart search, community, changelog and security pages.
 
 ### Open problems, highest first
 
-1. **Security, HIGH: `next` 16.2.7 has known critical advisories on a live public site.**
-   GitHub's advisory database (checked 2026-10-27) lists 5 critical, 6 high, 8 moderate and 1 low advisories for the locked `next` 16.2.7, including unauthenticated remote code execution through `use cache`, Image Optimization and `next/og`.
-   All are fixed in `next` 16.4.1 and later.
-   `npm audit --omit=dev` reports 31 production advisories in total (5 critical, 16 high), also covering `next-auth`/`@auth/core`, `@sentry/nextjs`, `@vercel/blob`, `@tiptap/*`, `zod` and others.
-   Reproduce: `npm ls next` shows 16.2.7; `npm audit --omit=dev`.
-   Fix: upgrade `next` and `eslint-config-next` to the latest 16.x (16.4.3 on 2026-10-27), then `npm audit fix` for the rest without `--force`, then lint, type check, tests, `next build`, merge, and check the live site (home page, a title modal with a trailer, sign-in, smart search).
-2. **AI features need a new Gemini key.**
-   Every AI endpoint (`app/api/gemini/analyze`, `smart-suggestions`, `ai-suggestions`, `generate-collection-name`, `generate-ranking-content`) calls Gemini through `lib/geminiRouter.ts`, which reads the server-side `GEMINI_API_KEY`.
-   The production key is set in Vercel (all environments) and is 342 days old; whether it still works has not been verified.
-   The key in local `.env.local` is rejected by Google (HTTP 400).
-   Reproduce locally without printing the key: `K=$(grep '^GEMINI_API_KEY=' .env.local | cut -d= -f2-); curl -s -o /dev/null -w "%{http_code}\n" "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite?key=$K"`.
-   On production: sign in, run a smart search, and look for `[Gemini Router] ✗ Error` in the Vercel runtime logs.
-3. **Vercel builds on Node 22.**
-   The owner moved the other projects to Node 24.
-   Node 22 is supported until April 2027, so this is lower priority than the `next` upgrade.
-   `package.json` has no `engines` field, so the version comes from the Vercel project setting (owner's step), optionally pinned with `"engines": { "node": "24.x" }` once the build is checked on 24.
-4. **Code and dependency debt** (cleanup list, in order):
-    1. Dependencies beyond the security fixes: `@types/node` is 18 while the runtime is 22; `@google/generative-ai` is in `dependencies` but nothing imports it (remove it); `@mui/material` 5 (latest 9) sits alongside Tailwind and is a candidate for removal; `@babel/core` is pinned to 7.28.4 for no recorded reason.
-    2. Add a GitHub Actions CI workflow (type check, lint, tests, build) so PRs get a real gate.
-    3. Firebase leftovers after the Turso migration: `storage.rules`, `FIREBASE_CONFIG`, `utils/firestore/`, `public/icons/firebase.png`, the `/test-profile` and `/docs` debug pages and the Firebase lines in `AGENTS.md` are gone (2026-11-25; `__tests__/app/securityPage.test.ts` keeps them gone).
-       What is left is wording only: comments that still say Firebase or Firestore in `services/storageAdapter.ts`, `db/queries/*`, several API routes and hooks.
-    4. Dead docs: 32 Markdown files at the root and 116 under `docs/`, most of them finished plans, reviews and migration notes (`MIGRATION_*.md`, `RANKING_*.md`, `docs/*CODE_REVIEW*.md`, `TODO.md`, `PLAN.md`, `docs/current/current-priorities.md`).
-       Move them to `docs/archive/` or delete them, keeping `README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `DEPLOYMENT.md`, `CHANGELOG.md` and this file.
-       `docs/INDEX.md` (last updated November 2025) has mojibake in its headings; rewrite or remove it.
-    5. Lint warnings: 340, almost all `@typescript-eslint/no-explicit-any`.
+1. **The community pages show placeholder demo data.**
+   The only public ranking, the threads and the poll belong to `demo-seed-user`, with text such as "Seeded demo thread" and, in the ranking, poster paths that do not exist (`/poster1.jpg`), so its cards show grey tiles instead of posters.
+   `scripts/fix-demo-ranking-posters.ts` repairs the posters but was never run against production; it needs the production Turso address and token, which agents do not have by name (see "Blocked on the owner").
+   The better fix is to replace the seed (`scripts/seed.ts`) with content worth showing and run it once against production.
+2. **The public changelog for v1.7.0 reads as internal notes.**
+   It lists old commit subjects such as "Add Firestore cache health monitoring system (Week 1)", from before commit subjects were written as patch notes.
+   release-kit generates the file, so the correction has to go through release-kit, not a hand edit; the owner decides how.
+3. **Code and dependency debt**, lowest priority:
+    1. Wording only: comments that still say Firebase or Firestore in `services/storageAdapter.ts`, `db/queries/*`, several API routes and hooks.
+    2. Dead docs: 33 Markdown files at the root and 117 under `docs/`, most of them finished plans, reviews and migration notes (`TODO.md`, `MIGRATION_*.md`, `RANKING_*.md`, `docs/*CODE_REVIEW*.md`, `docs/current/current-priorities.md`).
+       Move them to `docs/archive/` or delete them, keeping `README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `DEPLOYMENT.md`, `RELEASING.md`, `CHANGELOG.md` and this file.
+       `TODO.md` still holds the one list of keys that need new values; move that list before removing the file.
+    3. The 258 lint warnings.
+    4. `@mui/material` sits alongside Tailwind and is a candidate for removal.
+    5. CI and the deploy build on Node 22 (supported until April 2027); the owner's other projects are on Node 24.
 
 ### Blocked on the owner
 
-- **Regenerate the TMDB API key (urgent).**
-  The key was publicly exposed in `docs/archive/security/SECURITY_AUDIT.md` from 2025-11-09 until it was redacted on 2026-11-01, and it still worked on 2026-11-01.
-  Git history still contains it, so regenerating the key is the real fix.
-  Regenerate it at https://www.themoviedb.org/settings/api.
-  Update `TMDB_API_KEY` in the local `.env.local` and in the Vercel project's environment variables (Production, Preview and Development), then redeploy.
-  The old Gemini key quoted in the same doc is already dead (Google returns `API_KEY_INVALID`), so it needs no action beyond the new Gemini key below.
-- A new Gemini API key, set as `GEMINI_API_KEY` in the Vercel project env (Production and Preview) and in `.env.local`; never with a `NEXT_PUBLIC_` prefix.
-- Switching Vercel to Node 24 (project setting).
-- Turning off the GitHub Pages and Netlify integrations.
-- Turning the Vercel project into a redirect (DEPLOYMENT.md, "Moving off Vercel").
-- Optionally, deciding whether to unify the GA4 property.
+- **Regenerate the TMDB API key.**
+  The key was public in `docs/archive/security/SECURITY_AUDIT.md` from 2025-11-09 until it was redacted on 2026-11-01, and git history still contains it.
+  Whether it has been regenerated is not recorded anywhere an agent can check.
+  Regenerate it at https://www.themoviedb.org/settings/api and set `TMDB_API_KEY` on the Worker (`DEPLOYMENT.md`, "Configuration").
+- **A new `TURSO_AUTH_TOKEN`**, now that the Vercel copy is gone (`TODO.md`, "keys that need new values").
+- **Production database access for agents**, if the owner wants agents to run one-off data fixes: a `.env.pass` naming the pass entries for `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+  Without it, problem 1 above waits for the owner.
+- **Secret scanning** is off on this public repo; it is free to turn on in the repository settings.
+- Three branches whose pull requests were closed without merging are still on GitHub: `feat/gemini-3.5-flash-lite` (#5), `chore/cloudflare-cutover` (#18), `feat/cloudflare-cutover` (#21).
+  Delete them when they are no longer wanted.
 
 ### Next steps in order
 
-1. Owner regenerates the TMDB key and updates it locally and in Vercel (see "Blocked on the owner").
-2. Upgrade `next` to the latest 16.x and clear the other production advisories (problem 1); verify on the live site.
-3. Owner adds the new Gemini key and checks it with the curl above.
-4. Merge PR #5, then on the live site sign in, run a smart search and generate a collection name; the Vercel logs should show `[Gemini Router] ✓ Success with gemini-3.5-flash-lite`.
-5. Confirm PRs #3 and #4 are live once Vercel deploys again.
-6. Add CI, then work through the cleanup list (problem 4).
-7. Move Vercel to Node 24 once the build passes on it.
+1. Owner: regenerate the TMDB key and the Turso token.
+2. Replace the demo community data (problem 1).
+3. Decide how to correct the v1.7.0 changelog (problem 2).
+4. Work through the debt list (problem 3).
