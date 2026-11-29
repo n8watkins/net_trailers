@@ -109,7 +109,9 @@ export default function ActorCard({ actor, genreFilter, defaultRole = 'acting' }
             </div>
 
             {/* Actor Name */}
-            <h3 className="mt-3 text-center font-semibold text-base sm:text-lg text-white line-clamp-2">
+            {/* text-sm on phones: most names fit the 120px card on one line, so the
+                "known for" lines under them stay level across the row */}
+            <h3 className="mt-3 text-center font-semibold text-sm sm:text-lg text-white line-clamp-2">
                 {actor.name}
             </h3>
 
