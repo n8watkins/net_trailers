@@ -40,6 +40,9 @@ Where to read more:
 - The latest release is v1.7.0 (2026-11-27).
 - `main` is green and there are no open Dependabot alerts.
 - `/api/health/ai` reports `ok`, so the Gemini key on the Worker works.
+- The TMDB API key has been replaced: the owner confirmed on 2026-11-29 that he recently changed it.
+  The old key was public in `docs/archive/security/SECURITY_AUDIT.md` from 2025-11-09 until it was redacted on 2026-11-01 and is still in git history, so replacing it was the fix; nothing more is needed.
+  Agents have not tested the old key themselves.
 - The three crons run on the Worker (`CRONS_ENABLED` is `"true"` in `wrangler.jsonc`); Vercel only redirects.
 - Lint: 0 errors, 258 warnings, almost all `@typescript-eslint/no-explicit-any`.
 - Checked in a real browser at 390 and 1440 pixels wide: no sideways scroll and no console errors on the home page, a title window, smart search, community, changelog and security pages.
@@ -64,10 +67,6 @@ Where to read more:
 
 ### Blocked on the owner
 
-- **Regenerate the TMDB API key.**
-  The key was public in `docs/archive/security/SECURITY_AUDIT.md` from 2025-11-09 until it was redacted on 2026-11-01, and git history still contains it.
-  Whether it has been regenerated is not recorded anywhere an agent can check.
-  Regenerate it at https://www.themoviedb.org/settings/api and set `TMDB_API_KEY` on the Worker (`DEPLOYMENT.md`, "Configuration").
 - **A new `TURSO_AUTH_TOKEN`**, now that the Vercel copy is gone (`TODO.md`, "keys that need new values").
 - **Production database access for agents**, if the owner wants agents to run one-off data fixes: a `.env.pass` naming the pass entries for `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
   Without it, problem 1 above waits for the owner.
@@ -77,7 +76,7 @@ Where to read more:
 
 ### Next steps in order
 
-1. Owner: regenerate the TMDB key and the Turso token.
+1. Owner: regenerate the Turso token.
 2. Replace the demo community data (problem 1).
 3. Decide how to correct the v1.7.0 changelog (problem 2).
 4. Work through the debt list (problem 3).
