@@ -266,8 +266,13 @@ export default function SmartSearchClient() {
                         </div>
 
                         {/* Editable Search Query */}
-                        <div className="group flex items-baseline gap-3" ref={editContainerRef}>
-                            <span className="text-gray-400 text-lg leading-none">
+                        {/* flex-wrap: on a phone the query drops under its label instead of
+                            squeezing the label into two lines beside it */}
+                        <div
+                            className="group flex flex-wrap items-baseline gap-x-3 gap-y-2"
+                            ref={editContainerRef}
+                        >
+                            <span className="shrink-0 whitespace-nowrap text-gray-400 text-lg leading-none">
                                 {exampleMood ? 'Example mood:' : 'Searching for:'}
                             </span>
                             {isEditingQuery ? (
@@ -296,7 +301,7 @@ export default function SmartSearchClient() {
                             ) : (
                                 <>
                                     <h2
-                                        className="text-2xl md:text-3xl font-bold text-white leading-none hover:text-brand-300 transition-colors cursor-pointer border-b-2 border-transparent"
+                                        className="text-2xl md:text-3xl font-bold text-white leading-tight hover:text-brand-300 transition-colors cursor-pointer border-b-2 border-transparent"
                                         onClick={() => setIsEditingQuery(true)}
                                     >
                                         {queryParam}
