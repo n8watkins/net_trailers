@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { apiError, apiLog } from '../../../../utils/debugLogger'
 import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { filterChildSafePeople } from '@/utils/childSafetyFilter'
+import { isEstablishedPerson } from '@/utils/establishedPeople'
 
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
@@ -94,6 +95,10 @@ export async function GET(request: NextRequest) {
                 for (const person of data.results) {
                     // Must have a profile image
                     if (!person.profile_path) continue
+
+                    // Only people known for a widely seen title: TMDB's feed
+                    // includes unflagged adult-film performers (utils/establishedPeople.ts).
+                    if (!isEstablishedPerson(person)) continue
 
                     // If department specified, filter by it
                     if (department && person.known_for_department !== department) continue
