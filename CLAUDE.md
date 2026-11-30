@@ -8,8 +8,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 npm run dev          # Start development server (runs on port 3000 by default)
-npm run build        # Build for production
-npm run start        # Start production server
+npm run build        # Next.js production build
+npm run start        # Start the Next.js production server
+npm run build:worker # Build the Cloudflare Worker (OpenNext)
+npm run preview      # Build and run the Worker locally
+npm run deploy       # Build and deploy the Worker (see DEPLOYMENT.md)
 npm run lint         # Run ESLint
 npm run lint:fix     # Fix ESLint issues automatically
 npm run type-check   # Run TypeScript type checking without emitting files
@@ -17,17 +20,20 @@ npm test             # Run Jest tests
 npm run test:watch   # Run tests in watch mode
 npm run test:coverage # Run tests with coverage report
 npm run test:ci      # Run tests in CI mode (no watch, with coverage)
+npm run test:e2e     # Run the Playwright end-to-end tests (e2e/)
 npm run db:generate  # Generate a Drizzle migration from db/schema.ts
 npm run db:migrate   # Apply migrations to Turso
 npm run db:push      # Push schema directly to Turso (dev)
 npm run db:studio    # Open Drizzle Studio to inspect the database
 ```
 
+See the `scripts` in `package.json` for the full list.
+
 ## Architecture Overview
 
 ### State Management Architecture (Zustand)
 
-The app uses **Zustand** with **18 focused stores** (migrated from monolithic "god store"):
+The app uses **Zustand** with focused stores, one per concern (see `stores/`; `createUserStore.ts` is the shared factory, not a store):
 
 - **Direct store usage**: Components use Zustand hooks directly (e.g., `useAppStore()`, `useSessionStore()`)
 - **No provider wrapper**: Zustand stores work without a root provider component
@@ -35,7 +41,7 @@ The app uses **Zustand** with **18 focused stores** (migrated from monolithic "g
 - **Storage adapters**: ApiStorageAdapter (auth users → Turso via `/api/user/preferences`) and LocalStorageAdapter (guests)
 - **Store factory pattern**: createUserStore.ts for shared auth/guest store logic
 
-**Zustand Stores** (18 total):
+**Zustand Stores** (19; `stores/` is the authority):
 
 **Core App Stores**:
 
@@ -56,13 +62,14 @@ The app uses **Zustand** with **18 focused stores** (migrated from monolithic "g
 - `stores/modalStore.ts` - Content modal state and video player
 - `stores/toastStore.ts` - Toast notification queue
 - `stores/loadingStore.ts` - Loading states across app
-- `stores/notificationStore.ts` - In-app notifications with real-time sync
+- `stores/notificationStore.ts` - In-app notifications (kept fresh by polling)
+- `stores/aiQuotaStore.ts` - The visitor's remaining live AI searches today
+- `stores/debugOperationsStore.ts` - Mutual exclusion for debug seed and clear operations
 
 **Search & Discovery Stores**:
 
 - `stores/searchStore.ts` - Search state and filters
 - `stores/smartSearchStore.ts` - AI search state and conversation
-- `stores/customRowsStore.ts` - Custom collections (system + user-created)
 
 **Safety & Community Stores**:
 
@@ -73,9 +80,8 @@ The app uses **Zustand** with **18 focused stores** (migrated from monolithic "g
 **Type Definitions**:
 
 - `types/shared.ts` - Shared type definitions (UserPreferences, UserSession, SessionType, etc.)
-- `types/userLists.ts` - Collection types (CollectionType, UserList, AdvancedFilters, ShareSettings)
+- `types/collections.ts` - Collection types (CollectionType, UserList, AdvancedFilters, COLLECTION_CONSTRAINTS)
     - **Note**: `genres` field uses `string[]` (unified genre IDs) not `number[]` (TMDB IDs)
-- `types/customRows.ts` - Custom row types with `string[]` genre fields
 - `types/rankings.ts` - Ranking and comment types
 - `types/forum.ts` - Forum types (Thread, ThreadReply, Poll, PollVote, ForumCategory, etc.)
 
@@ -90,12 +96,12 @@ The app handles both movies and TV shows through a unified type system:
 
 ### API Architecture
 
-- **49 Internal API routes** (`/api/movies/*`, `/api/search`, `/api/gemini/*`, etc.) proxy TMDB API calls
+- **About 100 API route handlers** under `app/api/` (`/api/movies/*`, `/api/search`, `/api/gemini/*`, etc.); the TMDB ones proxy TMDB API calls
 - **TMDB integration** via query parameter authentication (`?api_key=...`) - TMDB API v3 requirement
-- **Gemini AI integration** via `/api/gemini/analyze` and related endpoints for smart search
+- **Gemini AI integration** through `lib/geminiRouter.ts` (3.5 Flash-Lite, 3.1 Flash-Lite as the backup) with a daily quota (`lib/aiQuota.ts`); see `docs/gemini-api-usage.md`
 - **Comprehensive error handling** via `utils/errorHandler.ts` with user-friendly messages
 - **Input sanitization** via `utils/inputSanitization.ts` on all Gemini API routes (XSS protection)
-- **Rate limiting**: Respects TMDB's 40 requests/second limit
+- **Rate limiting**: Respects TMDB's 40 requests/second limit; the app's own limits are durable counters in Turso (`lib/durableLimit.ts`), not in memory
 
 **Key API Routes**:
 
@@ -111,17 +117,18 @@ The app handles both movies and TV shows through a unified type system:
 **AI & Smart Features**:
 
 - `/api/gemini/analyze` - Semantic query analysis
-- `/api/smart-search` - AI-powered search
+- `/api/smart-suggestions` - AI collection suggestions
 - `/api/smart-suggestions/preview` - Live preview of results
 - `/api/ai-suggestions` - Collection name suggestions
-- `/api/generate-row` - Generate custom row from query
-- `/api/surprise-query` - Random query generator
+- `/api/generate-collection-name` - Generate a collection name
+- `/api/generate-ranking-content` - Generate ranking text
+- `/api/recommendations/for-you` - "For you" picks (`lib/forYou.ts`)
 
 **Collections & Recommendations**:
 
 - `/api/collections/duplicate` - Duplicate collection
 - `/api/custom-rows/[id]/content` - Fetch row content
-- `/api/recommendations/personalized` - For you recommendations
+- `/api/recommendations/personalized` - Personalized recommendations
 - `/api/recommendations/similar/[id]` - Similar content
 
 **Sharing & Social**:
@@ -130,9 +137,11 @@ The app handles both movies and TV shows through a unified type system:
 - `/api/shares/[shareId]` - Get shared content
 - `/api/public-profile/[userId]` - Public profile data
 
-**Cron Jobs**:
+**Cron Jobs** (weekly, 02:00 UTC, run by the Worker's Cron Triggers):
 
-- `/api/cron/update-trending` - Update trending notifications (daily at 2 AM UTC)
+- `/api/cron/update-trending` - Trending digest (Monday)
+- `/api/cron/refresh-collection-cache` - Collection cache refresh (Sunday)
+- `/api/cron/social-digest` - Social digest (Wednesday)
 
 **Admin Email System**:
 
@@ -144,37 +153,29 @@ The app handles both movies and TV shows through a unified type system:
 
 ### Authentication & User Data System
 
-- **Auth.js (NextAuth v5)** with the email magic-link provider only (`auth.ts`,
-  `@auth/drizzle-adapter`, database sessions). Cookie-based sessions — no bearer tokens.
+- **Auth.js (NextAuth v5)** with the email magic-link provider, plus GitHub as an optional provider
+  that is registered only when `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` are set
+  (`auth.ts`, `lib/authConfig.ts`, `@auth/drizzle-adapter`, database sessions). Cloudflare Turnstile
+  guards the sign-in form (`lib/turnstile.ts`). Cookie-based sessions - no bearer tokens.
 - **Guest mode** for demo access without authentication
 - **Data Storage**:
-    - Authenticated users: **Turso (libSQL/SQLite) via Drizzle** — all access is
+    - Authenticated users: **Turso (libSQL/SQLite) via Drizzle** - all access is
       server-mediated through API routes (the client cannot talk to Turso directly)
     - Guest users: Browser localStorage at `nettrailer_guest_data_{guestId}`
     - Session persistence: Auth.js session cookie (validated server-side)
 - **User Isolation**: API routes derive the user id from the session (`withAuth` /
-  `currentUserId()`), never from the request body — a user only ever reads/writes their own rows
+  `currentUserId()`), never from the request body - a user only ever reads/writes their own rows
 - **Admin**: identified by sign-in email via `ADMIN_EMAILS` (`lib/admin.ts`, `session.user.isAdmin`)
-- **Public Profiles**: `/users/[userId]` routes show public profiles with rankings and collections
+- **Public Profiles**: `/users/[userId]` routes show public profiles; the owner chooses which sections show (rankings, collections, liked titles, watch history, threads, polls; see `types/profile.ts`, `lib/publicProfile.ts`). Collections can also be shared by link
 
-**Turso tables** (Drizzle schema in `db/schema.ts`; queries in `db/queries/*.ts`):
-
-```
-Auth.js adapter: user, account, session, verificationToken
-User data:       user_preferences (the former users/{userId} blob as one JSON column),
-                 profiles, interactions, interaction_summary, notifications,
-                 watch_history, child_safety_pins
-Rankings:        rankings, ranking_comments, ranking_likes, comment_likes
-Forum:           threads, thread_replies, thread_likes, reply_likes, polls, poll_votes
-Social & misc:   shares (collection snapshots), user_activity, user_badges,
-                 user_follows, content_reports, admin_emails (counts only), signup_log
-```
+**Turso tables**: see `db/schema.ts` (the Auth.js adapter tables, user preferences and profiles, interactions, notifications, rankings, forum, shares, activity, email and signup logs, the admin audit log, cron runs, the AI usage and rate-limit counters); queries are in `db/queries/*.ts`.
 
 - Nested arrays/objects (`Content[]`, `rankedItems`, poll `options`, `advancedFilters`)
   are stored as JSON text columns; timestamps are epoch-ms integers.
 - Migrations: `npm run db:generate` then `npm run db:migrate` (or `db:push`); `db:studio` to inspect.
 - Notifications use **polling** (`subscribeToNotifications` polls `/api/notifications`
-  every 30s) — there is no client-side real-time listener.
+  every 2 minutes, backing off to 10 while nothing changes, and not while the tab is hidden,
+  `utils/notifications.ts`) - there is no client-side real-time listener.
 
 ### Unified Toast Notification System
 
@@ -222,9 +223,9 @@ Social & misc:   shares (collection snapshots), user_activity, user_badges,
 
 - **Three collection types**:
     1. **Manual**: Hand-picked content with drag-and-drop reordering
-    2. **TMDB Genre-Based**: Auto-updating collections based on genre filters
+    2. **TMDB Genre-Based**: Collections based on genre filters
     3. **AI-Generated**: Created from natural language queries
-- **Auto-updating**: Daily cron job (2 AM UTC) checks for new content
+- **Refreshing**: a weekly cron (Sunday, 02:00 UTC) re-fetches the cached results of genre collections with actor or director filters and notifies owners about new titles (`lib/jobs/collectionCache.ts`)
 - **Visual indicators**: "Auto" badge, "+N" new items badge, "Updated X ago" timestamp
 - **Limits**: 20 collections for authenticated users, 3 for guests
 - **Advanced filters**: Year range, rating, cast, director, popularity, vote count
@@ -245,7 +246,6 @@ The app uses a **unified genre system** that provides seamless genre handling ac
 - `constants/unifiedGenres.ts` - 24 unified genre definitions with TMDB mappings
 - `utils/genreMapping.ts` - Translation utilities (unified IDs ↔ TMDB IDs)
 - `utils/collectionGenreUtils.ts` - Extract unified genres from content
-- `scripts/migrate-genres-to-unified.ts` - Migration script for existing collections
 
 **Storage Format:**
 
@@ -287,13 +287,11 @@ The `/api/custom-rows/[id]/content` route handles translation:
 
 **Type Definitions:**
 
-- `types/userLists.ts` - `genres?: string[]` (unified IDs)
-- `types/customRows.ts` - All genre fields use `string[]`
+- `types/collections.ts` - `genres?: string[]` (unified IDs)
 - `constants/unifiedGenres.ts` - `UnifiedGenre` interface with movie/TV ID mappings
 
 **Migration:**
-New collections are created with unified genre IDs directly. (The legacy
-`migrate:genres` Firestore script was removed in the Turso migration.)
+New collections are created with unified genre IDs directly.
 
 **Child Safety Integration:**
 Each unified genre has a `childSafe` flag. When child safety mode is enabled, only child-safe genres appear in selectors.
@@ -341,7 +339,7 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
 - **Server-side filtering** across all API routes
 - **Cache invalidation** when mode changes
 - **PIN protection**:
-    - 4-digit numeric PIN with bcrypt encryption
+    - Numeric PIN of 4 to 6 digits (`types/childSafety.ts`), stored as a bcrypt hash
     - Session-based verification
     - Required to disable child safety mode
     - Guest users cannot set PINs
@@ -349,26 +347,24 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
 
 ### Personalization & Recommendations
 
-- **Interaction tracking** (10 types):
-    - view_modal (+1), add_to_watchlist (+3), remove_from_watchlist (-1)
-    - like (+5), unlike (-5), play_trailer (+2)
-    - hide_content (-5), unhide_content (+1), search (+1), voice_search (+1)
+- **Interaction tracking** (10 types, weights in `INTERACTION_WEIGHTS` in `types/interactions.ts`):
+    - view_modal, add_to_watchlist, remove_from_watchlist, like, unlike
+    - play_trailer, hide_content, unhide_content, search, voice_search
 - **90-day data retention** with auto-cleanup
 - **Genre preference calculation** from weighted interactions
-- **"Recommended For You" row**:
-    - Based on top 3 preferred genres
-    - Hybrid algorithm (genre + TMDB similar content)
-    - Minimum rating 7.0, sorted by popularity
-    - Excludes already-seen content
-    - 6-hour cache with smart refresh
+- **"For you" picks** (`/recommendations`, `lib/forYou.ts`):
+    - The visitor picks at least 3 titles they love
+    - TMDB similar and recommended lists give candidates; Gemini ranks them and writes a one-line reason each
+    - The AI ranking is cached for a day per taste profile; a live call spends one unit of the daily AI quota
+    - Without the AI (error or quota used up) the TMDB picks come back without reasons
 - **Privacy controls**: Opt-out via `improveRecommendations` setting
 
 ### Notification System
 
 - **In-app notifications** with bell icon in header
-- **Polling** (`subscribeToNotifications` polls `/api/notifications` every 30s) for updates
+- **Polling** (`subscribeToNotifications` polls `/api/notifications` every 2 minutes, backing off to 10, paused while the tab is hidden) for updates
 - **Notification types**:
-    - Trending updates (watchlist items trending)
+    - Trending updates (the weekly trending digest)
     - System announcements
     - Collection shares
     - Ranking comments and likes
@@ -382,23 +378,23 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
 
 ### Environment Variables (.env.local)
 
-Required environment variables are documented in the file with setup instructions for:
+`.env.example` is the authority: it lists every variable the code reads, grouped as required to run, optional features, optional limits with their defaults, and test-only values.
+In short:
 
-- Turso: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`
-- Auth.js: `AUTH_SECRET` (sign-in is by emailed link only)
-- TMDB API key (query parameter auth for v3 API)
-- Google Gemini API key (for smart search)
-- CRON_SECRET (for auto-updating collections)
-- ADMIN_EMAILS (server-side only, not NEXT_PUBLIC\* — the admin accounts' sign-in emails, comma-separated)
-- Sentry DSN (for error monitoring)
-- Google Analytics measurement ID
+- Required: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `AUTH_SECRET`, `TMDB_API_KEY` (query parameter auth for the v3 API)
+- Smart search and the other AI features: `GEMINI_API_KEY`
+- `CRON_SECRET` for the `/api/cron/*` routes
+- `ADMIN_EMAILS` (server-side only, not NEXT_PUBLIC\* - the admin accounts' sign-in emails, comma-separated)
+- Optional GitHub sign-in: `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`; Turnstile on the sign-in form: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
+- Sentry DSN, Google Analytics measurement ID and the Cloudflare Web Analytics token (`NEXT_PUBLIC_*`, set at build time by the deploy workflow)
 - Email (magic-link sign-in and every other email): Cloudflare Email Service through the Worker's `send_email` binding `EMAIL`, from `EMAIL_FROM` (`net-trailers@n8builds.dev`, a `wrangler.jsonc` var); no API key. Every send goes through the capped email gate (`lib/email/gate.ts`)
-- `BLOB_READ_WRITE_TOKEN` (Vercel Blob — image uploads)
+- Image uploads: the Cloudflare R2 bucket binding `UPLOADS` (`wrangler.jsonc`, `lib/uploads.ts`); there is no variable for them
+- Limits (AI quota, email caps, sign-in limits) have defaults and can be changed with the variables in `.env.example`
 
 ### Next.js Configuration
 
 - **Image optimization** configured for TMDB image domains
-- **Sentry integration** with webpack plugin for error monitoring
+- **Sentry integration** for error monitoring (errors and a small sample of traces, no Session Replay)
 - **Security headers**: X-Frame-Options, CSP, HSTS, etc.
 - **Performance optimizations** with package import optimization (disabled for @heroicons/react due to runtime errors)
 
@@ -437,8 +433,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 - `toastStore.addToast(type, title, message?)` - Show toast notification
 - `searchStore.setSearch(updater)` - Update search state
 - `sessionStore.initializeAuthSession(userId)` - Initialize authenticated session
-- `sessionStore.initializeGuestSession(guestId)` - Initialize guest session
-- `customRowsStore.addCustomRow(row)` - Add custom collection
+- `sessionStore.initializeGuestSession()` - Initialize guest session
 - `rankingStore.createRanking(ranking)` - Create new ranking
 - `notificationStore.markAsRead(notificationId)` - Mark notification as read
 
@@ -493,15 +488,15 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 
 ## Important Notes
 
-- **Zustand package**: Already installed and configured for all state management (17 focused stores)
+- **Zustand package**: Already installed and configured for all state management (see `stores/`)
 - The project has been migrated from pnpm to npm - always use npm commands
 - Development server runs on port 3000 by default
 - TMDB API has rate limits (40 requests/second) - respect these in API calls
 - **TMDB API v3**: Uses query parameter authentication (`?api_key=...`), NOT Bearer tokens
 - Always clear build cache (`rm -rf .next`) if experiencing build issues
 - When working on state: Use Zustand stores directly (`useAppStore`, `useSessionStore`, etc.)
-- **Smart Search**: Requires the server-side `GEMINI_API_KEY` environment variable (not `NEXT_PUBLIC_*` — the key is never exposed to the client)
-- **Auto-updating collections**: Requires CRON_SECRET environment variable
+- **Smart Search**: Requires the server-side `GEMINI_API_KEY` environment variable (not `NEXT_PUBLIC_*` - the key is never exposed to the client)
+- **Scheduled jobs** (collection cache, digests): Require the CRON_SECRET environment variable
 - **Unified Genre System**: Collections use `string[]` (unified IDs) not `number[]` (TMDB IDs)
     - Always translate to TMDB IDs before making API calls
     - Use utilities from `utils/genreMapping.ts` for translation
@@ -517,26 +512,28 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 
 ## Component Architecture
 
-### Component Organization (35,682 lines across 100+ components)
+### Component Organization (`components/`, one folder per area)
 
 **Key component directories**:
 
 - `components/auth/` - Authentication modals and account management
-- `components/collections/` - Collection management UI
-- `components/customRows/` - Custom row wizard and editor
-    - `components/customRows/smart/` - Smart search components
+- `components/collections/` - Collection management UI, the collection wizard and editor
+    - `components/collections/smart/` - Smart search pieces of the collection builder
 - `components/rankings/` - Ranking creator, detail, cards, comments
-- `components/smartSearch/` - AI search overlay and results
+- `components/smartSearch/` - AI search input, results and quota line
 - `components/notifications/` - Notification panel
 - `components/settings/` - Settings sections including child safety
 - `components/sharing/` - Share modal and management
 - `components/modals/` - Info modal and related components
-    - `components/modals/list-selection/` - List selection modal (17 sub-components)
-- `components/recommendations/` - Recommended for you row
+    - `components/modals/list-selection/` - List selection modal sub-components
+- `components/recommendations/` and `components/forYou/` - "For you" picks
+- `components/admin/` - Admin portal and email composer
+- `components/community/`, `components/forum/` - Community and forum UI
+- `components/consent/` - Cookie consent banner
 
 ### Recent Refactoring
 
-- **ListSelectionModal**: Split from 1000-line monolith to 357 lines + 17 sub-components
+- **ListSelectionModal**: Split into a small modal plus the sub-components in `components/modals/list-selection/`
 - **Store migration**: All components migrated from useAppStore to focused stores
 - **Component splitting**: Phase 1-7 refactoring documented in `docs/archive/`
 
@@ -551,7 +548,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 - **Gemini API Key**: Server-side only (`GEMINI_API_KEY`, never `NEXT_PUBLIC_*`)
 - **CRON_SECRET**: Protects cron job endpoints from unauthorized access
 - **Input sanitization**: Gemini API routes sanitize input via `utils/inputSanitization.ts` (control-char removal, length limits, prompt-injection guards); admin custom-HTML emails use `sanitize-html` (serverless-safe; replaced isomorphic-dompurify)
-- **Data access control**: Server-side ownership checks in API routes (session-derived user id) — replaces Firestore security rules
+- **Data access control**: Server-side ownership checks in API routes (session-derived user id)
 - **Security headers**: CSP, HSTS, X-Frame-Options, etc.
 
 ### CSRF Protection
@@ -588,7 +585,7 @@ export async function myAction() {
 }
 ```
 
-**Automated Guards** (63 tests):
+**Automated Guards**:
 
 - `__tests__/security/serverActionCsrf.test.ts` - Scans for unprotected server actions
 - `__tests__/security/routeHandlerCsrf.test.ts` - Ensures mutations are under `/api/*`
@@ -597,8 +594,8 @@ export async function myAction() {
 
 ## User Assets
 
-- **Screenshots**: User screenshots are stored in `/home/natkins/win-res/screenshots`
-- When the user mentions screenshots, check this directory using the Read or Glob tools
+- **Screenshots**: the owner's screenshots are in `/mnt/c/Users/natha/OneDrive/Pictures/Screenshots` (see the global instructions)
+- When the user mentions screenshots, read the most recent file there
 - Screenshots may contain setup instructions, error messages, or UI mockups relevant to development tasks
 
 ## Admin Email System
@@ -608,7 +605,7 @@ export async function myAction() {
 - **Two Email Templates**:
     - **Announcement**: Plain text emails with subject and message
     - **Custom HTML**: Rich formatted emails using TipTap rich text editor
-- **User Filtering**: Target all users, authenticated only, or guest users only
+- **Recipients**: chosen in the composer (`/api/admin/users/filtered`, `/api/admin/email/recipients`)
 - **Email Preview**: Live preview with actual user data before sending
 - **Batch Email Sending**: Process up to 100 recipients per request
 - **Email History**: Track sent emails with counts and metadata
@@ -616,9 +613,10 @@ export async function myAction() {
 ### Security Measures
 
 - **Rate Limiting**:
-    - Admin limit: 100 emails per hour (in-memory cache)
-    - Recipient limit: 3 emails per day per user
-    - Returns 429 with Retry-After header on limit exceeded
+    - Admin limit: 100 emails per hour, and a recipient limit of 3 admin emails per day per user, both set in `app/api/admin/email/send/route.ts`
+    - Plus the site-wide daily and monthly caps (`lib/email/gate.ts`)
+    - All of them are durable counters in Turso (`lib/durableLimit.ts`), not in memory
+    - A send that hits a limit is refused (`EmailLimitError`)
 - **XSS Prevention**:
     - `sanitize-html` sanitization on all custom HTML content (serverless-safe; replaced isomorphic-dompurify)
     - Shared `CUSTOM_HTML_SANITIZE_OPTIONS` in `lib/email/email-validation.ts`
@@ -643,7 +641,8 @@ export async function myAction() {
 ### Key Files
 
 - `lib/email/email-validation.ts` - Centralized validation and sanitization config
-- `lib/email/rate-limiter.ts` - Admin and recipient rate limiting
+- `lib/email/gate.ts` - The capped email gate every send goes through
+- `lib/durableLimit.ts` - The durable counters behind the limits
 - `lib/email/unsubscribe-token.ts` - Token generation and management
 - `app/api/admin/email/send/route.ts` - Email sending endpoint
 - `app/api/admin/email/preview/route.ts` - Preview endpoint
@@ -652,23 +651,15 @@ export async function myAction() {
 
 ### Implementation Notes
 
-- **Trending/Social templates**: Not implemented (returns 501 Not Implemented)
-- **Announcement/Custom templates**: Fully functional and production-ready
+- **Admin templates**: only `announcement` and `custom` exist (`lib/admin/schemas.ts`); the trending and social digests are the cron jobs in `lib/jobs/`
 - **Batch optimization**: 100+ per-user lookups → 1 batched DB read
 - **Graceful degradation**: Returns null when there is no email binding (off Workers)
 - **Template system**: React Email components prevent injection
 
 ## Key Metrics
 
-- **Codebase size**: 35,682 lines (components), ~50,000+ total (estimated)
-- **Total commits**: 380+
-- **Features completed**: 13 major feature sets (including admin email system)
-- **Documentation**: guides at the root and in `docs/`; finished plans and reviews are in `docs/archive/` (history only, do not treat as current)
-- **API routes**: 49+ (including 5 admin email routes)
-- **Zustand stores**: 18 focused stores
-- **Components**: 100+ React components
-- **Development time**: ~3 months active development
-- **Production status**: Production-ready with comprehensive security measures
+Counts go stale, so count from the code when you need one (for example `find app/api -name route.ts`).
+Roughly: about 100 API route handlers, 19 Zustand stores, over 200 component files and about 1,700 commits.
 
 <!-- release-kit -->
 
