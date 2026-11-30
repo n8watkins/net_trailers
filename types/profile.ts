@@ -21,18 +21,25 @@ export interface ProfileVisibility {
 }
 
 /**
- * Default visibility settings (all sections visible)
+ * Default visibility settings: a profile is private until its owner switches it on.
+ *
+ * The owner's decision of 2026-11-30. One switch in the profile settings ("Public Profile")
+ * turns every section on; each section can then be switched off on its own.
+ *
+ * A new profile saves these values when it is created (createDefaultProfile), so changing this
+ * default never changes an account that already exists. It also applies to a row with no saved
+ * visibility and to any key missing from a saved one.
  */
 export const DEFAULT_PROFILE_VISIBILITY: ProfileVisibility = {
-    enablePublicProfile: true,
-    showLikedContent: true,
-    showWatchHistory: true,
-    showRankings: true,
-    showCollections: true,
-    showThreads: true,
-    showThreadsVoted: true,
-    showPollsCreated: true,
-    showPollsVoted: true,
+    enablePublicProfile: false,
+    showLikedContent: false,
+    showWatchHistory: false,
+    showRankings: false,
+    showCollections: false,
+    showThreads: false,
+    showThreadsVoted: false,
+    showPollsCreated: false,
+    showPollsVoted: false,
 }
 
 /**
