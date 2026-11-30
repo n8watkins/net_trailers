@@ -1,6 +1,6 @@
 # Next.js 16+ Proxy Reference (formerly Middleware)
 
-> **Important for LLMs**: In Next.js 16+, `middleware.ts` has been renamed to `proxy.ts`. If you see references to "middleware" in older documentation or code, the equivalent in Next.js 16+ is "proxy". This project uses `proxy.ts` for global request handling including CSRF protection.
+> **Important for LLMs**: In Next.js 16+, `middleware.ts` has been renamed to `proxy.ts`. If you see references to "middleware" in older documentation or code, the equivalent in Next.js 16+ is "proxy". This project uses `proxy.ts` for global request handling: CSRF protection, body size limits, the cron secret and the Content-Security-Policy.
 
 ## Official Documentation Links
 
@@ -123,38 +123,14 @@ export const config = {
 
 ## Common Use Cases
 
-### CSRF Protection (This Project's Implementation)
+### This Project's Proxy
 
-```typescript
-// proxy.ts
-import { NextRequest, NextResponse } from 'next/server'
-import { applyCsrfProtection } from './lib/csrfProtection'
+The real `proxy.ts` is in the repository root; read it rather than a copy here, which would go stale.
+In short, for each request it:
 
-const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
-const CSRF_EXEMPT_PATHS = ['/api/cron/']
-
-export function proxy(request: NextRequest) {
-    const { pathname } = request.nextUrl
-    const method = request.method
-
-    if (pathname.startsWith('/api/')) {
-        // Skip safe methods
-        if (!SAFE_METHODS.includes(method)) {
-            // Skip exempt paths
-            if (!CSRF_EXEMPT_PATHS.some((p) => pathname.startsWith(p))) {
-                const csrfResponse = applyCsrfProtection(request)
-                if (csrfResponse) return csrfResponse
-            }
-        }
-    }
-
-    return NextResponse.next()
-}
-
-export const config = {
-    matcher: '/api/:path*',
-}
-```
+1. Requires `CRON_SECRET` for `/api/cron/*` and `/api/internal/*`, on every method, and otherwise checks the Origin or Referer of state-changing `/api/*` requests (`lib/csrfProtection.ts`).
+2. Refuses request bodies over the size limit (counting the bytes as they are read) and unexpected content types on POST, PUT and PATCH.
+3. Gives every page and API response a fresh script nonce and Content-Security-Policy (`lib/csp.ts`).
 
 ### Authentication Check
 
@@ -205,7 +181,9 @@ Proxy executes in this order:
 
 ## Security Note
 
-The CSRF bypass in this project only trusts verified `CRON_SECRET`, not unverified JWT tokens. This prevents attackers from bypassing CSRF by sending fake Authorization headers like `Bearer eyJfake`.
+The only way to skip the CSRF check is a verified `CRON_SECRET` on a cron or internal route, plus the one-click unsubscribe POST that carries its own token.
+A fake `Authorization` header, such as `Bearer eyJfake`, does not bypass anything.
+See `docs/security/CSRF_STATUS.md`.
 
 ## References
 
