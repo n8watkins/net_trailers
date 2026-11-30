@@ -4,7 +4,7 @@ NetTrailers runs on Cloudflare Workers as the `net-trailers` Worker in the owner
 It is served at https://net-trailers.n8builds.dev, a Workers custom domain (`routes` in `wrangler.jsonc`; Cloudflare manages its DNS record and certificate).
 The old address, https://nettrailers.n8builds.dev, stays a custom domain of the same Worker only so it can answer a permanent 301 to the new one, keeping the path and query (`worker/canonical.ts`).
 The workers.dev address is off (`workers_dev: false` in `wrangler.jsonc`), so sign-in cookies and magic links all live on one address.
-https://net-trailers.vercel.app still serves an old Vercel deployment until the owner turns it into a redirect ("Moving off Vercel" below).
+The old Vercel address, https://net-trailers.vercel.app, now redirects to the new one too (see "Moving off Vercel" below and `docs/HANDOFF.md`).
 
 ## How it fits together
 
@@ -92,7 +92,7 @@ The email sign-in form runs Cloudflare Turnstile in the background as it opens (
 Its token goes with the request for a link, and the Auth.js route checks it with siteverify before anything else (`lib/turnstile.ts`), so a request without a valid token never spends the sign-in email limits or sends an email.
 The widget is "NetTrailers sign-in" in the Cloudflare dashboard (Turnstile), for `net-trailers.n8builds.dev`, `nettrailers.n8builds.dev` (the old address, until nothing links to it) and `localhost` (the workers.dev hostname is no longer served and can be removed from the widget).
 A new host must be added to the widget's hostnames before the site is served from it, or the challenge fails there and nobody can sign in.
-**Owner reminder:** after 2026-11-18, remove nettrailers.n8builds.dev and the workers.dev hostname from the NetTrailers sign-in Turnstile widget; keep localhost.
+**Open owner reminder:** once nothing links to the old address any more, remove `nettrailers.n8builds.dev` and the workers.dev hostname from the NetTrailers sign-in Turnstile widget; keep localhost.
 Its site key is public and set in the deploy workflow; its secret is the Worker secret `TURNSTILE_SECRET_KEY`.
 The production Worker refuses every request for a link while that secret is missing.
 Local runs and the end-to-end tests use Cloudflare's always-pass test keys.
@@ -145,37 +145,20 @@ Fix forward afterwards by reverting the commit and deploying again.
 Done on the Cloudflare side: the custom domain, `NEXT_PUBLIC_APP_URL` (email links, sitemap, metadata), email through Cloudflare, and the Cron Triggers.
 The Vercel project `net-trailers` stopped deploying on 2026-11-03, and its production deployment became a redirect (step 1), which ended its crons; the Worker now runs them.
 The ops decision is to keep Vercel projects as redirect-only (they hold the `*.vercel.app` name), not to delete them.
-Owner steps, in order:
+Status of the owner steps, as `docs/HANDOFF.md` records it:
 
-1. **Turn the Vercel project into a redirect.**
-   In an empty folder, save this as `vercel.json`:
-    ```json
-    {
-        "$schema": "https://openapi.vercel.sh/vercel.json",
-        "framework": null,
-        "buildCommand": "",
-        "installCommand": "",
-        "redirects": [
-            {
-                "source": "/:path(.*)",
-                "destination": "https://net-trailers.n8builds.dev/:path",
-                "permanent": true
-            }
-        ]
-    }
-    ```
-    Then run `vercel link --yes --project net-trailers` and `vercel deploy --prod --yes` there.
-    Check with `curl -sI https://net-trailers.vercel.app/search?q=x`: a 308 to `https://net-trailers.n8builds.dev/search?q=x`.
-    A deployment made before the address change still points at `nettrailers.n8builds.dev`, which then 301s to the new address; redeploying it with this file saves the extra hop.
-    The new deployment has no crons, so Vercel's crons stop with it.
-    In the Vercel project settings, disconnect the Git repository so a push never redeploys the app there.
-2. **Rotate the Turso token**, which also cuts off the old Vercel deployment:
-    ```
-    turso db tokens invalidate net-trailers
-    turso db tokens create net-trailers | npx wrangler secret put TURSO_AUTH_TOKEN --name net-trailers
-    ```
-    The site errors for the seconds between the two commands.
-3. **Delete leftover email secrets:** `npx wrangler secret delete RESEND_API_KEY --name net-trailers`, and remove Resend and Brevo variables from the Vercel project if it keeps any.
+1. **Turn the Vercel project into a redirect: done.**
+   `net-trailers.vercel.app` redirects to `https://net-trailers.n8builds.dev`, and Vercel's crons stopped with it.
+   The redirect is a `vercel.json` with one permanent redirect rule (`"source": "/:path(.*)"` to `"https://net-trailers.n8builds.dev/:path"`), deployed to the `net-trailers` Vercel project.
+   Check it with `curl -sI https://net-trailers.vercel.app/search?q=x`: a 308 to `https://net-trailers.n8builds.dev/search?q=x`.
+   Whether the Git repository is disconnected from that Vercel project is not recorded; check it in the Vercel project settings so a push never redeploys the app there.
+2. **Rotating the Turso token is deliberately not planned.**
+   The Worker still uses the token the retired Vercel deployment also held, and the owner decided on 2026-11-29 not to replace it unless there is a need.
+   Do not rotate it without his word.
+   If that changes, `turso db tokens invalidate net-trailers` followed by piping a new `turso db tokens create net-trailers` into `npx wrangler secret put TURSO_AUTH_TOKEN --name net-trailers` does it, and the site errors for the seconds between the two commands.
+3. **Open: delete leftover email secrets.**
+   Run `npx wrangler secret list --name net-trailers`; if `RESEND_API_KEY` is there, remove it with `npx wrangler secret delete RESEND_API_KEY --name net-trailers`.
+   Remove any Resend and Brevo variables from the Vercel project too.
 
 ## Sign-in and admin
 

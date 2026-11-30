@@ -94,18 +94,18 @@ export const ABOUT_HIGHLIGHTS: AboutHighlight[] = [
         id: 'server-side',
         title: 'Everything server-side',
         bullets: [
-            '49 API routes proxy TMDB with caching and rate limiting.',
+            'About 100 API routes proxy TMDB with caching and rate limiting.',
             'Turso is reached only through those routes; every write checks ownership.',
             'CSRF, CSP and HSTS are on by default.',
         ],
     },
     {
         id: 'trending-cron',
-        title: 'Daily trending cron',
+        title: 'Weekly trending digest',
         bullets: [
-            'A Worker snapshots the top 20 trending titles every day.',
-            "It diffs the list against yesterday's.",
-            'You get a notification when a title on your watchlist starts trending.',
+            "A Worker job runs every Monday and fetches the week's trending movies and shows.",
+            'If you turned on trending updates and email, you get the top five of each.',
+            'With trending updates on, you also get a notification for the top three of each.',
         ],
     },
 ]

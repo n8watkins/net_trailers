@@ -12,11 +12,11 @@ Live at **https://net-trailers.n8builds.dev**.
 
 <div align="center">
 
-| Frontend          | Backend                     | Database           | APIs             | Styling             | State Management | Monitoring              | Testing     |
-| ----------------- | --------------------------- | ------------------ | ---------------- | ------------------- | ---------------- | ----------------------- | ----------- |
-| ▲ **Next.js 16**  | 🗄️ **Turso (libSQL)**       | 🌿 **Drizzle ORM** | 🎬 **TMDB**      | 🎨 **Tailwind CSS** | 🐻 **Zustand**   | 🛡️ **Sentry**           | 🧪 **Jest** |
-| **TS TypeScript** | 🔐 **Auth.js (magic link)** | 📧 **CF Email**    | 🤖 **Gemini AI** | 🎭 **Material-UI**  |                  | 📊 **GA4**              | 🧪 **RTL**  |
-| ⚛️ **React 19**   |                             |                    |                  | 🦸 **Heroicons**    |                  | 📈 **Vercel Analytics** |             |
+| Frontend          | Backend                     | Database           | APIs             | Styling             | State Management | Monitoring              | Testing           |
+| ----------------- | --------------------------- | ------------------ | ---------------- | ------------------- | ---------------- | ----------------------- | ----------------- |
+| ▲ **Next.js 16**  | 🗄️ **Turso (libSQL)**       | 🌿 **Drizzle ORM** | 🎬 **TMDB**      | 🎨 **Tailwind CSS** | 🐻 **Zustand**   | 🛡️ **Sentry**           | 🧪 **Jest**       |
+| **TS TypeScript** | 🔐 **Auth.js (magic link)** | 📧 **CF Email**    | 🤖 **Gemini AI** | 🎭 **Material-UI**  |                  | 📊 **GA4**              | 🧪 **RTL**        |
+| ⚛️ **React 19**   | ☁️ **Cloudflare Workers**   |                    |                  | 🦸 **Heroicons**    |                  | ☁️ **CF Web Analytics** | 🎭 **Playwright** |
 
 </div>
 
@@ -26,19 +26,18 @@ Live at **https://net-trailers.n8builds.dev**.
 
 - **Auth.js (NextAuth v5) Authentication**
     - Sign in with GitHub (optional, shown only when the OAuth App is configured); a verified GitHub email links to the account with that email
-    - Passwordless email magic-link sign-in (delivered through Cloudflare Email Service)
+    - Passwordless email magic-link sign-in (delivered through Cloudflare Email Service), with a Cloudflare Turnstile check on the form
     - Database sessions with secure, cookie-based session management
     - Guest mode for demo access (no registration required)
     - Seamless user switching between authenticated and guest accounts
     - Public user profiles with customizable username, avatar, and bio
-    - Public profiles display user's public rankings (collections remain private)
+    - A public profile can show rankings, collections, liked titles, watch history, threads and polls; each section has a switch in settings, and the whole profile can be turned off
 
 ### 🎬 Content Discovery
 
 - **Movies & TV Shows**
     - Browse trending, top-rated, and genre-specific content
     - Unified content type system supporting both movies and TV shows
-    - Dedicated pages for Movies (`/movies`) and TV Shows (`/tv`)
     - Genre browsing with dynamic filtering
     - High-quality trailer playback with YouTube integration
     - "Surprise Me" random content discovery
@@ -52,12 +51,13 @@ Live at **https://net-trailers.n8builds.dev**.
     - Minimum 2-character query with race condition prevention
 
 - **Smart Search (AI-Powered)** 🤖
-    - Natural language query understanding powered by Google Gemini AI
+    - Natural language query understanding powered by Google Gemini (3.5 Flash-Lite, with 3.1 Flash-Lite as the backup)
     - Voice input with live transcription (Web Speech API)
     - Semantic concept recognition ("rainy day vibes", "mind-bending thrillers")
     - Auto-detection of media type preferences
     - Save AI search results as custom collections
     - Live result count preview
+    - Live AI searches have a daily limit (10 per visitor and 300 for the whole site by default); the saved example moods work without it
 
 ### 📚 Content Management
 
@@ -67,7 +67,7 @@ Live at **https://net-trailers.n8builds.dev**.
         - **TMDB Genre-Based**: Auto-updating collections based on genre filters
         - **AI-Generated**: Created from natural language queries
     - Advanced filters (year range, rating, cast, director, popularity)
-    - Auto-updating collections with daily cron jobs
+    - Collections with actor or director filters have their cached results refreshed weekly
     - Custom colors and emoji icons for personalization
     - Display as rows on home/movies/tv pages
     - Duplicate collections for variations
@@ -83,7 +83,8 @@ Live at **https://net-trailers.n8builds.dev**.
     - View analytics (view count, timestamp)
     - Revocable share links (toggle active/inactive)
     - Manage all share links in one interface
-    - **Link-only sharing**: Collections are private by default, shareable only via explicit links
+    - **Link-only sharing**: Collections are private by default and shared with an explicit link
+    - A collection also appears on your public profile when that section is switched on in settings
     - No public collection browsing or discovery
 
 ### 🏆 Rankings & Community
@@ -94,7 +95,7 @@ Live at **https://net-trailers.n8builds.dev**.
     - Public or private visibility controls
     - Custom titles, descriptions, and cover images
     - Edit existing rankings anytime
-    - **Note**: Rankings support public/private visibility; collections use link-only sharing
+    - **Note**: Rankings support public/private visibility; collections are shared by link or through the public profile
 
 - **Community Page** (`/community`)
     - Browse public rankings from all users
@@ -109,7 +110,7 @@ Live at **https://net-trailers.n8builds.dev**.
     - Threaded comment system with nested replies
     - Comment likes and engagement
     - Delete comments (owner or ranking author)
-    - Public profile pages showing user's public rankings (collections are private)
+    - Public profile pages (`/users/[userId]`) showing the sections the owner left switched on
 
 ### 💬 Forum & Discussion System
 
@@ -134,12 +135,11 @@ Live at **https://net-trailers.n8builds.dev**.
 
 - **Image Upload Support**
     - Upload images to threads and forum posts
-    - Vercel Blob integration for image hosting (uploads scoped per user)
+    - Images are stored in a Cloudflare R2 bucket (uploads scoped per user; JPEG, PNG, WebP, GIF and AVIF up to 5 MB)
     - Image preview and optimization
     - Automatic image resizing for performance
 
 - **Moderation & Safety**
-    - Report inappropriate content (threads, replies, polls)
     - Thread owners can delete replies
     - Authentication required for all forum features
     - Server-side ownership checks on all mutations (session-derived user id)
@@ -160,8 +160,8 @@ Live at **https://net-trailers.n8builds.dev**.
     - Cache invalidation when mode changes
 
 - **PIN Protection**
-    - 4-digit numeric PIN requirement
-    - Encrypted storage with bcrypt-style hashing
+    - Numeric PIN of 4 to 6 digits
+    - Only a bcrypt hash is stored
     - Session-based verification
     - PIN setup/change/remove in settings
     - Visual "PIN Protected" badge
@@ -175,18 +175,14 @@ Live at **https://net-trailers.n8builds.dev**.
     - Play trailer, hide/unhide content, search, voice search
     - 90-day data retention with auto-cleanup
 
-- **Weighted Scoring Algorithm**
-    - Like (+5), Add to Watchlist (+3), Play Trailer (+2), View (+1)
-    - Hide Content (-5), Remove from Watchlist (-1)
-    - Genre preference calculation from weighted interactions
-    - Minimum 10 interactions for accurate recommendations
+- **Weighted Scoring**
+    - Each interaction type has a weight (see `INTERACTION_WEIGHTS` in `types/interactions.ts`)
 
-- **"Recommended For You" Row**
-    - Personalized based on top 3 preferred genres
-    - Hybrid algorithm (genre + TMDB similar content)
-    - Minimum rating 7.0, sorted by popularity
-    - Excludes already-seen content
-    - 6-hour cache with smart refresh
+- **"For you" picks** (`/recommendations`)
+    - Pick at least 3 titles you love
+    - TMDB finds similar titles, then Gemini ranks them and writes a one-line reason for each
+    - The ranking is cached for a day per set of picks
+    - If the AI is unavailable or the daily limit is used up, the TMDB picks are shown without reasons
     - Opt-out via privacy controls
 
 ### 🔔 Notification System
@@ -194,11 +190,11 @@ Live at **https://net-trailers.n8builds.dev**.
 - **In-App Notifications**
     - Bell icon in header with unread badge
     - Dropdown panel with recent notifications
-    - Polling `/api/notifications` every 30s for updates
+    - Polls `/api/notifications` every 2 minutes, backing off to 10 while nothing changes, and not at all while the tab is hidden
 
 - **Notification Types**
-    - Collection updates (new content added via auto-update)
-    - New releases (watchlist items released)
+    - Collection updates (new titles found by the weekly refresh)
+    - Trending updates (the weekly trending digest)
     - System announcements
     - Collection shares
     - Ranking comments and likes
@@ -207,7 +203,7 @@ Live at **https://net-trailers.n8builds.dev**.
     - Mark as read (individual or bulk)
     - Auto-dismiss after 30 days
     - Click actions (navigate to content/collection)
-    - Future: Email digests through Cloudflare Email Service
+    - Weekly trending and social digest emails, for people who turned email on
 
 ### 👤 User Experience
 
@@ -225,59 +221,41 @@ Live at **https://net-trailers.n8builds.dev**.
 
 - **Smart Features**
     - Interactive tutorial for new users
-    - Real-time data synchronization
     - Comprehensive error handling with user-friendly messages
     - Toast notification system (6 types: success, error, watchlist operations, content visibility)
     - Watch history tracking
-    - Analytics integration (GA4, Vercel Analytics)
+    - Analytics integration (GA4 with consent, Cloudflare Web Analytics)
 
 #### 🔐 Admin Portal
 
-- **Admin Dashboard** (`/admin`) - Portfolio management center
-    - Real-time statistics overview (accounts, signups, activity, system health)
-    - Account usage visualization with limit tracking
-    - Demo reset controls for portfolio presentations
-    - Trending notification system controls (production/demo modes)
-    - Active users monitoring (top 10 most active)
-    - System logs viewer
-    - **Email Composer** - Send announcement and custom HTML emails to users
-
-- **Admin Pages**
-    - `/admin/accounts` - User management with filtering, search, and CSV export
-    - `/admin/signups` - Signup timeline with weekly/monthly views
-    - `/admin/activity` - Activity analytics with login and page view tracking
-    - `/admin/trending-stats` - Trending notification statistics
+- **Admin Dashboard** (`/admin`), open only to the accounts listed in `ADMIN_EMAILS`
+    - Overview of accounts, signups, activity and system health
+    - `/admin/accounts` and `/admin/users` - user management with filtering, search and CSV export
+    - `/admin/signups` - signup timeline
+    - `/admin/activity` - activity analytics
+    - `/admin/content` - content tables
+    - `/admin/jobs` - run and review the scheduled jobs
+    - `/admin/system` - system configuration and health
+    - `/admin/email` - **Email Composer**, history and usage
 
 - **Email System** (Cloudflare Email Service, behind one capped email gate)
     - **Announcement Emails** - Send plain text announcements with subject and message
     - **Custom HTML Emails** - Rich text editor with TipTap for formatted content
-    - **User Filtering** - Send to all users, authenticated only, or guest users only
+    - **User Filtering** - Send to chosen groups of users
     - **Email Preview** - Preview emails before sending with live rendering
-    - **Rate Limiting** - 100 emails/hour per admin, 3 emails/day per recipient
+    - **Limits** - 100 emails per hour per admin and 3 per day per recipient, plus the site-wide daily and monthly caps (`lib/email/gate.ts`), all counted in the database
     - **XSS Protection** - `sanitize-html` sanitization on all custom HTML content
     - **HTTPS-Only Links** - Security enforced on all email links
-    - **CAN-SPAM Compliance** - Automatic unsubscribe token generation
+    - **Unsubscribe links** - Automatic unsubscribe token generation
     - **Email History** - Track sent emails with counts and metadata (PII minimized)
 
 - **Security**
-    - Dual-layer authentication (client routing + server-side Auth.js session validation)
+    - Server-side check of the Auth.js session on every admin page and API route
     - Admin identified by sign-in email (`ADMIN_EMAILS`, server-side only, not exposed to client)
-    - Rate limiting on public endpoints (30 requests/minute per IP)
-    - Email rate limiting (100/hour admin, 3/day recipient)
+    - Durable rate limits in the database (`lib/durableLimit.ts`)
     - Input validation and sanitization
-    - CSRF protection via authenticatedFetch
-    - Server-side ownership checks on all admin API routes
-
-- **Analytics Tracking**
-    - Automatic page view tracking (excludes admin routes)
-    - Login activity monitoring
-    - User engagement metrics
-    - Activity filtering by user, type, and timeframe
-    - Timeline visualization grouped by day
-
-- **Account and signup stats**
-    - Total accounts and signups this week and month (no cap on accounts; the email limits guard costs, see `docs/costs-and-limits.md`)
-    - Signup velocity monitoring (daily/weekly/monthly)
+    - CSRF protection on every state-changing API request
+    - Admin actions are written to an audit log
 
 ## 🛠 Developer Features
 
@@ -285,27 +263,22 @@ Live at **https://net-trailers.n8builds.dev**.
     - TypeScript 5.9 for type safety across the entire codebase
     - ESLint 9 with automatic fixes on commit (lint-staged + Husky)
     - Prettier 3 for consistent code formatting
-    - Comprehensive Jest 30 test suite with React Testing Library 16
+    - Jest 30 unit tests with React Testing Library 16, and Playwright end-to-end tests (`e2e/`)
     - Test coverage reporting
 
 - **Architecture**
-    - **18 Focused Zustand Stores**: Migrated from monolithic "god store" to granular stores
-        - appStore, authStore, guestStore, sessionStore, cacheStore
-        - searchStore, loadingStore, uiStore, childSafetyStore
-        - customRowsStore, smartSearchStore, modalStore, toastStore
-        - watchHistoryStore, rankingStore, notificationStore, profileStore
-        - forumStore
+    - **Focused Zustand stores** (one per concern, in `stores/`), with `createUserStore.ts` as the shared factory for the signed-in and guest user stores
     - Next.js 16 with React 19 and App Router patterns
     - Turso (libSQL/SQLite) via Drizzle ORM, accessed server-side through API routes
-    - **49 API routes** organized by feature
+    - About 100 API route handlers under `app/api/`, organized by feature
     - Sentry error monitoring (client & server-side)
-    - Google Analytics 4 integration
-    - Vercel Analytics for performance insights
+    - Google Analytics 4 integration behind a consent banner
+    - Cloudflare Web Analytics for page views and Core Web Vitals
     - Bundle analyzer for optimization
 
 ## 🎯 Live Demo
 
-[🚀 **Try NetTrailers Live**](https://your-deployment-url.com)
+[🚀 **Try NetTrailers Live**](https://net-trailers.n8builds.dev)
 
 _Experience all features or continue as guest to explore the platform_
 
@@ -325,7 +298,7 @@ _Experience all features or continue as guest to explore the platform_
 1. **Clone the repository**
 
     ```bash
-    git clone https://github.com/yourusername/net_trailers.git
+    git clone https://github.com/n8watkins/net_trailers.git
     cd net_trailers
     ```
 
@@ -340,59 +313,30 @@ _Experience all features or continue as guest to explore the platform_
     Create a `.env.local` file in the root directory with the following variables:
 
     ```env
-    # Turso Database (Required)
+    # Turso (libSQL) database (Required)
     # Create a database with the Turso CLI: `turso db create nettrailer`
     # Then: `turso db show --url nettrailer` and `turso db tokens create nettrailer`
     TURSO_DATABASE_URL=libsql://your-database.turso.io
     TURSO_AUTH_TOKEN=your_turso_auth_token
 
-    # Auth.js / NextAuth v5 (Required)
-    # AUTH_SECRET: generate with `npx auth secret` (or `openssl rand -base64 32`)
+    # Auth.js (Required): generate with `npx auth secret` (or `openssl rand -base64 32`)
     AUTH_SECRET=your_auth_secret
 
-    # GitHub sign-in (Optional; the button appears only when both are set)
-    # AUTH_GITHUB_ID=your_oauth_app_client_id
-    # AUTH_GITHUB_SECRET=your_oauth_app_client_secret
-
-    # TMDB API (Required)
-    # Get your free API key from: https://www.themoviedb.org/settings/api
+    # TMDB API (Required): https://www.themoviedb.org/settings/api
     TMDB_API_KEY=your_tmdb_api_key
 
-    # Google Gemini AI (Required for Smart Search)
-    # Get your free API key from: https://ai.google.dev/
+    # Google Gemini (needed for smart search and the other AI features): https://ai.google.dev/
     GEMINI_API_KEY=your_gemini_api_key
 
-    # Admin Portal (Required for admin access - SERVER-SIDE ONLY)
-    # Sign-in emails of the admin accounts, comma-separated. A signed-in user
-    # whose email is listed gets `session.user.isAdmin` (lib/admin.ts).
-    # IMPORTANT: This is intentionally NOT prefixed with NEXT_PUBLIC_ to keep it server-side only.
+    # Admin accounts: sign-in emails, comma-separated (server-side only)
     ADMIN_EMAILS=you@example.com
 
-    # Email needs no key: the Worker sends through its Cloudflare Email Service
-    # binding (wrangler.jsonc). Locally there is no binding and nothing is sent.
-
-    # Cron Job Security (Required for auto-updating collections)
+    # Secret for the /api/cron/* routes
     CRON_SECRET=your_random_secret_string
-
-    # Vercel Blob (Required for forum/thread image uploads)
-    # Create a Blob store in your Vercel project; token is provided automatically there.
-    BLOB_READ_WRITE_TOKEN=your_blob_read_write_token
-
-    # App Configuration (Optional)
-    NEXT_PUBLIC_APP_NAME=NetTrailers
-    NEXT_PUBLIC_APP_URL=http://localhost:3000
-    NODE_ENV=development
-
-    # Sentry Error Monitoring (Optional but recommended for production)
-    # Get these from: https://sentry.io/
-    NEXT_PUBLIC_SENTRY_DSN=your_sentry_dsn
-    SENTRY_ORG=your_sentry_org
-    SENTRY_PROJECT=your_sentry_project
-
-    # Google Analytics 4 (Optional)
-    # Get from: https://analytics.google.com/
-    NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
     ```
+
+    `.env.example` lists every variable the code reads, grouped as required, optional features (GitHub sign-in, Turnstile, Sentry, analytics, email sender), optional limits with their defaults, and test-only values.
+    Email needs no key: the deployed Worker sends through its Cloudflare Email Service binding, and locally nothing is sent.
 
 4. **Database & Auth Setup**
 
@@ -417,9 +361,8 @@ _Experience all features or continue as guest to explore the platform_
     c. **Email:** nothing to set up locally. The deployed Worker sends every email
     through Cloudflare Email Service from `net-trailers@n8builds.dev` (DEPLOYMENT.md).
 
-    > There is no Firebase project, Firestore rules deploy, or Firebase Admin SDK
-    > service account to configure - all data access is server-mediated through
-    > Next.js API routes with server-side ownership checks.
+    > All data access is server-mediated through Next.js API routes with
+    > server-side ownership checks; the browser never talks to Turso.
 
 5. **Admin Portal Setup** (Required for admin access)
 
@@ -436,11 +379,10 @@ _Experience all features or continue as guest to explore the platform_
     - You should see the admin dashboard with statistics
 
     **Admin Features**:
-    - Account management and limits
+    - Account management
     - User activity tracking
     - Signup timeline and statistics
-    - Trending notification controls
-    - Demo reset for portfolio presentations
+    - Running and reviewing the scheduled jobs
 
 6. **Cron jobs** (optional locally)
 
@@ -466,15 +408,18 @@ _Experience all features or continue as guest to explore the platform_
 ```bash
 npm run dev           # Start development server (safe start with port checking)
 npm run dev:next      # Start Next.js dev server with polling (for WSL/Docker)
-npm run dev:turbo     # Start with Turbopack (experimental, faster builds)
+npm run dev:turbo     # Start with the --turbo flag and polling
 ```
 
 ### Build & Production
 
 ```bash
-npm run build         # Build for production
-npm run start         # Start production server
-npm run analyze       # Analyze bundle size with webpack analyzer
+npm run build         # Next.js production build
+npm run start         # Start the Next.js production server
+npm run build:worker  # Build the Cloudflare Worker with OpenNext
+npm run preview       # Build and run the Worker locally (http://localhost:8787)
+npm run deploy        # Build and deploy the Worker (see DEPLOYMENT.md)
+npm run analyze       # Analyze bundle size
 ```
 
 ### Code Quality
@@ -492,7 +437,10 @@ npm test              # Run Jest tests
 npm run test:watch    # Run tests in watch mode
 npm run test:coverage # Run tests with coverage report
 npm run test:ci       # Run tests in CI mode (for GitHub Actions)
+npm run test:e2e      # Run the Playwright end-to-end tests (e2e/)
 ```
+
+See the `scripts` in `package.json` for the full list.
 
 ### Database (Drizzle + Turso)
 
@@ -516,168 +464,50 @@ npm run prepare       # Install Husky git hooks
 
 ```
 net_trailers/
-├── app/                  # Next.js 16 App Router
-│   ├── page.tsx          # Home page with trending content
-│   ├── movies/           # Movies-only page
-│   ├── tv/               # TV shows-only page
-│   ├── search/           # Search results page
-│   ├── smart-search/     # AI-powered smart search page
-│   ├── rankings/         # Rankings management
-│   │   ├── page.tsx      # User rankings dashboard
-│   │   ├── new/          # Create new ranking
-│   │   └── [id]/         # View/edit ranking
-│   ├── community/        # Community hub with rankings, threads, polls
-│   │   ├── page.tsx      # Main community page with tabs
-│   │   ├── threads/[id]/ # Thread detail pages
-│   │   └── polls/[id]/   # Poll detail pages
-│   ├── collections/      # Collection management
-│   ├── watchlists/       # Custom watchlists
-│   ├── liked/            # Liked content page
-│   ├── hidden/           # Hidden content page
-│   ├── settings/         # User settings
-│   ├── users/[userId]/   # Public user profiles
-│   ├── share/[shareId]/  # Shared collection view
-│   ├── genres/           # Genre browsing pages
-│   │   └── [type]/[id]/  # Dynamic genre pages
-│   └── api/              # API routes (30+ endpoints)
-│       ├── movies/       # Movie-related endpoints
-│       ├── tv/           # TV show-related endpoints
-│       ├── search/       # Search endpoint
-│       ├── gemini/       # Gemini AI endpoints
-│       ├── smart-search/ # AI search endpoints
-│       ├── recommendations/ # Personalized recommendations
-│       ├── collections/  # Collection management
-│       ├── shares/       # Sharing endpoints
-│       ├── forum/        # Forum threads, polls, replies endpoints
-│       ├── cron/         # Cron job endpoints
-│       └── ...
-│
-├── components/           # 100+ React components (35,682 lines)
-│   ├── auth/             # AuthModal, AccountManagement
-│   ├── collections/      # CollectionRowLoader, CollectionEditorModal
-│   ├── common/           # Toast, LoadingSpinner, EmptyState, ErrorBoundary
-│   ├── content/          # VideoPlayer, WatchLaterButton, MyListsDropdown
-│   ├── customRows/       # CustomRowWizard, SortableCustomRowCard
-│   │   └── smart/        # SmartRowBuilder, SmartInput, SmartStep3Preview
-│   ├── debug/            # DebugControls, WebVitalsHUD
-│   ├── layout/           # Banner, Footer, Header, ClientLayout
-│   ├── modal/            # MoreLikeThisSection
-│   ├── modals/           # InfoModal, AuthModal, CollectionEditorModal
-│   │   ├── list-selection/    # ListSelectionModal components (17 files)
-│   │   └── modal-sections/    # ModalVideoPlayer, VideoControls
-│   ├── forum/            # Forum components
-│   │   ├── CreateThreadModal.tsx  # Thread creation modal
-│   │   ├── CreatePollModal.tsx    # Poll creation modal
-│   │   ├── ThreadCard.tsx         # Thread preview card
-│   │   ├── PollCard.tsx           # Poll preview card
-│   │   ├── ImageUpload.tsx        # Image upload component
-│   │   └── ReportModal.tsx        # Content reporting modal
-│   ├── notifications/    # NotificationPanel
-│   ├── pages/            # MoviesClient, TVClient, SmartSearchClient
-│   ├── rankings/         # RankingCreator, RankingDetail, RankingCard, CommentSection
-│   ├── recommendations/  # RecommendedForYouRow
-│   ├── search/           # SearchBar, SearchFilters, SearchSuggestionsDropdown
-│   ├── settings/         # ProfileSection, NotificationsSection, ChildSafetyPINModal
-│   ├── sharing/          # ShareModal, ManageSharesModal
-│   ├── smartSearch/      # SmartSearchOverlay, SmartSearchResults, SmartSearchInput
-│   └── utility/          # Analytics, SessionSyncManager, KeyboardShortcuts
-│
-├── stores/               # 18 Focused Zustand Stores
-│   ├── appStore.ts       # Global UI state
-│   ├── authStore.ts      # Authenticated user data (synced to Turso via API)
-│   ├── guestStore.ts     # Guest user data (localStorage)
-│   ├── sessionStore.ts   # Session management & user switching
-│   ├── cacheStore.ts     # Client-side API response caching
-│   ├── searchStore.ts    # Search state and filters
-│   ├── loadingStore.ts   # Loading states across app
-│   ├── uiStore.ts        # UI preferences and modal state
-│   ├── childSafetyStore.ts    # Child safety PIN and settings
-│   ├── customRowsStore.ts     # Custom collections
-│   ├── smartSearchStore.ts    # AI search state and conversation
-│   ├── modalStore.ts     # Content modal state and video player
-│   ├── toastStore.ts     # Toast notification queue
-│   ├── watchHistoryStore.ts   # Watch history tracking
-│   ├── rankingStore.ts   # Rankings, comments, likes
-│   ├── forumStore.ts     # Forum threads, polls, votes, replies
-│   ├── notificationStore.ts   # In-app notifications
-│   └── profileStore.ts   # User profile data
-│
-├── hooks/                # Custom React hooks
-│   ├── useAuth.tsx       # Authentication hook
-│   ├── useUserData.ts    # User data management
-│   ├── useSearch.ts      # Search functionality
-│   ├── useToast.ts       # Toast notifications
-│   ├── useVoiceInput.ts  # Voice input for search
-│   └── ...
-│
-├── utils/                # Utility functions
-│   ├── tmdbApi.ts        # TMDB API integration
-│   ├── tmdbFetch.ts      # Secure TMDB fetch utilities
-│   ├── errorHandler.ts   # Error handling utilities
-│   ├── contentFilter.ts  # Content filtering logic
-│   ├── csvExport.ts      # CSV export functionality
-│   ├── inputSanitization.ts   # XSS protection
-│   ├── gemini/           # Gemini AI utilities
-│   │   ├── promptBuilder.ts   # Construct semantic prompts
-│   │   └── responseParser.ts  # Parse AI responses
-│   └── ...
-│
-├── types/                # TypeScript type definitions
-│   ├── userLists.ts      # User list and collection types
-│   ├── shared.ts         # Shared state type definitions
-│   ├── rankings.ts       # Ranking and comment types
-│   ├── forum.ts          # Forum thread, poll, vote, reply types
-│   └── ...
-│
-├── typings.d.ts          # Global TypeScript typings
-│   # Includes: Content, Movie, TVShow, Genre types
-│   # Type guards: isMovie(), isTVShow()
-│   # Utils: getTitle(), getYear(), getRating(), etc.
-│
-├── __tests__/            # Jest tests
-│   ├── components/       # Component tests
-│   ├── hooks/            # Hook tests
-│   ├── stores/           # Store tests
-│   └── app/api/          # API route tests
-│
-├── scripts/              # Development utility scripts
-│   ├── dev-safe.js       # Safe dev server startup
-│   ├── create-test-user.ts
-│   └── ...
-│
-├── styles/               # Global styles
-│   └── globals.css       # Tailwind CSS imports
-│
-├── public/               # Static assets
-│   ├── images/
-│   └── ...
-│
-├── docs/                 # Documentation
-│   ├── HANDOFF.md        # Current status and open work
-│   ├── security/         # CSRF and cron secret notes
-│   └── archive/          # Finished plans and reviews, kept for history
-│
-├── db/                   # Turso + Drizzle data layer
-│   ├── index.ts          # libSQL/Drizzle client
-│   ├── schema.ts         # Drizzle schema (tables, indexes)
-│   ├── migrations/       # drizzle-kit generated SQL migrations
-│   └── queries/          # Typed query helpers (one module per domain)
-├── auth.ts               # Auth.js (NextAuth v5) config - email magic link
-├── drizzle.config.ts     # drizzle-kit configuration
-├── instrumentation-client.ts # Sentry client config
-├── instrumentation.ts    # Sentry server config (Next.js 15+)
-├── next.config.mjs       # Next.js configuration
-├── wrangler.jsonc        # Cloudflare Worker config (bindings, crons, domain)
-├── tailwind.config.ts    # Tailwind CSS configuration
-├── jest.config.js        # Jest configuration
-└── tsconfig.json         # TypeScript configuration
+├── app/             # Next.js App Router: pages and the /api route handlers
+│   ├── api/         # Route handlers, one folder per feature
+│   ├── admin/       # Admin portal
+│   ├── community/   # Rankings, threads and polls
+│   ├── collections/ # Collection pages
+│   ├── users/       # Public profiles
+│   └── ...          # search, smartsearch, settings, recommendations, and more
+├── components/      # React components, one folder per area
+├── stores/          # Zustand stores (createUserStore.ts is the shared factory)
+├── hooks/           # Custom React hooks
+├── lib/             # Server and shared helpers: auth, email, AI quota, jobs, uploads
+├── utils/           # Utility functions (TMDB access, filters, sanitization)
+├── services/        # Storage adapters and user-data services
+├── types/           # TypeScript type definitions
+├── constants/       # Static content such as the unified genres and the About text
+├── config/          # Shared constants
+├── contexts/        # React contexts
+├── schemas/         # Validation schemas
+├── db/              # Turso + Drizzle: schema.ts, migrations/, queries/
+├── worker/          # Cloudflare Worker entry, crons, edge cache, uploads
+├── styles/          # Global styles
+├── public/          # Static assets
+├── scripts/         # Development, seed and deploy-check scripts
+├── __tests__/       # Jest tests
+├── e2e/             # Playwright end-to-end tests
+├── docs/            # HANDOFF.md, security notes, reference and archive
+├── auth.ts          # Auth.js configuration
+├── proxy.ts         # Request proxy: CSRF, body limits, CSP, cron secret
+├── typings.ts       # Content, Movie and TVShow types, type guards and helpers
+├── wrangler.jsonc   # Cloudflare Worker config (bindings, crons, domain)
+├── open-next.config.ts  # OpenNext adapter config
+├── next.config.js   # Next.js config and security headers
+├── drizzle.config.ts    # drizzle-kit config
+├── playwright.config.ts # Playwright config
+├── jest.config.js   # Jest config
+├── tailwind.config.js   # Tailwind config
+└── tsconfig.json    # TypeScript config
 ```
 
 ## 🔑 Key Technical Implementations
 
 ### State Management Architecture
 
-The app uses **18 focused Zustand stores** (migrated from monolithic "god store"):
+The app uses **focused Zustand stores**, one per concern (see `stores/`):
 
 - **Store Factory Pattern**: `createUserStore.ts` - Shared factory for auth and guest stores
 - **Storage Adapters**:
@@ -729,18 +559,9 @@ All data lives in **Turso (libSQL/SQLite)**, accessed through **Drizzle ORM**. T
 schema is defined in `db/schema.ts`, typed queries in `db/queries/*`, and the client
 in `db/index.ts`. The browser never talks to Turso directly - every read/write goes
 through a Next.js API route with server-side ownership checks (the session-derived
-user id), which replace the old Firestore security rules.
+user id).
 
-```
-Auth.js adapter: user, account, session, verificationToken
-User data:       user_preferences (the per-user blob as one JSON column),
-                 profiles, interactions, interaction_summary, notifications,
-                 watch_history, child_safety_pins
-Rankings:        rankings, ranking_comments, ranking_likes, comment_likes
-Forum:           threads, thread_replies, thread_likes, reply_likes, polls, poll_votes
-Social & misc:   shares (collection snapshots), user_activity, user_badges,
-                 user_follows, content_reports, admin_emails (counts only), signup_log
-```
+The tables are listed in `db/schema.ts`: the Auth.js adapter tables, user preferences and profiles, interactions and notifications, rankings, forum threads and polls, shares, activity, email and signup logs, and the durable counters behind the rate limits and the AI quota.
 
 - Nested arrays/objects (`Content[]`, `rankedItems`, poll `options`, `advancedFilters`)
   are stored as JSON text columns; timestamps are epoch-ms integers.
@@ -750,62 +571,43 @@ Social & misc:   shares (collection snapshots), user_activity, user_badges,
 
 ### API Architecture
 
-- **30+ API routes** organized by feature
+- **About 100 API routes** organized by feature
 - **Internal routes** proxy TMDB API calls (API key hidden server-side)
 - **TMDB API v3**: Uses query parameter authentication (`?api_key=...`)
 - **Error handling** via `utils/errorHandler.ts` with user-friendly messages
-- **Rate limiting**: Respects TMDB's 40 requests/second limit
+- **Rate limiting**: Respects TMDB's 40 requests/second limit; the app's own limits are durable counters in Turso (`lib/durableLimit.ts`)
 - **Input sanitization**: XSS protection on all Gemini AI routes
-- **Caching**: Client-side cache store + server-side caching for improved performance
+- **Caching**: Client-side cache store, revalidated server-side fetches and a Workers edge cache for public pages
 
-### AI Integration (Google Gemini 3.1 Flash Lite)
+### AI Integration (Google Gemini)
+
+Requests go through `lib/geminiRouter.ts`: Gemini 3.5 Flash-Lite first, with 3.1 Flash-Lite as the backup.
+Each live AI call spends from a daily quota (10 per visitor and 300 site-wide by default, `lib/aiQuota.ts`).
+See `docs/gemini-api-usage.md` for the routes and what each one sends.
 
 **Smart Search Flow**:
 
 1. User enters natural language query ("movies like Inception with time travel")
-2. Query sent to `/api/gemini/analyze` with semantic prompt
-3. Gemini extracts:
-    - Genres (sci-fi, thriller)
-    - Concepts (time travel, mind-bending)
-    - Media type (auto-detected: movies)
-    - Cast/crew if mentioned
-4. Results fetched from TMDB Discover API with extracted parameters
-5. Live preview shows result count as user types
-6. User can save results as custom collection
+2. Query sent to `/api/gemini/analyze` with a semantic prompt
+3. Gemini extracts genres, concepts, the media type and cast or crew if mentioned
+4. Results fetched from TMDB Discover with the extracted parameters
+5. A live preview shows the result count as the user types
+6. User can save results as a collection
 
-**Other AI Features**:
+**Other AI features**: collection name suggestions, ranking content, and the "For you" picks.
 
-- Collection name generation
-- Row name suggestions
-- Style-based recommendations
-- Surprise query generation
+### Scheduled jobs
 
-### Auto-Updating Collections
+The Worker runs three Cron Triggers at 02:00 UTC (`wrangler.jsonc`, `worker/crons.ts`), each calling its `/api/cron/*` route with `CRON_SECRET`:
 
-**Cron Job Flow** (Daily at 2 AM UTC):
-
-```
-1. Vercel cron triggers /api/cron/update-collections
-2. Verify CRON_SECRET for security
-3. Query Turso for collections with autoUpdateEnabled: true
-4. For each collection:
-   - Fetch TMDB Discover with collection filters
-   - Filter to releases after lastCheckedAt
-   - Append new content to collection.items
-   - Update lastUpdateCount, lastCheckedAt
-   - Create notification for user
-5. Persist updates to Turso
-```
-
-**Visual Indicators**:
-
-- "Auto" badge on collection cards
-- "+5" badge showing new items count
-- "Updated 2 hours ago" timestamp
+- Monday: `/api/cron/update-trending`, the weekly trending digest (email and in-app notification)
+- Sunday: `/api/cron/refresh-collection-cache`, which refreshes the cached results of collections with actor or director filters and notifies owners about new titles
+- Wednesday: `/api/cron/social-digest`, one email per user with the week's comment and like notifications
 
 ## 🧪 Testing
 
-The project includes a comprehensive test suite using Jest and React Testing Library:
+The project has Jest and React Testing Library unit tests, and Playwright end-to-end tests.
+CI runs both.
 
 ### Test Coverage
 
@@ -813,7 +615,7 @@ The project includes a comprehensive test suite using Jest and React Testing Lib
 - **Hooks**: Custom hook tests with mock providers
 - **Stores**: Zustand store tests with state management validation
 - **API Routes**: API endpoint tests
-- **Integration**: End-to-end user flow testing
+- **End-to-end**: Playwright specs in `e2e/` drive a real browser against a local server and a local `file:` database
 
 ### Running Tests
 
@@ -822,6 +624,7 @@ npm test              # Run all tests
 npm run test:watch    # Watch mode for development
 npm run test:coverage # Generate coverage report
 npm run test:ci       # CI mode (used in GitHub Actions)
+npm run test:e2e      # Playwright end-to-end tests (see playwright.config.ts)
 ```
 
 ### Test Configuration
@@ -829,6 +632,7 @@ npm run test:ci       # CI mode (used in GitHub Actions)
 - **Environment**: jsdom for browser simulation
 - **Setup files**: Automatic React Testing Library configuration
 - **Mocking**: TMDB API responses, Turso/Drizzle queries (`db/queries/*` or in-memory libSQL), Gemini AI
+- **End-to-end**: TMDB answers come from recorded fixtures, and sign-in links are written to disk instead of emailed (`scripts/e2e-db.mjs`, `lib/e2eTmdbFixtures.ts`)
 - **Coverage thresholds**: Configured in `jest.config.js`
 
 ## 📊 Monitoring & Analytics
@@ -839,8 +643,7 @@ npm run test:ci       # CI mode (used in GitHub Actions)
 - **Server-side**: Configured via `instrumentation.ts` (Next.js 15+ standard)
 - **Features**:
     - Automatic error capture and stack traces
-    - User session replay
-    - Performance monitoring
+    - A small sample of page-load traces
     - Breadcrumb tracking
     - Privacy protection (PII filtering)
     - Ignores common browser errors
@@ -851,11 +654,10 @@ npm run test:ci       # CI mode (used in GitHub Actions)
 - **Events tracked**: GA4's default page views and enhanced measurement; the app sends no custom events
 - **Consent**: visitors in European and Quebec time zones are asked first; Global Privacy Control counts as a decline; "Cookie settings" in the footer changes the choice, which is the shared `n8-consent` cookie on `.n8builds.dev`
 
-### Vercel Analytics
+### Cloudflare Web Analytics
 
-- **Performance metrics**: Core Web Vitals tracking
-- **Real user monitoring**: Actual user experience data
-- **Integration**: Automatic with Vercel deployment
+- **Page views and Core Web Vitals** without cookies or a visitor identifier
+- **Integration**: `components/utility/WebAnalytics.tsx`, active when `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set at build time
 
 ## 🎨 Toast Notification System
 
@@ -883,121 +685,63 @@ showSuccess('Operation completed', 'Optional description')
 - **Image Optimization**: Next.js Image component with TMDB CDN
 - **Code Splitting**: Dynamic imports for modals and heavy components
 - **Caching Strategy**:
-    - Client-side cache for API responses (10-minute TTL)
-    - Recommendation cache (6-hour refresh)
-    - Interaction summary cache (24-hour)
+    - Client-side cache for API responses (`stores/cacheStore.ts`)
+    - The "For you" ranking is cached for a day
 - **Bundle Analysis**: `npm run analyze` to inspect bundle size
 - **React 19 Features**: Automatic batching, concurrent rendering
 - **Debounced Search**: 300ms debounce prevents excessive API calls
 - **Zustand Granular Selectors**: Minimal re-renders
 
-**Performance Metrics**:
-
-- Component files: 35,682 lines
-- Build time: ~45s (Next.js 16 with caching)
-- API response time: <200ms (cached)
-- First Contentful Paint: <1.5s
-- Time to Interactive: <3s
-
 ## 🌐 Deployment
 
-### Vercel (Recommended)
-
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
-
-# Production deployment
-vercel --prod
-```
-
-**Configuration**:
-
-- Set environment variables in Vercel dashboard
-- Enable Vercel Analytics automatically
-- Configure custom domain in project settings
-
-### Other Platforms
-
-The app is a standard Next.js application and can be deployed to:
-
-- **Netlify**: Use Next.js build plugin
-- **AWS Amplify**: Configure build settings for Next.js
-- **Docker**: Dockerfile can be created for containerization
-- **Self-hosted**: Build with `npm run build` and start with `npm start`
+NetTrailers runs as a Cloudflare Worker built with the OpenNext adapter: `npm run deploy` builds and deploys it, and `npm run preview` runs the Worker locally.
+Pushes to `main` deploy through GitHub Actions.
+Bindings, secrets, crons, the email setup, rollback and the owner's checklist are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ### Security
 
-NetTrailers implements comprehensive security measures. See the full [Security Documentation](/security) for details.
+See [SECURITY.md](SECURITY.md) for what is protected and where, or the `/security` page on the site.
 
 **Key Security Features:**
 
 - **Authentication**: Auth.js (NextAuth v5) database sessions, validated server-side via the session cookie (no bearer tokens)
 - **CSRF Protection**: Global CSRF protection on all state-changing API requests (POST/PUT/DELETE/PATCH)
 - **Input Sanitization**: `sanitize-html` (admin emails) and `utils/inputSanitization.ts` (Gemini routes), control character removal, length validation
-- **Rate Limiting**: Per-user limits on AI requests; admin email rate limits (100/hour admin, 3/day recipient)
+- **Rate Limiting**: Daily AI quota per visitor and site-wide; email caps; sign-in email limits; all durable counters in the database
 - **Data Protection**: Server-side ownership checks on every API route (session-derived user id), user data isolation
-- **Child Safety**: PIN-protected content filtering with bcrypt encryption
-- **API Security**: Timing-safe secret comparison, request size limits
+- **Child Safety**: PIN-protected content filtering (bcrypt-hashed PIN)
+- **API Security**: Timing-safe secret comparison, request size limits (counted as the body is read)
 
-**Security Headers** (configured in `next.config.mjs`):
+**Security Headers** (configured in `next.config.js` and `proxy.ts`):
 
 - X-Frame-Options: DENY
 - X-Content-Type-Options: nosniff
 - Referrer-Policy: strict-origin-when-cross-origin
 - X-XSS-Protection: 1; mode=block
 - Permissions-Policy (camera, microphone, geolocation)
-- Content-Security-Policy (strict directives with base-uri, form-action)
+- Content-Security-Policy (a fresh script nonce per request, set by `proxy.ts`)
 - Strict-Transport-Security (HSTS)
 
 ### Pre-deployment Checklist
 
-- [ ] Set all required environment variables
+See DEPLOYMENT.md. In short:
+
+- [ ] Set the Worker secrets (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `AUTH_SECRET`, `TMDB_API_KEY`, `GEMINI_API_KEY`, `CRON_SECRET`, `TURNSTILE_SECRET_KEY`)
 - [ ] Create the Turso database and apply migrations (`npm run db:migrate`)
 - [ ] Add the production host to the Turnstile widget's hostnames
 - [ ] Email: the `send_email` binding in `wrangler.jsonc` (domain onboarded for Cloudflare Email Service)
-- [ ] Set `ADMIN_EMAILS` for admin access
-- [ ] Create a Vercel Blob store and set `BLOB_READ_WRITE_TOKEN` (for image uploads)
-- [ ] Enable Sentry error monitoring
-- [ ] Configure Google Analytics (optional)
-- [ ] Set CRON_SECRET for auto-updating collections
-- [ ] Test guest mode functionality
-- [ ] Verify TMDB API key and rate limits
-- [ ] Test smart search with Gemini API
-- [ ] Update CORS settings if needed
-
-## 🎯 Key Metrics
-
-**Codebase Size**:
-
-- Total component lines: 35,682
-- Total commits: 1,240+
-- Features completed: 13 major feature sets
-- Documentation: the guides at the root and in `docs/`, plus an archive of finished plans and reviews in `docs/archive/`
-- API routes: 49+
-- Zustand stores: 18 focused stores
-- Components created: 100+ components
-- Lines of code: ~50,000+ (estimated)
-- Security documentation: 450+ lines
-- Pages with cinematic styling: 8 (Nov 2025)
-
-**Development Time**:
-
-- Approximately 3 months of active development
-- Continuous improvements and polish
+- [ ] Set `ADMIN_EMAILS` in `wrangler.jsonc` for admin access
+- [ ] Create the R2 buckets named in `wrangler.jsonc` (image uploads and the Next.js cache)
+- [ ] Set the build-time `NEXT_PUBLIC_*` values in the deploy workflow (Sentry, GA4, Web Analytics, Turnstile)
+- [ ] Test guest mode and smart search against the deployed site
 
 ## 🔮 Future Enhancements
 
 Ideas not built yet:
 
-- [ ] User-facing email digests (admin email system already shipped via Cloudflare Email Service)
 - [ ] PWA implementation (offline support)
 - [ ] Analytics dashboard (user-facing)
 - [ ] Advanced search facets and sorting
-- [ ] Social features (follow users, activity feed)
 - [ ] Content reviews (user-written reviews and ratings)
 - [ ] Multi-language support (i18n)
 - [ ] Dark/light mode toggle
@@ -1008,9 +752,11 @@ Ideas not built yet:
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+3. Commit your changes with a Conventional Commit message (`git commit -m 'feat(scope): what users can now do'`)
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [RELEASING.md](RELEASING.md) for the details.
 
 ## 📝 License
 
@@ -1032,6 +778,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Built with ❤️ using modern web technologies**
 
-[🔗 Portfolio](https://your-portfolio.com) • [💼 LinkedIn](https://linkedin.com/in/yourprofile) • [🐦 Twitter](https://twitter.com/yourhandle)
+[🔗 n8builds](https://n8builds.dev) • [💻 Source](https://github.com/n8watkins/net_trailers)
 
 </div>

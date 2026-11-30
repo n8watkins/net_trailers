@@ -1,7 +1,7 @@
 # CSRF Protection Status
 
-**Last Updated:** November 29, 2025
-**Status:** All CSRF vulnerabilities remediated
+**Last checked against the code:** November 30, 2026
+**Status:** All known CSRF vulnerabilities remediated; the November 2025 fixes are recorded in `SECURITY_CHANGELOG.md`
 
 ---
 
@@ -15,7 +15,7 @@ Incoming Request to /api/*
 │           proxy.ts                   │
 │  (Next.js 16+ global middleware)     │
 ├─────────────────────────────────────┤
-│ Is /api/cron/* route?               │
+│ Is /api/cron/* or /api/internal/*?  │
 │   YES → Require CRON_SECRET         │
 │   NO  → Continue to CSRF check      │
 ├─────────────────────────────────────┤
@@ -38,13 +38,14 @@ Incoming Request to /api/*
 All `/api/*` requests pass through the proxy which:
 
 - **Validates Origin/Referer** on POST/PUT/DELETE/PATCH requests
-- **Requires CRON_SECRET** for `/api/cron/*` routes (all HTTP methods)
-- **Enforces size limits** (500KB JSON, 1MB other)
+- **Requires CRON_SECRET** for `/api/cron/*` and `/api/internal/*` routes (all HTTP methods)
+- **Enforces size limits** (500 KB JSON, 1 MB other, 5 MB plus the multipart envelope for image uploads), counting the bytes as they are read so a chunked body is limited too
 - **Validates Content-Type** for POST/PUT/PATCH
 
 ### Layer 2: Origin Validation (`lib/csrfProtection.ts`)
 
 - **Exact origin matching** using `new URL().origin`
+- **Allows the request's own origin** and `NEXT_PUBLIC_APP_URL` (plus the localhost dev servers under `next dev`)
 - **Prevents subdomain attacks** (`https://app.attacker.com` blocked)
 - **Prevents prefix attacks** (`https://allowed.com.evil.com` blocked)
 - **Rejects null origin** (file:// form submissions)
@@ -87,44 +88,21 @@ export async function syncChildSafetyAction(): Promise<boolean> {
 
 ## Route Protection Summary
 
-### Authenticated Routes (11 routes using `withAuth`)
+Routes are protected by CSRF in `proxy.ts` first, then by their own check.
+Do not copy a route list into this file; find the routes with a search:
 
-Protected by both CSRF (proxy) and Firebase ID token verification:
-
-- `/api/shares/create`, `/api/shares/[shareId]`, `/api/shares/user`
-- `/api/recommendations/personalized`, `/api/recommendations/feedback`
-- `/api/collections/duplicate`, `/api/generate-collection-name`
-- `/api/email/send-pilot`, `/api/auth/send-email-verification`
-- `/api/generate-ranking-content`, `/api/shares/[shareId]/toggle`
-
-### Admin Routes (6 routes using `validateAdminRequest`)
-
-Protected by CSRF + Firebase Auth + admin UID check:
-
-- `/api/admin/activity`, `/api/admin/init-stats`, `/api/admin/reset-demo`
-- `/api/admin/trending-stats`, `/api/admin/users`, `/api/admin/check`
-
-### Cron Routes (CRON_SECRET required)
-
-- `/api/cron/update-trending` - Uses CRON_SECRET OR admin auth
-
-### Public POST Routes (CSRF protected, no auth required)
-
-- `/api/auth/send-password-reset` - Rate limited
-- `/api/auth/reset-password` - Token validated
-- `/api/auth/verify-email` - Token validated
-- `/api/gemini/analyze` - Rate limited
-- `/api/smart-suggestions/*` - Rate limited
-- `/api/ai-suggestions` - Rate limited
-- `/api/email/unsubscribe` - Token validated
-- `/api/shares/[shareId]` (POST) - View tracking
+- **Signed-in routes** use `withAuth()` (`lib/auth-middleware.ts`), which takes the user id from the Auth.js session cookie: `grep -rl withAuth app/api`.
+- **Admin routes** under `app/api/admin/` check the admin session (`requireAdmin`, or `validateAdminRequest` in a few older routes), where the admin is an account whose sign-in email is in `ADMIN_EMAILS` (`lib/admin.ts`).
+- **Cron and internal routes** (`/api/cron/*`, `/api/internal/*`) need `CRON_SECRET` and an admin session is not enough (`lib/cronAuth.ts`).
+  The three crons are `update-trending`, `refresh-collection-cache` and `social-digest`.
+- **Public POST routes** (no sign-in) still pass the Origin/Referer check, and carry their own limits or tokens: for example `/api/gemini/analyze`, `/api/smart-suggestions` and `/api/ai-suggestions` spend the daily AI quota (`lib/aiQuota.ts`), `/api/email/unsubscribe` checks a token, and the sign-in form is behind Turnstile (`lib/turnstile.ts`).
 
 ---
 
 ## Verification
 
 ```bash
-# Run all CSRF tests (63 total)
+# Run all CSRF tests
 npm test -- --testPathPatterns="csrf|proxy|serverAction|routeHandler"
 
 # Verify no eyJ bypass exists
