@@ -7,9 +7,6 @@ import { filterWhenChildSafe } from '@/utils/childSafetyFilter'
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
 
-// Cache this route for 6 hours (person credits don't change often)
-export const revalidate = 21600
-
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     if (!API_KEY) {
         return NextResponse.json({ message: 'TMDB API key not configured' }, { status: 500 })

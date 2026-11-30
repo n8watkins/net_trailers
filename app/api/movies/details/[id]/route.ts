@@ -10,9 +10,6 @@ import { childSafetyBlocked, isChildSafe } from '@/utils/childSafetyFilter'
 import { apiError } from '@/utils/debugLogger'
 import { tmdbErrorResponse } from '@/utils/tmdbErrorResponse'
 
-// Cache this route for 6 hours
-export const revalidate = 21600
-
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
     const searchParams = request.nextUrl.searchParams

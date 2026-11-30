@@ -27,7 +27,6 @@ import { GET as tvTopRatedGET } from '@/app/api/tv/top-rated/route'
 import { GET as moviesGenreGET } from '@/app/api/movies/genre/[genre]/route'
 import { GET as genresGET } from '@/app/api/genres/[type]/[id]/route'
 import { GET as discoverGET } from '@/app/api/discover/route'
-import { GET as byActorGET } from '@/app/api/discover/by-actor/route'
 import { GET as randomGET } from '@/app/api/random-content/route'
 import { GET as similarGET } from '@/app/api/recommendations/similar/[id]/route'
 import { GET as genrePreviewsGET } from '@/app/api/recommendations/genre-previews/route'
@@ -37,7 +36,6 @@ import { GET as customRowGET } from '@/app/api/custom-rows/[id]/content/route'
 import { GET as creditsGET } from '@/app/api/people/[id]/credits/route'
 import { GET as peopleTrendingGET } from '@/app/api/people/trending/route'
 import { GET as personGET } from '@/app/api/people/[id]/route'
-import { GET as contentGET } from '@/app/api/content/[id]/route'
 import { GET as movieDetailsGET } from '@/app/api/movies/details/[id]/route'
 import { GET as tvDetailsGET } from '@/app/api/tv/details/[id]/route'
 import { GET as imagesGET } from '@/app/api/images/[mediaType]/[id]/route'
@@ -299,10 +297,6 @@ const LIST_ROUTES: ListRoute[] = [
     },
     { name: 'discover shows', call: (a) => discoverGET(get(q('/api/discover?media_type=tv', a))) },
     {
-        name: 'discover by actor',
-        call: (a) => byActorGET(get(q('/api/discover/by-actor?actorId=77', a))),
-    },
-    {
         name: 'surprise me',
         call: (a) => randomGET(get(q('/api/random-content?count=20&media_type=tv', a))),
     },
@@ -404,10 +398,6 @@ describe('the client can ask for more filtering, never less', () => {
 describe('a single blocked title by id', () => {
     const SINGLE: { name: string; call: (ask: '' | 'false') => Promise<Response> }[] = [
         {
-            name: 'content (R film)',
-            call: (a) => contentGET(get(q('/api/content/902', a)), withParams({ id: '902' })),
-        },
-        {
             name: 'movie details (R film)',
             call: (a) =>
                 movieDetailsGET(
@@ -452,9 +442,14 @@ describe('a single blocked title by id', () => {
 
     it('keeps a PG film with the mode on', async () => {
         become('guest-on')
-        expect((await contentGET(get('/api/content/901'), withParams({ id: '901' }))).status).toBe(
-            200
-        )
+        expect(
+            (
+                await movieDetailsGET(
+                    get('/api/movies/details/901?media_type=movie'),
+                    withParams({ id: '901' })
+                )
+            ).status
+        ).toBe(200)
     })
 
     it('gives no alternate image of a blocked title with the mode on', async () => {
@@ -475,21 +470,31 @@ describe('a single blocked title by id', () => {
 
 describe('caches keyed by the mode', () => {
     it('never serves a cached mode-off answer to a requester with the mode on', async () => {
-        // The search and content routes share revalidated TMDB fetches, never filtered answers.
+        // The search and details routes share revalidated TMDB fetches, never filtered answers.
         become('guest-off')
         const offSearch = await text(await searchGET(get('/api/search?query=cachecheck')))
         expect(hiddenIn(offSearch)).not.toEqual([])
-        expect((await contentGET(get('/api/content/905'), withParams({ id: '905' }))).status).toBe(
-            200
-        )
+        expect(
+            (
+                await movieDetailsGET(
+                    get('/api/movies/details/905?media_type=movie'),
+                    withParams({ id: '905' })
+                )
+            ).status
+        ).toBe(200)
 
         become('guest-on')
         expect(hiddenIn(await text(await searchGET(get('/api/search?query=cachecheck'))))).toEqual(
             []
         )
-        expect((await contentGET(get('/api/content/905'), withParams({ id: '905' }))).status).toBe(
-            403
-        )
+        expect(
+            (
+                await movieDetailsGET(
+                    get('/api/movies/details/905?media_type=movie'),
+                    withParams({ id: '905' })
+                )
+            ).status
+        ).toBe(403)
 
         // And the other way round: the filtered answer is not what mode-off gets.
         become('guest-off')
