@@ -49,9 +49,9 @@ GitHub private vulnerability reporting is not turned on for this repository.
 
 - State-changing API requests (POST, PUT, PATCH, DELETE) must carry an Origin or Referer that matches this site exactly (`proxy.ts`, `lib/csrfProtection.ts`).
   See `docs/security/CSRF_STATUS.md`.
-- API requests that declare a body over 1 MB, or over 500 KB for JSON, are refused with 413.
+- API requests with a body over 1 MB, or over 500 KB for JSON, are refused with 413 (image uploads get their own limit of 5 MB plus the multipart envelope).
   Unexpected content types are refused with 415 (`proxy.ts`).
-  The check reads the `Content-Length` header.
+  A declared `Content-Length` over the limit is refused unread, and the bytes are also counted as they are read, so a chunked body without a length is held to the same limit.
 - Live AI searches have a daily cap per visitor and a site-wide cap, counted in the `ai_usage` table and reset at 00:00 UTC (`lib/aiQuota.ts`).
   The defaults are 10 per visitor and 300 for the site, and both can be changed with environment variables.
 - Scheduled jobs under `/api/cron/*` and `/api/internal/*` need `CRON_SECRET`, compared in constant time with `crypto.timingSafeEqual` (`lib/cronAuth.ts`, `proxy.ts`).
@@ -72,7 +72,7 @@ GitHub private vulnerability reporting is not turned on for this repository.
 | `X-Content-Type-Options`    | `nosniff`                                                          |
 | `Referrer-Policy`           | `strict-origin-when-cross-origin`                                  |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                              |
-| `Permissions-Policy`        | `camera=(), microphone=(self), geolocation=(), interest-cohort=()` |
+| `Permissions-Policy`        | `camera=(), microphone=(self), geolocation=()`                      |
 | `X-XSS-Protection`          | `1; mode=block` (legacy)                                           |
 
 - Images may be loaded from any HTTPS host under the CSP (`img-src`), while the image optimizer accepts only the hosts listed in `next.config.js`.
@@ -108,7 +108,6 @@ GitHub private vulnerability reporting is not turned on for this repository.
 
 - No independent audit or penetration test has been done.
 - Input limits are applied route by route, not by one global validator.
-- The request size check reads `Content-Length`, so it does not stop a chunked body.
 
 ## References
 
