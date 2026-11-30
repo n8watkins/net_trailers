@@ -8,6 +8,7 @@ import { useSessionStore } from '../../stores/sessionStore'
 import { useChildSafety } from '../../hooks/useChildSafety'
 import { Collection } from '../../types/collections'
 import { deduplicateContent } from '../../utils/contentDeduplication'
+import { appendPeopleFilters } from '../../utils/collectionContentRequest'
 
 interface CollectionRowLoaderProps {
     collection: Collection
@@ -185,6 +186,7 @@ export function CollectionRowLoader({ collection, pageType }: CollectionRowLoade
                     if (collection.mediaType) {
                         url.searchParams.append('mediaType', collection.mediaType)
                     }
+                    appendPeopleFilters(url.searchParams, collection.advancedFilters)
                     if (childSafetyMode) {
                         url.searchParams.append('childSafetyMode', 'true')
                     }
@@ -292,6 +294,7 @@ export function CollectionRowLoader({ collection, pageType }: CollectionRowLoade
             if (collection.mediaType) {
                 manualEndpoint.searchParams.append('mediaType', collection.mediaType)
             }
+            appendPeopleFilters(manualEndpoint.searchParams, collection.advancedFilters)
             if (childSafetyMode) {
                 manualEndpoint.searchParams.append('childSafetyMode', 'true')
             }
@@ -363,6 +366,7 @@ export function CollectionRowLoader({ collection, pageType }: CollectionRowLoade
             if (collection.mediaType) {
                 apiEndpointUrl.searchParams.append('mediaType', collection.mediaType)
             }
+            appendPeopleFilters(apiEndpointUrl.searchParams, collection.advancedFilters)
             if (childSafetyMode) {
                 apiEndpointUrl.searchParams.append('childSafetyMode', 'true')
             }

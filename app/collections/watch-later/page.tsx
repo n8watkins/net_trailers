@@ -29,6 +29,7 @@ import { useChildSafety } from '../../../hooks/useChildSafety'
 import Link from '@/components/common/Link'
 import { useModalStore } from '../../../stores/modalStore'
 import { readableTextOn } from '../../../utils/readableText'
+import { appendPeopleFilters } from '../../../utils/collectionContentRequest'
 
 const CollectionPage = () => {
     // Fixed collection ID for Watch Later
@@ -158,6 +159,7 @@ const CollectionPage = () => {
         if (selectedList.mediaType) {
             params.append('mediaType', selectedList.mediaType)
         }
+        appendPeopleFilters(params, selectedList.advancedFilters)
         if (childSafetyMode) {
             params.append('childSafetyMode', 'true')
         }
