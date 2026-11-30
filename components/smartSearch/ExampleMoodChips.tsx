@@ -18,9 +18,12 @@ export default function ExampleMoodChips({
     label = 'Or try an example:',
 }: ExampleMoodChipsProps) {
     return (
-        // Phones: one swipeable line, so the hero keeps its height; wraps on wider screens
+        // Phones: one swipeable line, so the hero keeps its height; wraps on wider screens.
+        // The max width keeps the line inside its parent (plus the two gutters the
+        // negative margin reaches into) when that parent centres its children, where the
+        // line would otherwise grow to its full length and widen the whole page.
         <div
-            className={`-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 ${className}`}
+            className={`-mx-4 flex max-w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 pb-1 sm:max-w-full [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 ${className}`}
         >
             <span className="hidden shrink-0 text-xs text-gray-300 sm:inline sm:text-sm">
                 {label}
