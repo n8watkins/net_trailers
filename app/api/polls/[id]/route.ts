@@ -21,7 +21,8 @@ import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
 import {
     canSeePoll,
     deletePoll,
-    getPollByIdWithVote,     setPollVisibility,
+    getPollByIdWithVote,
+    setPollVisibility,
     updatePoll,
 } from '@/db/queries/polls'
 import type { ForumCategory } from '@/types/forum'

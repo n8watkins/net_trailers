@@ -78,10 +78,7 @@ function rowToRanking(row: typeof rankings.$inferSelect): Ranking {
  * Whether this viewer may see the ranking: it exists and is public, or the
  * viewer is its owner. A missing and a private ranking look the same.
  */
-export async function canViewRanking(
-    rankingId: string,
-    viewerId: string | null
-): Promise<boolean> {
+export async function canViewRanking(rankingId: string, viewerId: string | null): Promise<boolean> {
     const rows = await db
         .select({ userId: rankings.userId, isPublic: rankings.isPublic })
         .from(rankings)

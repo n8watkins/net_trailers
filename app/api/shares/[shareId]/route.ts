@@ -96,7 +96,8 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
                 window: { ms: 60 * 60 * 1000 },
             },
         ])
-        if (!once.allowed) return NextResponse.json({ success: true, message: 'View already tracked' })
+        if (!once.allowed)
+            return NextResponse.json({ success: true, message: 'View already tracked' })
 
         await incrementViewCount(shareId)
 

@@ -208,7 +208,7 @@ export async function getShareById(shareId: string): Promise<ShareValidationResu
  * so this requires no cross-domain read into userPreferences.
  *
  * `ownerName` is resolved from the `profiles` table (displayName → username →
- * users.name → users.email → 'Anonymous') when `settings.showOwnerName` is true.
+ * users.name → 'Anonymous'; never the email address) when `settings.showOwnerName` is true.
  */
 export async function getSharedCollectionData(
     shareId: string

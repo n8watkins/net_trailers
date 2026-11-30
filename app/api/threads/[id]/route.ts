@@ -90,8 +90,7 @@ export const PATCH = withAuth(
         const updated = await updateThread(id, userId, isAdmin, {
             ...(typeof title === 'string' ? { title: title.trim().slice(0, 200) } : {}),
             ...(typeof content === 'string' ? { content: content.trim().slice(0, 5000) } : {}),
-            ...(typeof category === 'string' &&
-            FORUM_CATEGORIES.some((c) => c.id === category)
+            ...(typeof category === 'string' && FORUM_CATEGORIES.some((c) => c.id === category)
                 ? { category: category as ForumCategory }
                 : {}),
             ...(Array.isArray(tags) ? { tags: cleanTags(tags) } : {}),

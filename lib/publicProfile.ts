@@ -250,27 +250,25 @@ export async function buildPublicProfilePayload(
             .orderBy(desc(threads.createdAt))
             .limit(10)
 
-        threadSummaries = threadRows.map(
-            (t): ThreadSummary => ({
-                id: t.id,
-                title: t.title,
-                content: t.content,
-                category: t.category as ThreadSummary['category'],
-                userId: t.userId,
-                userName: t.userName ?? 'Anonymous',
-                userAvatar: t.userAvatar ?? undefined,
-                likes: t.likes,
-                views: t.views,
-                replyCount: t.replyCount,
-                createdAt: t.createdAt,
-                updatedAt: t.updatedAt,
-                lastReplyAt: t.lastReplyAt ?? undefined,
-                lastReplyBy: (t.lastReplyBy as ThreadSummary['lastReplyBy']) ?? undefined,
-                tags: (t.tags as string[] | undefined) ?? undefined,
-                isPinned: t.isPinned,
-                isLocked: t.isLocked,
-            })
-        )
+        threadSummaries = threadRows.map((t): ThreadSummary => ({
+            id: t.id,
+            title: t.title,
+            content: t.content,
+            category: t.category as ThreadSummary['category'],
+            userId: t.userId,
+            userName: t.userName ?? 'Anonymous',
+            userAvatar: t.userAvatar ?? undefined,
+            likes: t.likes,
+            views: t.views,
+            replyCount: t.replyCount,
+            createdAt: t.createdAt,
+            updatedAt: t.updatedAt,
+            lastReplyAt: t.lastReplyAt ?? undefined,
+            lastReplyBy: (t.lastReplyBy as ThreadSummary['lastReplyBy']) ?? undefined,
+            tags: (t.tags as string[] | undefined) ?? undefined,
+            isPinned: t.isPinned,
+            isLocked: t.isLocked,
+        }))
     }
 
     // ── Polls created by user ──────────────────────────────────────────────────
@@ -283,33 +281,31 @@ export async function buildPublicProfilePayload(
             .orderBy(desc(polls.createdAt))
             .limit(10)
 
-        pollSummaries = pollRows.map(
-            (p): PollSummary => ({
-                id: p.id,
-                question: p.question,
-                category: p.category as PollSummary['category'],
-                userId: p.userId,
-                userName: p.userName ?? 'Anonymous',
-                userAvatar: p.userAvatar ?? undefined,
-                totalVotes: p.totalVotes,
-                isMultipleChoice: p.isMultipleChoice,
-                allowAddOptions: p.allowAddOptions,
-                options: Array.isArray(p.options)
-                    ? p.options.map((o: unknown): PollOptionSummary => {
-                          const opt = o as Record<string, unknown>
-                          return {
-                              id: (opt.id as string) ?? '',
-                              text: (opt.text as string) ?? '',
-                              votes: (opt.votes as number) ?? 0,
-                              percentage: (opt.percentage as number) ?? 0,
-                          }
-                      })
-                    : [],
-                createdAt: p.createdAt,
-                expiresAt: p.expiresAt ?? null,
-                votedAt: null,
-            })
-        )
+        pollSummaries = pollRows.map((p): PollSummary => ({
+            id: p.id,
+            question: p.question,
+            category: p.category as PollSummary['category'],
+            userId: p.userId,
+            userName: p.userName ?? 'Anonymous',
+            userAvatar: p.userAvatar ?? undefined,
+            totalVotes: p.totalVotes,
+            isMultipleChoice: p.isMultipleChoice,
+            allowAddOptions: p.allowAddOptions,
+            options: Array.isArray(p.options)
+                ? p.options.map((o: unknown): PollOptionSummary => {
+                      const opt = o as Record<string, unknown>
+                      return {
+                          id: (opt.id as string) ?? '',
+                          text: (opt.text as string) ?? '',
+                          votes: (opt.votes as number) ?? 0,
+                          percentage: (opt.percentage as number) ?? 0,
+                      }
+                  })
+                : [],
+            createdAt: p.createdAt,
+            expiresAt: p.expiresAt ?? null,
+            votedAt: null,
+        }))
     }
 
     // ── Polls voted on ─────────────────────────────────────────────────────────
