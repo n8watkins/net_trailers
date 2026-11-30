@@ -105,8 +105,9 @@ export function CollectionWizard({
     // Step validation
     const canProgressFromStep1 = formData.genres.length > 0 && formData.mediaType !== undefined
 
-    // Progress indicator
-    const totalSteps = 4
+    // Progress indicator: three steps the user works through, one per label below.
+    // The fourth screen is the confirmation, where the indicator is hidden.
+    const totalSteps = 3
     const currentStepNumber = currentStep
 
     return (
