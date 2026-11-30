@@ -50,12 +50,13 @@ Basic floating UI elements at page level.
 
 | Constant          | Value | Components                                       |
 | ----------------- | ----- | ------------------------------------------------ |
-| `MODAL_BASE`      | 50    | CreatePollModal                                  |
+| `MODAL_BASE`      | 50    | CreatePollModal, ReportModal                     |
 | `FLOATING_ACTION` | 60    | ScrollToTopButton, CollectionModal mode switcher |
 
 **Files:**
 
 - `components/forum/CreatePollModal.tsx`
+- `components/forum/ReportModal.tsx`
 - `components/common/ScrollToTopButton.tsx`
 - `components/modals/CollectionModal.tsx`
 
