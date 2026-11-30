@@ -314,7 +314,7 @@ _Experience all features or continue as guest to explore the platform_
 
 ### Prerequisites
 
-- Node.js 18.x or higher
+- Node.js 24 (what CI and the deploy use; Next.js 16 needs at least 20.9)
 - npm (project migrated from pnpm to npm)
 - Turso database (free tier available)
 - Nothing for email: it goes through the Worker's Cloudflare Email Service binding (no key)
