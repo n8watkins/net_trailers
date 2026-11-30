@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { getAuthorIdentity } from '@/db/queries/profiles'
 
+import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
 import { withAuth } from '@/lib/auth-middleware'
 import { currentUserId } from '@/db/queries/_helpers'
 import {
@@ -105,6 +106,11 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
             { status: 400 }
         )
     }
+
+    const limited = await consumeLimits([
+        { key: `create-ranking:${userId}`, limit: 10, window: { ms: 60 * 60 * 1000 } },
+    ])
+    if (!limited.allowed) return tooManyRequests(limited)
 
     const createRequest: CreateRankingRequest = {
         title: title.trim(),

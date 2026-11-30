@@ -279,7 +279,7 @@ export async function buildPublicProfilePayload(
         const pollRows = await db
             .select()
             .from(polls)
-            .where(eq(polls.userId, userId))
+            .where(and(eq(polls.userId, userId), eq(polls.isHidden, false)))
             .orderBy(desc(polls.createdAt))
             .limit(10)
 
@@ -332,7 +332,7 @@ export async function buildPublicProfilePayload(
         const votedSummaries = voteRows
             .map((vote) => {
                 const p = votedPollById.get(vote.pollId)
-                if (!p || p.userId === userId) return null
+                if (!p || p.isHidden || p.userId === userId) return null
 
                 const summary: PollSummary = {
                     id: p.id,

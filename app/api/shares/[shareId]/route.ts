@@ -19,6 +19,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
+import { consumeLimits } from '@/lib/durableLimit'
+import { getRequestIdentity } from '@/lib/requestIdentity'
 import { deleteShare, getSharedCollectionData, incrementViewCount } from '@/db/queries/shares'
 import { apiError } from '@/utils/debugLogger'
 
@@ -65,7 +67,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
  * POST: Track a view (CSRF-protected by proxy.ts).
  * No auth required. Only increments if the share is still valid.
  */
-export async function POST(_request: NextRequest, { params }: RouteContext) {
+export async function POST(request: NextRequest, { params }: RouteContext) {
     try {
         const { shareId } = await params
 
@@ -84,6 +86,17 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
                 { status: 404 }
             )
         }
+
+        // Counted at most once an hour per viewer (signed-in user, or guest IP).
+        const { rateLimitKey } = await getRequestIdentity(request)
+        const once = await consumeLimits([
+            {
+                key: `view-share:${shareId}:${rateLimitKey}`,
+                limit: 1,
+                window: { ms: 60 * 60 * 1000 },
+            },
+        ])
+        if (!once.allowed) return NextResponse.json({ success: true, message: 'View already tracked' })
 
         await incrementViewCount(shareId)
 

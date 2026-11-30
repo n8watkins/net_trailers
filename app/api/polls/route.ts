@@ -15,6 +15,8 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { getAuthorIdentity } from '@/db/queries/profiles'
 
+import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
+import { cleanTags } from '@/lib/forumInput'
 import { withAuth } from '@/lib/auth-middleware'
 import { currentUserId } from '@/db/queries/_helpers'
 import { createPoll, listPolls, type PollListSort } from '@/db/queries/polls'
@@ -119,6 +121,11 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
         )
     }
 
+    const limited = await consumeLimits([
+        { key: `create-poll:${userId}`, limit: 10, window: { ms: 60 * 60 * 1000 } },
+    ])
+    if (!limited.allowed) return tooManyRequests(limited)
+
     try {
         // Name and avatar come from the author's profile, never from the request.
         const author = await getAuthorIdentity(userId)
@@ -127,12 +134,11 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
             userName: author.name,
             userAvatar: author.avatar,
             question: question.trim(),
-            optionTexts: validOptions,
+            optionTexts: validOptions.map((o) => o.trim().slice(0, 200)),
             category: category as ForumCategory,
-            description: typeof description === 'string' ? description : undefined,
-            tags: Array.isArray(tags)
-                ? (tags as unknown[]).filter((t): t is string => typeof t === 'string')
-                : undefined,
+            description:
+                typeof description === 'string' ? description.trim().slice(0, 1000) : undefined,
+            tags: cleanTags(tags),
         })
 
         return NextResponse.json({ success: true, pollId }, { status: 201 })
