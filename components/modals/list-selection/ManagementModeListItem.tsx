@@ -43,14 +43,16 @@ export default function ManagementModeListItem({
                 {/* Only show edit/delete for custom lists */}
                 {!isDefaultList && (
                     <>
-                        <button aria-label="Edit list"
+                        <button
+                            aria-label="Edit list"
                             onClick={() => onEdit(list)}
                             className="p-1.5 hover:bg-gray-600 rounded transition-colors"
                             title="Edit list"
                         >
                             <PencilIcon className="w-4 h-4 text-gray-400 hover:text-white" />
                         </button>
-                        <button aria-label="Delete list"
+                        <button
+                            aria-label="Delete list"
                             onClick={() => onDelete(list)}
                             className="p-1.5 hover:bg-gray-600 rounded transition-colors"
                             title="Delete list"

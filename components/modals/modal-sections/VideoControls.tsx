@@ -64,7 +64,8 @@ function VideoControls({
                 )}
 
                 <ToolTipMod title={showVolumeSlider ? '' : muted ? 'Unmute' : 'Mute'}>
-                    <button aria-label={muted ? 'Unmute' : 'Mute'}
+                    <button
+                        aria-label={muted ? 'Unmute' : 'Mute'}
                         className={`group relative z-20 p-2 sm:p-3 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-full border-2 text-white transition-colors ${
                             showVolumeSlider
                                 ? 'border-white bg-[#1a1a1a]'
@@ -92,7 +93,8 @@ function VideoControls({
             <div className="hidden sm:flex gap-4 items-center">
                 {/* YouTube Link Button */}
                 <ToolTipMod title="Watch on YouTube">
-                    <button aria-label="Watch on YouTube (opens in a new tab)"
+                    <button
+                        aria-label="Watch on YouTube (opens in a new tab)"
                         className="group p-2 sm:p-3 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-full border-2 border-white/30 bg-black/20 hover:bg-black/50 hover:border-white text-white transition-colors"
                         onClick={() =>
                             window.open(`https://www.youtube.com/watch?v=${trailer}`, '_blank')
@@ -104,7 +106,8 @@ function VideoControls({
 
                 {/* Fullscreen Button */}
                 <ToolTipMod title={fullScreen ? 'Exit Fullscreen' : 'Fullscreen'}>
-                    <button aria-label={fullScreen ? 'Exit fullscreen' : 'Fullscreen'}
+                    <button
+                        aria-label={fullScreen ? 'Exit fullscreen' : 'Fullscreen'}
                         className="group p-2 sm:p-3 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-full border-2 border-white/30 bg-black/20 hover:bg-black/50 hover:border-white text-white transition-colors"
                         onClick={onToggleFullscreen}
                     >

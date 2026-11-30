@@ -311,7 +311,8 @@ export function WizardStep3NamePreview({
                                 className="flex-1 px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
                                 autoFocus
                             />
-                            <button aria-label="Done editing name"
+                            <button
+                                aria-label="Done editing name"
                                 type="button"
                                 onClick={() => setIsEditingName(false)}
                                 className="p-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
@@ -332,7 +333,8 @@ export function WizardStep3NamePreview({
                                     formData.name || 'No name yet'
                                 )}
                             </div>
-                            <button aria-label="Edit name"
+                            <button
+                                aria-label="Edit name"
                                 type="button"
                                 onClick={() => setIsEditingName(true)}
                                 className="p-3 bg-blue-600/20 border border-blue-500/30 text-blue-400 rounded-lg hover:bg-blue-600/30 transition-colors"

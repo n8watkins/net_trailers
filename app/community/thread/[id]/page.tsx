@@ -475,7 +475,8 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
                             {replyingTo ? 'Reply to comment' : 'Post a reply'}
                         </h2>
                         {!isGuest && (
-                            <button aria-label="Attach images"
+                            <button
+                                aria-label="Attach images"
                                 type="button"
                                 onClick={() => imageUploadRef.current?.openFilePicker()}
                                 className="p-2 rounded-full border border-dashed border-zinc-700 text-gray-400 hover:border-blue-500 hover:text-white transition-colors"

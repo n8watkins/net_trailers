@@ -491,7 +491,8 @@ export default function PollDetailPage({ params }: PollDetailPageProps) {
                                                 maxLength={100}
                                             />
                                             {editOptions.length > 2 && (
-                                                <button aria-label="Remove option"
+                                                <button
+                                                    aria-label="Remove option"
                                                     type="button"
                                                     onClick={() => removeEditOption(index)}
                                                     className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors"

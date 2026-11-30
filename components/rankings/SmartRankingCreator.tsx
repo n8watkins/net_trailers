@@ -178,7 +178,8 @@ function SortableItem({
                 </div>
 
                 {/* Remove button */}
-                <button aria-label="Remove"
+                <button
+                    aria-label="Remove"
                     onClick={onRemove}
                     className="text-gray-400 hover:text-red-500 transition-colors self-start"
                 >
@@ -1071,7 +1072,8 @@ export default function SmartRankingCreator({ onSwitchToTraditional }: SmartRank
                         <div className="bg-zinc-900 rounded-xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
                             <div className="p-6 border-b border-zinc-800 flex items-center justify-between">
                                 <h3 className="text-xl font-bold">Import Collection</h3>
-                                <button aria-label="Close"
+                                <button
+                                    aria-label="Close"
                                     onClick={() => setShowImportModal(false)}
                                     className="text-gray-400 hover:text-white transition-colors"
                                 >

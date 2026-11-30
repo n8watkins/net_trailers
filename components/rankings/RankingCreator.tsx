@@ -320,7 +320,8 @@ export function RankingCreator({ existingRanking, onComplete, onCancel }: Rankin
                             <TrophyIcon className="w-5 h-5 text-yellow-500" />
                             <h2 className="text-xl font-bold text-white">Create Ranking</h2>
                         </div>
-                        <button aria-label="Close"
+                        <button
+                            aria-label="Close"
                             onClick={onCancel}
                             className="text-gray-400 hover:text-white transition-colors p-1.5 hover:bg-white/10 rounded-lg"
                         >
@@ -536,7 +537,8 @@ export function RankingCreator({ existingRanking, onComplete, onCancel }: Rankin
                                                         {/* Pagination controls */}
                                                         {results.length > step1ItemsPerPage && (
                                                             <div className="flex items-center justify-center gap-2 mt-6">
-                                                                <button aria-label="Previous page"
+                                                                <button
+                                                                    aria-label="Previous page"
                                                                     onClick={() =>
                                                                         setStep1Page(
                                                                             Math.max(
@@ -557,7 +559,8 @@ export function RankingCreator({ existingRanking, onComplete, onCancel }: Rankin
                                                                             step1ItemsPerPage
                                                                     )}
                                                                 </span>
-                                                                <button aria-label="Next page"
+                                                                <button
+                                                                    aria-label="Next page"
                                                                     onClick={() =>
                                                                         setStep1Page(
                                                                             Math.min(
@@ -644,7 +647,8 @@ export function RankingCreator({ existingRanking, onComplete, onCancel }: Rankin
                                                                         {getYear(content)}
                                                                     </p>
                                                                 </div>
-                                                                <button aria-label="Remove from ranking"
+                                                                <button
+                                                                    aria-label="Remove from ranking"
                                                                     onClick={() =>
                                                                         handleToggleItem(content)
                                                                     }
@@ -832,7 +836,8 @@ export function RankingCreator({ existingRanking, onComplete, onCancel }: Rankin
                                                         </div>
 
                                                         {/* Remove button */}
-                                                        <button aria-label="Remove from ranking"
+                                                        <button
+                                                            aria-label="Remove from ranking"
                                                             onClick={() => {
                                                                 const newItems = rankedItems.filter(
                                                                     (_, i) => i !== actualIndex

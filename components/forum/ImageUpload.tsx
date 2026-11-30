@@ -193,7 +193,8 @@ const ImageUpload = forwardRef<ImageUploadHandle, ImageUploadProps>(function Ima
 
                             {/* Remove button */}
                             {!disabled && (
-                                <button aria-label="Remove image"
+                                <button
+                                    aria-label="Remove image"
                                     onClick={() => handleRemoveFile(index)}
                                     className="absolute top-2 right-2 p-1 bg-red-500 hover:bg-red-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                                     type="button"

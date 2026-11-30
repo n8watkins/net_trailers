@@ -535,7 +535,8 @@ function Row({
                     {title}
                 </h2>
                 {onInfoClick && (
-                    <button aria-label="View insights"
+                    <button
+                        aria-label="View insights"
                         onClick={onInfoClick}
                         className="p-1.5 hover:bg-gray-800/50 rounded-lg flex items-center relative z-[250] transition-all duration-200"
                         title="View insights"
@@ -544,7 +545,8 @@ function Row({
                     </button>
                 )}
                 {canEditCollection && (
-                    <button aria-label="Edit collection"
+                    <button
+                        aria-label="Edit collection"
                         onClick={handleEditCollection}
                         className="p-1.5 hover:bg-gray-800/50 rounded-lg group/pencil flex items-center relative z-[250] transition-all duration-200"
                         title="Edit collection"

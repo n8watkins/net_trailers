@@ -399,7 +399,8 @@ export function AdvancedFiltersModal({
                                             className="flex items-center gap-2 bg-gray-700 rounded-lg px-3 py-2"
                                         >
                                             <span className="text-sm text-white">{actorName}</span>
-                                            <button aria-label={`Remove ${actorName}`}
+                                            <button
+                                                aria-label={`Remove ${actorName}`}
                                                 onClick={() => removeActor(actorName)}
                                                 className="text-gray-400 hover:text-brand-300 transition-colors"
                                             >
@@ -477,7 +478,8 @@ export function AdvancedFiltersModal({
                                             <span className="text-sm text-white">
                                                 {directorName}
                                             </span>
-                                            <button aria-label={`Remove ${directorName}`}
+                                            <button
+                                                aria-label={`Remove ${directorName}`}
                                                 onClick={() => removeDirector(directorName)}
                                                 className="text-gray-400 hover:text-brand-300 transition-colors"
                                             >

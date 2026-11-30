@@ -62,7 +62,8 @@ export function RankingRow({ title, emoji, rankings, showAuthor = true, onLike }
             <div className="group relative">
                 {/* Left arrow */}
                 {showLeftArrow && (
-                    <button aria-label="Scroll left"
+                    <button
+                        aria-label="Scroll left"
                         onClick={() => handleClick('left')}
                         className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 min-w-[44px] min-h-[44px] bg-black/70 hover:bg-black/90 rounded-full flex items-center justify-center opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200"
                     >
@@ -89,7 +90,8 @@ export function RankingRow({ title, emoji, rankings, showAuthor = true, onLike }
 
                 {/* Right arrow */}
                 {showRightArrow && rankings.length > 3 && (
-                    <button aria-label="Scroll right"
+                    <button
+                        aria-label="Scroll right"
                         onClick={() => handleClick('right')}
                         className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 min-w-[44px] min-h-[44px] bg-black/70 hover:bg-black/90 rounded-full flex items-center justify-center opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200"
                     >

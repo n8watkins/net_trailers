@@ -16,4 +16,5 @@ export function activateOnKey<T extends HTMLElement>(action: () => void) {
 }
 
 /** Focus ring for clickable cards and rows, matching the app's focus-visible outline. */
-export const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400'
+export const FOCUS_RING =
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400'

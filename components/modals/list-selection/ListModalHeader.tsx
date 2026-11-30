@@ -19,7 +19,8 @@ function ListModalHeader({ isManagementMode, onClose }: ListModalHeaderProps) {
                     </p>
                 )}
             </div>
-            <button aria-label="Close"
+            <button
+                aria-label="Close"
                 onClick={onClose}
                 className="p-2 hover:bg-gray-700 rounded-full transition-colors"
             >
