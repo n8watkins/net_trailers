@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/utils/debugLogger'
-import { buildPublicProfilePayload, getPublicProfileCacheHeaders } from '@/lib/publicProfile'
+import {
+    buildPublicProfilePayload,
+    getPublicProfileCacheHeaders,
+    isOwnerOrAdmin,
+} from '@/lib/publicProfile'
 
 export async function GET(
     _request: NextRequest,
@@ -17,7 +21,7 @@ export async function GET(
     }
 
     try {
-        const payload = await buildPublicProfilePayload(userId)
+        const payload = await buildPublicProfilePayload(userId, () => isOwnerOrAdmin(userId))
 
         if (!payload) {
             return NextResponse.json(

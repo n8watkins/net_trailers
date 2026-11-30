@@ -13,7 +13,7 @@
  */
 
 import crypto from 'crypto'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 
 import { db } from '@/db'
 import { userPreferences } from '@/db/schema'
@@ -95,10 +95,11 @@ export async function batchEnsureUnsubscribeTokens(
     if (userIds.length === 0) return tokens
 
     try {
-        // One query for all preference rows.
+        // One query for the requested users' preference rows.
         const rows = await db
             .select({ userId: userPreferences.userId, data: userPreferences.data })
             .from(userPreferences)
+            .where(inArray(userPreferences.userId, userIds))
 
         const prefMap = new Map(
             rows.map((r) => [r.userId, r.data as PreferencesWithToken | undefined])

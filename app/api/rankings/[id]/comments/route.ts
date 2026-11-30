@@ -10,6 +10,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthorIdentity } from '@/db/queries/profiles'
 
 import { withAuth } from '@/lib/auth-middleware'
+import { canViewRanking } from '@/db/queries/rankings'
+import { currentUserId } from '@/db/queries/_helpers'
+import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
 import { createComment, getRankingComments } from '@/db/queries/rankingComments'
 import type { CreateCommentRequest } from '@/types/rankings'
 
@@ -28,6 +31,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             return NextResponse.json(
                 { success: false, error: 'Ranking ID is required' },
                 { status: 400 }
+            )
+        }
+
+        if (!(await canViewRanking(rankingId, await currentUserId()))) {
+            return NextResponse.json(
+                { success: false, error: 'Ranking not found' },
+                { status: 404 }
             )
         }
 
@@ -87,6 +97,11 @@ export const POST = withAuth(
                 { status: 400 }
             )
         }
+
+        const limited = await consumeLimits([
+            { key: `create-comment:${userId}`, limit: 30, window: { ms: 60 * 60 * 1000 } },
+        ])
+        if (!limited.allowed) return tooManyRequests(limited)
 
         const createRequest: CreateCommentRequest = {
             rankingId,

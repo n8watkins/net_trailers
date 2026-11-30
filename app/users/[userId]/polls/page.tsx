@@ -13,7 +13,7 @@ import SubPageLayout from '../../../../components/layout/SubPageLayout'
 import PageLoader from '../../../../components/common/PageLoader'
 import { ChartBarIcon, UserIcon, CheckCircleIcon, ClockIcon } from '@heroicons/react/24/outline'
 import type { Poll } from '../../../../types/forum'
-import type { PublicProfilePayload } from '@/lib/publicProfile'
+import { loadPublicProfile } from '@/utils/publicProfileClient'
 import Link from '@/components/common/Link'
 
 // PollRow from the API uses epoch-ms numbers, not the old Firestore Timestamps
@@ -42,13 +42,13 @@ export default function UserPollsPage() {
 
             try {
                 // Fetch profile display name
+                // The address may hold a username; the polls call below needs the account id.
                 let profileDisplayName = 'User'
+                let accountId = userId
                 try {
-                    const response = await fetch(`/api/public-profile/${userId}`)
-                    if (response.ok) {
-                        const payload = (await response.json()) as PublicProfilePayload
-                        profileDisplayName = payload.profile.displayName
-                    }
+                    const loaded = await loadPublicProfile(userId)
+                    profileDisplayName = loaded.payload.profile.displayName
+                    accountId = loaded.userId
                 } catch {
                     console.warn('[UserPolls] Profile API failed, using default name')
                 }
@@ -57,7 +57,9 @@ export default function UserPollsPage() {
                 setDisplayName(profileDisplayName)
 
                 // Load user's polls from Turso-backed API
-                const res = await fetch(`/api/polls/user/${userId}`, { credentials: 'include' })
+                const res = await fetch(`/api/polls/user/${encodeURIComponent(accountId)}`, {
+                    credentials: 'include',
+                })
                 if (!res.ok) throw new Error('Failed to load polls')
                 const json = await res.json()
 

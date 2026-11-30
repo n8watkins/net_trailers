@@ -15,6 +15,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
+import { getAuthorIdentity } from '@/db/queries/profiles'
+import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
 import { createContentReport } from '@/db/queries/contentReports'
 import type { ReportContentType, ReportReason } from '@/types/forum'
 
@@ -40,7 +42,7 @@ async function handleCreateReport(request: NextRequest, userId: string): Promise
         return NextResponse.json({ error: 'Missing request body' }, { status: 400 })
     }
 
-    const { contentId, contentType, reason, details, userName } = body as Record<string, unknown>
+    const { contentId, contentType, reason, details } = body as Record<string, unknown>
 
     if (typeof contentId !== 'string' || !contentId.trim()) {
         return NextResponse.json({ error: 'contentId is required' }, { status: 400 })
@@ -58,12 +60,20 @@ async function handleCreateReport(request: NextRequest, userId: string): Promise
         )
     }
 
+    const limited = await consumeLimits([
+        { key: `create-report:${userId}`, limit: 10, window: { ms: 60 * 60 * 1000 } },
+    ])
+    if (!limited.allowed) return tooManyRequests(limited)
+
+    // The reporter's name comes from their profile, never from the request.
+    const reporter = await getAuthorIdentity(userId)
+
     const reportId = await createContentReport({
         contentId: contentId.trim(),
         contentType: contentType as ReportContentType,
         // userId comes from the session - never from the request body
         reportedBy: userId,
-        reporterName: typeof userName === 'string' && userName.trim() ? userName.trim() : 'User',
+        reporterName: reporter.name || 'User',
         reason: reason as ReportReason,
         details: typeof details === 'string' ? details.trim().slice(0, 1000) : undefined,
     })

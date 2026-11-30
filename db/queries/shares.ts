@@ -208,7 +208,7 @@ export async function getShareById(shareId: string): Promise<ShareValidationResu
  * so this requires no cross-domain read into userPreferences.
  *
  * `ownerName` is resolved from the `profiles` table (displayName → username →
- * users.name → users.email → 'Anonymous') when `settings.showOwnerName` is true.
+ * users.name → 'Anonymous'; never the email address) when `settings.showOwnerName` is true.
  */
 export async function getSharedCollectionData(
     shareId: string
@@ -251,14 +251,14 @@ export async function getSharedCollectionData(
         // Fall back to the Auth.js `user` table (name / email).
         if (!ownerName) {
             const userRows = await db
-                .select({ name: users.name, email: users.email })
+                .select({ name: users.name })
                 .from(users)
                 .where(eq(users.id, share.userId))
                 .limit(1)
 
             if (userRows.length > 0) {
                 const u = userRows[0]
-                ownerName = u.name ?? u.email ?? 'Anonymous'
+                ownerName = u.name?.trim() || 'Anonymous'
             }
         }
     }

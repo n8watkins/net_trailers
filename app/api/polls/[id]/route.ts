@@ -17,8 +17,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
-import { currentUserId } from '@/db/queries/_helpers'
-import { deletePoll, getPollByIdWithVote, setPollVisibility, updatePoll } from '@/db/queries/polls'
+import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
+import {
+    canSeePoll,
+    deletePoll,
+    getPollByIdWithVote,
+    setPollVisibility,
+    updatePoll,
+} from '@/db/queries/polls'
 import type { ForumCategory } from '@/types/forum'
 
 type RouteContext = { params: Promise<{ id: string }> }
@@ -38,7 +44,7 @@ export async function GET(request: NextRequest, context: RouteContext): Promise<
         const viewerId = await currentUserId()
         const poll = await getPollByIdWithVote(pollId, viewerId)
 
-        if (!poll) {
+        if (!poll || !canSeePoll(poll, viewerId, poll.isHidden && (await isCurrentUserAdmin()))) {
             return NextResponse.json({ success: false, error: 'Poll not found' }, { status: 404 })
         }
 

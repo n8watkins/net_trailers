@@ -33,6 +33,12 @@ export const POST = withAuth(
             const added = await likeRanking(userId, rankingId)
             return NextResponse.json({ success: true, added })
         } catch (error) {
+            if (error instanceof Error && error.message.includes('not found')) {
+                return NextResponse.json(
+                    { success: false, error: 'Ranking not found' },
+                    { status: 404 }
+                )
+            }
             console.error('POST /api/rankings/[id]/like error:', error)
             return NextResponse.json(
                 { success: false, error: 'Failed to like ranking' },

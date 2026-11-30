@@ -1,13 +1,11 @@
-'use server'
-
 import { redirect } from 'next/navigation'
 
 interface LegacyThreadRedirectProps {
-    params: {
-        id: string
-    }
+    params: Promise<{ id: string }>
 }
 
+/** The older address of a thread (`/community/threads/<id>`): send it to the current one. */
 export default async function LegacyThreadRedirect({ params }: LegacyThreadRedirectProps) {
-    redirect(`/community/thread/${params.id}`)
+    const { id } = await params
+    redirect(`/community/thread/${encodeURIComponent(id)}`)
 }

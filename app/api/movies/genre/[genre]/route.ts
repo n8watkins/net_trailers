@@ -7,9 +7,6 @@ import { apiError } from '@/utils/debugLogger'
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
 
-// Cache this route for 30 minutes
-export const revalidate = 1800
-
 // Genre mapping
 const genreMap: Record<string, number> = {
     action: 28,
@@ -61,7 +58,7 @@ export async function GET(
             }
         }
 
-        const response = await fetch(url.toString())
+        const response = await fetch(url.toString(), { next: { revalidate: 3600 } })
 
         if (!response.ok) {
             throw new Error(`TMDB API error: ${response.status}`)

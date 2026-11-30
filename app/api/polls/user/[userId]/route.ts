@@ -2,9 +2,7 @@
  * /api/polls/user/[userId]
  *
  * GET - Fetch all polls created by a specific user (public profile pages).
- *       Hidden polls are included so the owning user's own profile shows them;
- *       for other viewers only non-hidden polls are meaningful but we return
- *       all and let the UI decide.
+ *       Hidden polls are returned only to their owner and to admins.
  *
  * Query params:
  *   voted=true   - Instead of created polls, return polls the user has VOTED on.
@@ -13,7 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 
-import { currentUserId } from '@/db/queries/_helpers'
+import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
 import { listPollsByUser, listPollsVotedByUser } from '@/db/queries/polls'
 
 type RouteContext = { params: Promise<{ userId: string }> }
@@ -44,7 +42,11 @@ export async function GET(request: NextRequest, context: RouteContext): Promise<
         }
 
         // Created polls - public read
-        const polls = await listPollsByUser(targetUserId, viewerId)
+        const polls = await listPollsByUser(
+            targetUserId,
+            viewerId,
+            viewerId ? await isCurrentUserAdmin() : false
+        )
         return NextResponse.json({ success: true, polls })
     } catch (error) {
         console.error('[GET /api/polls/user/[userId]] error:', error)

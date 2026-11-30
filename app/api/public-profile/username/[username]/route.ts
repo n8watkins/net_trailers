@@ -4,6 +4,7 @@ import {
     buildPublicProfilePayload,
     fetchUserIdForUsername,
     getPublicProfileCacheHeaders,
+    isOwnerOrAdmin,
 } from '@/lib/publicProfile'
 import { rateLimitRequest } from '@/lib/requestIdentity'
 
@@ -37,7 +38,7 @@ export async function GET(
             )
         }
 
-        const payload = await buildPublicProfilePayload(userId)
+        const payload = await buildPublicProfilePayload(userId, () => isOwnerOrAdmin(userId))
 
         if (!payload) {
             return NextResponse.json(

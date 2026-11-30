@@ -18,7 +18,28 @@ export async function POST(request: NextRequest) {
         const visitor = await getAiVisitor(request)
         const userId = visitor.userId
         const body: SmartSearchAPIRequest = await request.json()
-        const { query, mode, conversationHistory = [], existingMovies = [] } = body
+        const { query, mode } = body
+
+        // Cap what goes into the prompt: the last 10 turns (2000 characters each)
+        // and 50 existing titles (200 characters each).
+        const conversationHistory = (
+            Array.isArray(body.conversationHistory) ? body.conversationHistory : []
+        )
+            .filter(
+                (m) =>
+                    m &&
+                    (m.role === 'user' || m.role === 'assistant') &&
+                    typeof m.content === 'string'
+            )
+            .slice(-10)
+            .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
+        const existingMovies = (Array.isArray(body.existingMovies) ? body.existingMovies : [])
+            .filter((m) => m && typeof m.title === 'string')
+            .slice(0, 50)
+            .map((m) => ({
+                title: m.title.slice(0, 200),
+                year: typeof m.year === 'string' ? m.year.slice(0, 10) : '',
+            }))
 
         if (!query || !mode) {
             return NextResponse.json(
