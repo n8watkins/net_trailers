@@ -86,7 +86,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             {/* Modal panel */}
             <div className="relative w-full max-w-md px-8 py-6 overflow-hidden text-left transition-all transform bg-[#0a0a0a] border border-brand-400/40 rounded-xl shadow-2xl shadow-brand-400/20">
                 {/* Close Button */}
-                <button
+                <button aria-label="Close"
                     onClick={handleClose}
                     className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors duration-200 p-1 rounded-full hover:bg-white/10"
                 >

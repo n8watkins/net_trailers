@@ -38,7 +38,7 @@ const InfoModal: React.FC<InfoModalProps> = ({
             {/* Modal panel */}
             <div className="relative w-full max-w-lg p-8 overflow-hidden text-center transition-all transform bg-[#0a0a0a] border border-gray-700/50 rounded-lg shadow-2xl">
                 {/* Close Button */}
-                <button
+                <button aria-label="Close"
                     onClick={onClose}
                     className="absolute top-2 right-2 sm:top-4 sm:right-4 text-gray-400 hover:text-white transition-colors duration-200 p-2 sm:p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-white/10"
                 >

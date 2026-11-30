@@ -235,14 +235,14 @@ export function RankingDetail({
                     <div className="flex justify-center gap-3 mb-8">
                         {isOwner && (
                             <>
-                                <button
+                                <button aria-label="Edit ranking"
                                     onClick={onEdit}
                                     className="group p-3 bg-zinc-800/80 hover:bg-zinc-700 backdrop-blur-sm text-white rounded-xl transition-all duration-300 border border-zinc-700/50 hover:border-brand-500/50"
                                     title="Edit ranking"
                                 >
                                     <PencilIcon className="w-5 h-5 group-hover:text-brand-300 transition-colors" />
                                 </button>
-                                <button
+                                <button aria-label="Delete ranking"
                                     onClick={handleDelete}
                                     className="group p-3 bg-zinc-800/80 hover:bg-red-900/80 backdrop-blur-sm text-white rounded-xl transition-all duration-300 border border-zinc-700/50 hover:border-red-500/50"
                                     title="Delete ranking"
@@ -252,7 +252,7 @@ export function RankingDetail({
                             </>
                         )}
                         {!isOwner && userId && (
-                            <button
+                            <button aria-label="Clone this ranking to your account"
                                 onClick={onClone}
                                 className="group p-3 bg-blue-600/80 hover:bg-blue-500 backdrop-blur-sm text-white rounded-xl transition-all duration-300 border border-blue-500/50"
                                 title="Clone this ranking to your account"
@@ -260,7 +260,7 @@ export function RankingDetail({
                                 <DocumentDuplicateIcon className="w-5 h-5" />
                             </button>
                         )}
-                        <button
+                        <button aria-label="Share ranking"
                             onClick={handleShare}
                             className="group p-3 bg-zinc-800/80 hover:bg-zinc-700 backdrop-blur-sm text-white rounded-xl transition-all duration-300 border border-zinc-700/50 hover:border-cyan-500/50"
                             title="Share ranking"

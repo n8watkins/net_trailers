@@ -199,7 +199,7 @@ const Toast: React.FC<ToastProps> = React.memo(
                         )}
                     </div>
                     <div className="ml-4 flex-shrink-0 flex">
-                        <button
+                        <button aria-label="Dismiss notification"
                             onClick={handleClose}
                             className="rounded-md inline-flex text-gray-400 hover:text-white focus:outline-none"
                         >

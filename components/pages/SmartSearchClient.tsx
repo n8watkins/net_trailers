@@ -291,7 +291,7 @@ export default function SmartSearchClient() {
                                         }}
                                         className="max-w-2xl bg-transparent text-white text-2xl md:text-3xl font-bold leading-none border-b-2 border-brand-400 focus:outline-none py-0"
                                     />
-                                    <button
+                                    <button aria-label="Save search text"
                                         onClick={handleSaveQuery}
                                         className="p-1 rounded bg-brand-500 text-white hover:bg-brand-600 transition-colors self-center"
                                     >
@@ -306,7 +306,7 @@ export default function SmartSearchClient() {
                                     >
                                         {queryParam}
                                     </h2>
-                                    <button
+                                    <button aria-label="Edit search text"
                                         onClick={() => setIsEditingQuery(true)}
                                         className="p-1 rounded bg-white/10 text-white opacity-0 group-hover:opacity-100 hover:bg-white/20 transition-all self-center"
                                     >

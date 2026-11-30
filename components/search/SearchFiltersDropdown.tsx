@@ -75,7 +75,7 @@ export default function SearchFiltersDropdown({
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-gray-600/50">
                     <h3 className="text-white font-semibold text-lg">Search Filters</h3>
-                    <button
+                    <button aria-label="Close filters"
                         onClick={onClose}
                         className="text-gray-400 hover:text-brand-300 transition-colors p-1 rounded-full hover:bg-brand-800/20"
                     >

@@ -729,7 +729,7 @@ export default function CollectionCreatorModal() {
             {/* Modal */}
             <div className="relative bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] rounded-lg shadow-2xl w-[95vw] sm:max-w-xl md:max-w-2xl lg:max-w-4xl xl:max-w-6xl mx-2 sm:mx-4 max-h-[90vh] overflow-hidden flex flex-col border border-gray-700">
                 {/* Close button - top right */}
-                <button
+                <button aria-label="Close"
                     onClick={handleClose}
                     className="absolute top-4 right-8 z-10 p-2 rounded-full bg-gray-800/80 text-gray-300 hover:text-white hover:bg-gray-700 transition-all"
                 >
@@ -807,7 +807,7 @@ export default function CollectionCreatorModal() {
                                     />
 
                                     {/* Save button */}
-                                    <button
+                                    <button aria-label="Save name"
                                         onClick={handleSaveTitleEdit}
                                         className="p-2 rounded-md text-white hover:opacity-80 transition-colors"
                                         style={{ backgroundColor: selectedColor }}
@@ -926,7 +926,7 @@ export default function CollectionCreatorModal() {
                                             )}
                                             {/* Clear Button */}
                                             {searchFilter && !isFilterListening && (
-                                                <button
+                                                <button aria-label="Clear search"
                                                     onClick={() => {
                                                         setSearchFilter('')
                                                         setCurrentPage(0)
@@ -1004,7 +1004,7 @@ export default function CollectionCreatorModal() {
                                                         className="relative group/genre px-3 py-1 text-sm font-bold rounded-full bg-brand-500 text-white cursor-default select-none"
                                                     >
                                                         {GENRE_LOOKUP.get(genreId) || genreId}
-                                                        <button
+                                                        <button aria-label="Remove genre"
                                                             type="button"
                                                             onClick={() =>
                                                                 setSelectedGenres((prev) =>
@@ -1022,7 +1022,7 @@ export default function CollectionCreatorModal() {
                                                 ))
                                             )}
                                         </div>
-                                        <button
+                                        <button aria-label="Edit genres"
                                             type="button"
                                             onClick={() => setShowGenreModal(true)}
                                             className="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
@@ -1228,7 +1228,7 @@ export default function CollectionCreatorModal() {
                                         Edit Genre Collections
                                     </h3>
                                 </div>
-                                <button
+                                <button aria-label="Close genre picker"
                                     onClick={() => setShowGenreModal(false)}
                                     className="text-gray-400 hover:text-white transition-colors"
                                 >

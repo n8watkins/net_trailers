@@ -353,7 +353,7 @@ export function AdvancedFiltersSection({ filters, onChange }: AdvancedFiltersSec
                                             : 'Director'}
                                     </p>
                                 </div>
-                                <button
+                                <button aria-label="Remove person"
                                     type="button"
                                     onClick={() => removePerson(person.id)}
                                     className="absolute top-1 right-1 p-1 bg-brand-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"

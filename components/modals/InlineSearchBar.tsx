@@ -208,7 +208,7 @@ export default function InlineSearchBar({
                     )}
                     {/* Clear Button */}
                     {query && !isListening && (
-                        <button
+                        <button aria-label="Clear search"
                             onClick={handleClear}
                             className="text-gray-400 hover:text-white transition-colors"
                         >
@@ -284,7 +284,7 @@ export default function InlineSearchBar({
                                     </div>
 
                                     {/* Add Button */}
-                                    <button className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button aria-label="Add to list" className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                         <PlusIcon className="h-5 w-5" />
                                     </button>
                                 </div>

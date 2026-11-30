@@ -283,10 +283,13 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
                             }`}
                         >
                             {currentThread.images.map((imageUrl, index) => (
-                                <div
+                                <a
                                     key={index}
-                                    className="relative aspect-video bg-zinc-800 rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
-                                    onClick={() => window.open(imageUrl, '_blank')}
+                                    href={imageUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`Open thread image ${index + 1} in a new tab`}
+                                    className="relative block aspect-video bg-zinc-800 rounded-lg overflow-hidden cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
                                 >
                                     <Image
                                         src={imageUrl}
@@ -294,7 +297,7 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
                                         fill
                                         className="object-cover"
                                     />
-                                </div>
+                                </a>
                             ))}
                         </div>
                     )}
@@ -421,12 +424,13 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
                                                     }`}
                                                 >
                                                     {reply.images.map((imageUrl, index) => (
-                                                        <div
+                                                        <a
                                                             key={index}
-                                                            className="relative aspect-video bg-zinc-800 rounded overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
-                                                            onClick={() =>
-                                                                window.open(imageUrl, '_blank')
-                                                            }
+                                                            href={imageUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            aria-label={`Open reply image ${index + 1} in a new tab`}
+                                                            className="relative block aspect-video bg-zinc-800 rounded overflow-hidden cursor-pointer hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400"
                                                         >
                                                             <Image
                                                                 src={imageUrl}
@@ -434,7 +438,7 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
                                                                 fill
                                                                 className="object-cover"
                                                             />
-                                                        </div>
+                                                        </a>
                                                     ))}
                                                 </div>
                                             )}
@@ -471,7 +475,7 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
                             {replyingTo ? 'Reply to comment' : 'Post a reply'}
                         </h2>
                         {!isGuest && (
-                            <button
+                            <button aria-label="Attach images"
                                 type="button"
                                 onClick={() => imageUploadRef.current?.openFilePicker()}
                                 className="p-2 rounded-full border border-dashed border-zinc-700 text-gray-400 hover:border-blue-500 hover:text-white transition-colors"

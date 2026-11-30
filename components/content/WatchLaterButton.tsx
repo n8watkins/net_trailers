@@ -108,7 +108,7 @@ function WatchLaterButton({
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
             >
-                <button
+                <button aria-label={inWatchlist ? 'In lists - manage lists' : 'Add to lists'}
                     ref={buttonRef}
                     onClick={(e) => {
                         e.stopPropagation()

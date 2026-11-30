@@ -79,7 +79,7 @@ export function CreatePollModal({ isOpen, onClose, onCreate }: CreatePollModalPr
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-zinc-800">
                     <h2 className="text-2xl font-bold text-white">Create New Poll</h2>
-                    <button
+                    <button aria-label="Close"
                         onClick={handleClose}
                         className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
                     >
@@ -151,7 +151,7 @@ export function CreatePollModal({ isOpen, onClose, onCreate }: CreatePollModalPr
                                         maxLength={100}
                                     />
                                     {options.length > 2 && (
-                                        <button
+                                        <button aria-label="Remove option"
                                             type="button"
                                             onClick={() => removeOption(index)}
                                             className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors"

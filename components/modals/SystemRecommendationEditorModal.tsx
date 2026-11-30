@@ -285,7 +285,7 @@ export default function SystemRecommendationEditorModal({
                             >
                                 Reset to Default
                             </button>
-                            <button
+                            <button aria-label="Close"
                                 type="button"
                                 onClick={() => handleClose()}
                                 className="text-gray-400 hover:text-white transition-colors"
@@ -412,7 +412,7 @@ export default function SystemRecommendationEditorModal({
                                                     className="group relative px-4 py-2 rounded-full text-sm font-medium bg-brand-500 text-white"
                                                 >
                                                     {selectedGenreNames[index]}
-                                                    <button
+                                                    <button aria-label="Remove genre"
                                                         type="button"
                                                         onClick={() =>
                                                             setSelectedGenres(
@@ -472,7 +472,7 @@ export default function SystemRecommendationEditorModal({
                         <div>
                             <h3 className="text-xl font-bold text-white">Filter by Genres</h3>
                         </div>
-                        <button
+                        <button aria-label="Close genre picker"
                             onClick={() => setShowGenreModal(false)}
                             className="text-gray-400 hover:text-white transition-colors"
                         >

@@ -437,7 +437,7 @@ export default function TitlePreferenceModal({
                             )}
                         </div>
                     </div>
-                    <button
+                    <button aria-label="Close"
                         onClick={handleClose}
                         className="text-gray-400 hover:text-white transition-colors duration-200 p-2 rounded-full hover:bg-white/10 -mr-2 shrink-0"
                     >

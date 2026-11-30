@@ -36,7 +36,7 @@ export default function VideoPlayerControls({
             <div className="flex flex-wrap gap-4 sm:gap-8 items-center justify-between">
                 {/* Volume/Mute Button */}
                 <ToolTipMod title={muted ? 'Unmute' : 'Mute'}>
-                    <button
+                    <button aria-label={muted ? 'Unmute' : 'Mute'}
                         className="p-2 sm:p-3 rounded-full border-2 border-white/30 bg-black/20 hover:bg-black/50 hover:border-white text-white"
                         onClick={onMuteToggle}
                     >
@@ -49,7 +49,7 @@ export default function VideoPlayerControls({
                 </ToolTipMod>
                 {/* YouTube Link Button */}
                 <ToolTipMod title="Watch on YouTube">
-                    <button
+                    <button aria-label="Watch on YouTube (opens in a new tab)"
                         className="p-2 sm:p-3 rounded-full border-2 border-white/30 bg-black/20 hover:bg-black/50 hover:border-white text-white"
                         onClick={() =>
                             window.open(`https://www.youtube.com/watch?v=${trailer}`, '_blank')
@@ -61,7 +61,7 @@ export default function VideoPlayerControls({
 
                 {/* Fullscreen Button */}
                 <ToolTipMod title={fullScreen ? 'Exit Fullscreen' : 'Fullscreen'}>
-                    <button
+                    <button aria-label={fullScreen ? 'Exit fullscreen' : 'Fullscreen'}
                         className="p-2 sm:p-3 rounded-full border-2 border-white/30 bg-black/20 hover:bg-black/50 hover:border-white text-white"
                         onClick={onFullscreenClick}
                     >

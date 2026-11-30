@@ -81,7 +81,7 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ isOpen,
                 </div>
 
                 {/* Close Button */}
-                <button
+                <button aria-label="Close"
                     onClick={onClose}
                     className="absolute top-4 right-4 z-20 p-2 rounded-full bg-zinc-800/60 text-gray-400 hover:text-white hover:bg-zinc-700/80 transition-all duration-300 hover:scale-110"
                 >

@@ -606,7 +606,7 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
                                             className="w-full pl-14 pr-14 py-4 bg-zinc-900/40 backdrop-blur-lg border border-zinc-800/50 rounded-2xl text-white text-lg placeholder-gray-500 focus:outline-none focus:border-brand-500 transition-all duration-300 hover:bg-zinc-900/60 hover:border-zinc-700"
                                         />
                                         {searchQuery && (
-                                            <button
+                                            <button aria-label="Clear search"
                                                 onClick={() => setSearchQuery('')}
                                                 className="absolute right-5 top-1/2 -translate-y-1/2 z-10 text-gray-400 hover:text-white transition-colors"
                                             >

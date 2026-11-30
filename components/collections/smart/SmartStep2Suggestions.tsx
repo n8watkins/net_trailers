@@ -418,7 +418,7 @@ export function SmartStep2Suggestions({
                                             >
                                                 {person.required ? '✓ Must Include' : '~ Suggested'}
                                             </button>
-                                            <button
+                                            <button aria-label="Remove person"
                                                 onClick={() => removePerson(person.id)}
                                                 className="text-gray-400 hover:text-brand-300 transition-colors p-1"
                                             >
@@ -448,7 +448,7 @@ export function SmartStep2Suggestions({
                                     className="inline-flex items-center gap-2 px-3 py-1.5 bg-brand-500/20 text-brand-300 rounded-full border border-brand-500/50"
                                 >
                                     {findUnifiedGenre(id)?.name || `Genre ${id}`}
-                                    <button
+                                    <button aria-label="Remove genre"
                                         onClick={() => removeGenre(id)}
                                         className="hover:text-brand-200 transition-colors"
                                     >
@@ -490,7 +490,7 @@ export function SmartStep2Suggestions({
                     <div className="bg-gray-900 rounded-lg p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto">
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="text-xl font-bold text-white">Add Genre</h3>
-                            <button
+                            <button aria-label="Close genre picker"
                                 onClick={() => setShowGenreModal(false)}
                                 className="text-gray-400 hover:text-white"
                             >
