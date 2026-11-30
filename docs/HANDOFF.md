@@ -98,7 +98,13 @@ The old `TODO.md` list of keys that need new values is closed except for one ite
   Agents do not retry it; either the owner runs the command himself with the `!` prefix, or he adds an allow rule such as `Bash(pass-env run * -- npx tsx scripts/*)`.
   The command, run from the project folder (add `--dry-run` first to see what it would do): `TURSO_DATABASE_URL=libsql://net-trailers-n8watkins.aws-us-east-2.turso.io pass-env run -e TURSO_AUTH_TOKEN=net-trailers/TURSO_AUTH_TOKEN -- npx tsx scripts/seed.ts`.
   Only this script copy of the token has an end date; the Worker's own token is a different one.
-- **Secret scanning** is off on this public repo; it is free to turn on in the repository settings.
+- **Two secret scanning alerts for old Google API keys.**
+  Secret scanning and push protection were turned on at the owner's request on 2026-11-30, and GitHub at once reported two Google API keys in the public git history (neither is in the current files).
+  Alert 1 (first seen 2025-09-19) is the Firebase web config key, in the old `firebase.ts`, `test-firestore.html` and three old docs.
+  Alert 2 (first seen 2025-11-19) appears only in `docs/archive/security/SECURITY_AUDIT.md` and has not been identified; it may be an old Gemini key.
+  Whether either still works is unknown.
+  The owner needs to delete the matching keys (or the old Firebase project) in Google Cloud Console; after that an agent can close both alerts as revoked.
+  Agents do not read the key values and do not close the alerts before the owner confirms.
 
 The owner gave standing permission on 2026-11-29 to delete old branches (merged, or from pull requests closed without merging); the three that were waiting are gone.
 
