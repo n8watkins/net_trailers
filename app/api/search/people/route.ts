@@ -58,7 +58,8 @@ export async function GET(request: NextRequest) {
         searchUrl.searchParams.append('page', page)
         searchUrl.searchParams.append('include_adult', 'false')
 
-        const response = await fetch(searchUrl.toString(), { next: { revalidate: 600 } })
+        // Not stored in the data cache: every distinct phrase would add an entry that never expires.
+        const response = await fetch(searchUrl.toString())
 
         if (!response.ok) {
             throw new Error(`TMDB API error: ${response.status} ${response.statusText}`)
