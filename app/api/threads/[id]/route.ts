@@ -17,7 +17,12 @@ import {
     incrementThreadViews,
     updateThread,
 } from '@/db/queries/threads'
+import { consumeLimits } from '@/lib/durableLimit'
+import { cleanTags } from '@/lib/forumInput'
+import { getRequestIdentity } from '@/lib/requestIdentity'
+import { ownUploads } from '@/lib/uploads'
 import type { ForumCategory } from '@/types/forum'
+import { FORUM_CATEGORIES } from '@/utils/forumCategories'
 
 interface RouteContext {
     params: Promise<{ id: string }>
@@ -35,10 +40,15 @@ export async function GET(request: NextRequest, context: RouteContext): Promise<
         return NextResponse.json({ success: false, error: 'Thread not found' }, { status: 404 })
     }
 
-    // Increment view count (fire-and-forget; don't await to keep response fast)
-    incrementThreadViews(id).catch(() => {
+    // Count a view at most once an hour per viewer (signed-in user, or guest IP).
+    const { rateLimitKey } = await getRequestIdentity(request)
+    const once = await consumeLimits([
+        { key: `view-thread:${id}:${rateLimitKey}`, limit: 1, window: { ms: 60 * 60 * 1000 } },
+    ]).catch(() => null)
+    if (once?.allowed) {
         // Best-effort: a failed view count must not fail the request
-    })
+        await incrementThreadViews(id).catch(() => undefined)
+    }
 
     // Annotate like-status for the authenticated viewer
     const viewerId = await currentUserId()
@@ -75,12 +85,17 @@ export const PATCH = withAuth(
         const { title, content, category, tags, images } = body as Record<string, unknown>
 
         const isAdmin = await isCurrentUserAdmin()
+        // Images must be uploads of the thread's author (an admin edits someone else's thread).
+        const imageOwnerId = isAdmin ? ((await getThreadById(id))?.userId ?? userId) : userId
         const updated = await updateThread(id, userId, isAdmin, {
             ...(typeof title === 'string' ? { title: title.trim().slice(0, 200) } : {}),
             ...(typeof content === 'string' ? { content: content.trim().slice(0, 5000) } : {}),
-            ...(typeof category === 'string' ? { category: category as ForumCategory } : {}),
-            ...(Array.isArray(tags) ? { tags: (tags as string[]).slice(0, 5) } : {}),
-            ...(Array.isArray(images) ? { images: (images as string[]).slice(0, 4) } : {}),
+            ...(typeof category === 'string' &&
+            FORUM_CATEGORIES.some((c) => c.id === category)
+                ? { category: category as ForumCategory }
+                : {}),
+            ...(Array.isArray(tags) ? { tags: cleanTags(tags) } : {}),
+            ...(Array.isArray(images) ? { images: ownUploads(images, imageOwnerId) } : {}),
         })
 
         if (!updated) {
