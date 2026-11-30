@@ -6,6 +6,7 @@ import { Content } from '../../typings'
 import { useSessionStore } from '../../stores/sessionStore'
 import { useChildSafety } from '../../hooks/useChildSafety'
 import { CustomRow, DisplayRow } from '../../types/collections'
+import { appendPeopleFilters } from '../../utils/collectionContentRequest'
 
 interface CollectionLoaderProps {
     row: CustomRow | DisplayRow
@@ -152,6 +153,7 @@ export function CollectionLoader({ row, pageType }: CollectionLoaderProps) {
                     }
 
                     url.searchParams.append('mediaType', row.mediaType)
+                    appendPeopleFilters(url.searchParams, customRow.advancedFilters)
                     if (childSafetyMode) {
                         url.searchParams.append('childSafetyMode', 'true')
                     }
@@ -268,6 +270,7 @@ export function CollectionLoader({ row, pageType }: CollectionLoaderProps) {
         }
 
         apiEndpointUrl.searchParams.append('mediaType', row.mediaType)
+        appendPeopleFilters(apiEndpointUrl.searchParams, customRow.advancedFilters)
         if (childSafetyMode) {
             apiEndpointUrl.searchParams.append('childSafetyMode', 'true')
         }

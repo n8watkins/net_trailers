@@ -41,7 +41,7 @@ import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { apiError, apiWarn } from '@/utils/debugLogger'
 import { fetchWithPrioritizedGenres } from '@/utils/prioritizedGenreFetch'
 import { fetchWithUnifiedCascading } from '@/utils/unifiedCascadingFetch'
-import { getDirectorId } from '@/utils/peopleFilters'
+import { resolvePeopleFilters } from '@/utils/collectionContentRequest'
 import { verifyAuthentication } from '@/lib/auth-middleware'
 import { loadUserPreferences } from '@/db/queries/userPreferences'
 import type { UserList } from '@/types/collections'
@@ -131,9 +131,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         // ----------------------------------------------------------------
         // Actor/director cache path (pages 1-3, zero TMDB calls)
         // ----------------------------------------------------------------
-        const hasActorOrDirectorFilters =
-            (collection?.advancedFilters?.withCastIds?.length ?? 0) > 0 ||
-            !!getDirectorId(collection?.advancedFilters)
+        // The stored collection's filters win; a guest's collection is not stored
+        // here, so its request carries them as castIds / directorId.
+        const { castIds: peopleCastIds, directorId: peopleDirectorId } = resolvePeopleFilters(
+            collection,
+            searchParams
+        )
+        const hasActorOrDirectorFilters = peopleCastIds.length > 0 || !!peopleDirectorId
         const hasCache = (collection?.cachedContentIds?.length ?? 0) > 0
         const isWithinCacheRange = pageNumber <= 3
 
@@ -361,8 +365,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         let totalPages = 0
         let totalResults = 0
 
-        const shouldUseUnifiedCascading =
-            hasActorOrDirectorFilters && (collection?.advancedFilters?.withCastIds?.length ?? 0) > 0
+        const shouldUseUnifiedCascading = hasActorOrDirectorFilters
+        const infiniteEnabled = collection?.canGenerateMore ?? false
 
         // When pages 1-3 are served from cache, shift live-fetch pages down by 3
         const adjustedPageNumber = hasCache && pageNumber > 3 ? pageNumber - 3 : pageNumber
@@ -371,13 +375,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             if (shouldUseUnifiedCascading) {
                 const data = await fetchWithUnifiedCascading(
                     {
-                        actorIds: collection!.advancedFilters!.withCastIds || [],
-                        directorId: getDirectorId(collection!.advancedFilters),
+                        actorIds: peopleCastIds,
+                        directorId: peopleDirectorId,
                         genres: unifiedGenreIds,
                         mediaType: 'both',
                         genreLogic,
                         childSafeMode,
-                        infiniteEnabled: collection!.canGenerateMore ?? false,
+                        infiniteEnabled,
                     },
                     adjustedPageNumber,
                     API_KEY!
@@ -428,13 +432,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             if (shouldUseUnifiedCascading) {
                 const data = await fetchWithUnifiedCascading(
                     {
-                        actorIds: collection!.advancedFilters!.withCastIds || [],
-                        directorId: getDirectorId(collection!.advancedFilters),
+                        actorIds: peopleCastIds,
+                        directorId: peopleDirectorId,
                         genres: unifiedGenreIds,
                         mediaType,
                         genreLogic,
                         childSafeMode,
-                        infiniteEnabled: collection!.canGenerateMore ?? false,
+                        infiniteEnabled,
                     },
                     adjustedPageNumber,
                     API_KEY!
