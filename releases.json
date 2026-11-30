@@ -4,6 +4,108 @@
   "repository": "n8watkins/net_trailers",
   "releases": [
     {
+      "version": "1.8.0",
+      "tag": "v1.8.0",
+      "date": "2026-11-30",
+      "time": "2026-11-30T18:04:06Z",
+      "url": "https://github.com/n8watkins/net_trailers/releases/tag/v1.8.0",
+      "previous": "v1.7.0",
+      "summary": "The community pages now start with real rankings, threads and polls, the phone header is slimmer, and collection filters work properly.",
+      "breaking": false,
+      "notes": [
+        {
+          "section": "new",
+          "type": "feat",
+          "scope": "header",
+          "text": "The phone and tablet header is slimmer, so more of every page shows",
+          "breaking": false,
+          "pr": 113,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/113",
+          "commit": "33e5631c877dd4220a0dccd209459b4bd288bfbd",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/33e5631c877dd4220a0dccd209459b4bd288bfbd"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "home",
+          "text": "The Trending Actors row no longer shows adult-film performers",
+          "breaking": false,
+          "pr": 100,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/100",
+          "commit": "0be8512fc3f4389fa047227c64c1d48a7d3ffc58",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/0be8512fc3f4389fa047227c64c1d48a7d3ffc58"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "smart-search",
+          "text": "On phones the search heading and actor names no longer wrap awkwardly",
+          "breaking": false,
+          "pr": 102,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/102",
+          "commit": "5530becc30496145bd3be85ea1de76db68d77236",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/5530becc30496145bd3be85ea1de76db68d77236"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "collections",
+          "text": "The wizard preview shows titles and picked actors filter the collection",
+          "breaking": false,
+          "pr": 108,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/108",
+          "commit": "6750b50dd0886f0b62b6f4773dab5caa49841a5d",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/6750b50dd0886f0b62b6f4773dab5caa49841a5d"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "collections",
+          "text": "The wizard counts an actor or director filter once, not twice",
+          "breaking": false,
+          "pr": 109,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/109",
+          "commit": "9416869c15648e93bfa74e2f9decbd70715d3588",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/9416869c15648e93bfa74e2f9decbd70715d3588"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "collections",
+          "text": "The new collection steps show three numbered steps that match their labels",
+          "breaking": false,
+          "pr": 111,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/111",
+          "commit": "72bc9cd9571ed9948c8fac4cf64915b3f84b60eb",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/72bc9cd9571ed9948c8fac4cf64915b3f84b60eb"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "collections",
+          "text": "Actor and director filters now narrow a collection for guests too",
+          "breaking": false,
+          "pr": 112,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/112",
+          "commit": "3b922e9123611806da3c21b245e65c932fc78fdf",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/3b922e9123611806da3c21b245e65c932fc78fdf"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "smart-search",
+          "text": "No sideways scroll on phones when AI search is unavailable",
+          "breaking": false,
+          "pr": 114,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/114",
+          "commit": "cb21e17a205e71103a70d52ae15d9d6c85978035",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/cb21e17a205e71103a70d52ae15d9d6c85978035"
+        }
+      ],
+      "source": "release",
+      "unattributed": 0
+    },
+    {
       "version": "1.7.0",
       "tag": "v1.7.0",
       "date": "2026-11-27",
