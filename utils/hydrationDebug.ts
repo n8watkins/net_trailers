@@ -8,7 +8,7 @@ export interface HydrationEvent {
     component: string
     phase: 'mount' | 'render' | 'effect' | 'store-access' | 'state-change'
     isClient: boolean
-    details?: any
+    details?: unknown
 }
 
 class HydrationDebugger {
@@ -20,11 +20,12 @@ class HydrationDebugger {
         this.startTime = typeof window !== 'undefined' ? performance.now() : 0
 
         if (typeof window !== 'undefined') {
-            ;(window as any).__HYDRATION_DEBUG__ = this
+            ;(window as Window & { __HYDRATION_DEBUG__?: HydrationDebugger }).__HYDRATION_DEBUG__ =
+                this
         }
     }
 
-    log(component: string, phase: HydrationEvent['phase'], details?: any) {
+    log(component: string, phase: HydrationEvent['phase'], details?: unknown) {
         if (!this.isEnabled) return
 
         const event: HydrationEvent = {
@@ -191,11 +192,11 @@ export function useHydrationDebug(componentName: string) {
     }
 
     return {
-        logRender: (details?: any) => hydrationDebug.log(componentName, 'render', details),
-        logEffect: (details?: any) => hydrationDebug.log(componentName, 'effect', details),
-        logStoreAccess: (details?: any) =>
+        logRender: (details?: unknown) => hydrationDebug.log(componentName, 'render', details),
+        logEffect: (details?: unknown) => hydrationDebug.log(componentName, 'effect', details),
+        logStoreAccess: (details?: unknown) =>
             hydrationDebug.log(componentName, 'store-access', details),
-        logStateChange: (details?: any) =>
+        logStateChange: (details?: unknown) =>
             hydrationDebug.log(componentName, 'state-change', details),
     }
 }

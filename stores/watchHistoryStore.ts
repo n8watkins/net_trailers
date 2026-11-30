@@ -279,7 +279,9 @@ export const useWatchHistoryStore = create<WatchHistoryStore>()((set, get) => ({
 
             // Persist each merged entry to the API (best-effort, fire-and-forget is ok).
             for (const entry of mergedHistory) {
-                apiAddEntry(entry.contentId, entry.mediaType, entry.content).catch(() => {})
+                apiAddEntry(entry.contentId, entry.mediaType, entry.content).catch(() => {
+                    // Best-effort: a failed write is ignored
+                })
             }
 
             // Clear guest localStorage.

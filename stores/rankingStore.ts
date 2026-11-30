@@ -185,7 +185,7 @@ export const useRankingStore = create<RankingState>()(
             // ----------------------------------------------------------------
             //  Load a single ranking
             // ----------------------------------------------------------------
-            loadRanking: async (rankingId, userId) => {
+            loadRanking: async (rankingId) => {
                 set({ isLoading: true, error: null })
                 try {
                     const res = await fetch(`/api/rankings/${rankingId}`, {

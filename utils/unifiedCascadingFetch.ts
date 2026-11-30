@@ -18,6 +18,7 @@
  * 8. 1 genre only (if infinite enabled)
  */
 
+import type { Content } from '../typings'
 import { CHILD_SAFE_DISCOVER_PARAMS } from './childSafetyRule'
 
 const BASE_URL = 'https://api.themoviedb.org/3'
@@ -37,7 +38,7 @@ export interface CascadingConfig {
 }
 
 export interface TMDBResponse {
-    results: any[]
+    results: Content[]
     page: number
     total_pages: number
     total_results: number

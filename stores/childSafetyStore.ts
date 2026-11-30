@@ -141,7 +141,7 @@ async function apiDeletePIN(pin: string): Promise<{ success: boolean; error?: st
 /*  Store                                                                      */
 /* -------------------------------------------------------------------------- */
 
-export const useChildSafetyPINStore = create<ChildSafetyPINStore>((set, get) => ({
+export const useChildSafetyPINStore = create<ChildSafetyPINStore>((set) => ({
     ...initialState,
 
     loadPINSettings: async (userId: string, isGuest: boolean) => {

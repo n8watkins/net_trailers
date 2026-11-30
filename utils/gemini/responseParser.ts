@@ -27,6 +27,12 @@ interface GeminiResponse {
     color: string
 }
 
+/** The date fields of a TMDB search result that are used to match by year */
+interface TMDBSearchResult {
+    release_date?: string
+    first_air_date?: string
+}
+
 /**
  * Strips markdown code blocks from Gemini response
  */
@@ -80,7 +86,7 @@ export function extractJsonObject(text: string): unknown {
 
 export function parseGeminiResponse(responseText: string): GeminiResponse {
     try {
-        const parsed = extractJsonObject(responseText) as Record<string, any>
+        const parsed = extractJsonObject(responseText) as Partial<GeminiResponse>
 
         // Validate required fields
         if (!parsed.movies || !Array.isArray(parsed.movies)) {
@@ -143,7 +149,7 @@ async function searchTMDB(
             if (movieResponse.ok) {
                 const movieData = await movieResponse.json()
                 // Find best match by year
-                const match = movieData.results.find((m: any) => {
+                const match = movieData.results.find((m: TMDBSearchResult) => {
                     const releaseYear = m.release_date
                         ? parseInt(m.release_date.substring(0, 4))
                         : 0
@@ -167,7 +173,7 @@ async function searchTMDB(
             if (tvResponse.ok) {
                 const tvData = await tvResponse.json()
                 // Find best match by year
-                const match = tvData.results.find((t: any) => {
+                const match = tvData.results.find((t: TMDBSearchResult) => {
                     const airYear = t.first_air_date
                         ? parseInt(t.first_air_date.substring(0, 4))
                         : 0

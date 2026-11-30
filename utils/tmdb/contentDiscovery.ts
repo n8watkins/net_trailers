@@ -280,7 +280,7 @@ export function addContentToCollection(collection: CustomRow, newContentIds: num
  * @returns Collections that are due for update check
  * @deprecated Auto-update feature has been removed
  */
-export function getCollectionsDueForUpdate(allCollections: CustomRow[]): CustomRow[] {
+export function getCollectionsDueForUpdate(_allCollections: CustomRow[]): CustomRow[] {
     // NOTE: Auto-update feature was removed during refactor
     // This function is kept for backward compatibility but will always return empty array
     return []

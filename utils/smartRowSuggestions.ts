@@ -8,23 +8,43 @@ interface Entity {
     subtitle?: string
 }
 
-export interface Suggestion {
-    type:
-        | 'genre'
-        | 'rating'
-        | 'year_range'
-        | 'studio'
-        | 'actor'
-        | 'director'
-        | 'certification'
-        | 'content_list'
-    value: any
+/** A cast or crew credit as returned by TMDB's person credits endpoints (fields we read) */
+interface PersonWork {
+    genre_ids?: number[]
+    vote_average?: number
+    vote_count?: number
+    release_date?: string
+    first_air_date?: string
+}
+
+interface PersonCredits {
+    cast?: PersonWork[]
+    crew?: PersonWork[]
+}
+
+/** A numeric range such as a rating or year span (either bound may be missing) */
+export interface SuggestionRange {
+    min?: number
+    max?: number
+}
+
+interface SuggestionBase {
     displayName?: string // Human-readable name for display
     confidence: number // 0-100
     reason: string
     estimatedResults?: number
     source: 'user' | 'tmdb' | 'text_analysis' | 'gemini'
 }
+
+/** The shape of `value` depends on `type` */
+export type Suggestion = SuggestionBase &
+    (
+        | { type: 'genre'; value: Array<number | string> | number | string }
+        | { type: 'rating' | 'year_range'; value: SuggestionRange }
+        | { type: 'studio' | 'actor' | 'director'; value: number | string }
+        | { type: 'certification'; value: string[] }
+        | { type: 'content_list'; value: number[] }
+    )
 
 export interface SuggestionResult {
     suggestions: Suggestion[]
@@ -160,10 +180,10 @@ async function analyzePersonFilmography(
         // Fetch person's credits
         const credits =
             mediaType === 'tv'
-                ? await tmdb.fetch(`/person/${personId}/tv_credits`)
-                : await tmdb.fetch(`/person/${personId}/movie_credits`)
+                ? await tmdb.fetch<PersonCredits>(`/person/${personId}/tv_credits`)
+                : await tmdb.fetch<PersonCredits>(`/person/${personId}/movie_credits`)
 
-        const works = mediaType === 'tv' ? (credits as any).cast : (credits as any).crew
+        const works = mediaType === 'tv' ? credits.cast : credits.crew
 
         if (!works || works.length === 0) {
             return { commonGenres: [], averageRating: 0, totalWorks: 0 }
@@ -175,7 +195,7 @@ async function analyzePersonFilmography(
         let ratedWorks = 0
         const years: number[] = []
 
-        works.forEach((work: any) => {
+        works.forEach((work) => {
             // Genre counting
             if (work.genre_ids && Array.isArray(work.genre_ids)) {
                 work.genre_ids.forEach((genreId: number) => {
@@ -184,7 +204,7 @@ async function analyzePersonFilmography(
             }
 
             // Rating averaging
-            if (work.vote_average && work.vote_count > 10) {
+            if (work.vote_average && (work.vote_count ?? 0) > 10) {
                 // Only count if has enough votes
                 totalRating += work.vote_average
                 ratedWorks++

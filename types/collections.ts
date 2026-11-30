@@ -312,7 +312,7 @@ export interface CollectionFormData {
     mediaType: 'movie' | 'tv' | 'both'
     enabled: boolean
     advancedFilters?: AdvancedFilters
-    previewContent?: any[] // Preview content from TMDB (for collections)
+    previewContent?: Content[] // Preview content from TMDB (for collections)
     displayAsRow?: boolean // Whether to display the collection as a row on home
     enableInfiniteContent?: boolean // Whether to allow infinite TMDB content
 }
@@ -344,7 +344,7 @@ export interface GetCollectionsResponse {
 }
 
 export interface CollectionContentResponse {
-    results: any[] // TMDB content array
+    results: Content[] // TMDB content array
     page: number
     total_pages: number
     total_results: number

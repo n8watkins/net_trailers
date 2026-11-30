@@ -17,6 +17,13 @@ import { eq } from 'drizzle-orm'
 
 import { db } from '@/db'
 import { userPreferences } from '@/db/schema'
+import type { UserPreferences } from '@/types/shared'
+
+/** The preferences blob plus the unsubscribe fields stored inside it. */
+type PreferencesWithToken = Partial<UserPreferences> & {
+    unsubscribeToken?: string
+    unsubscribeTokenCreatedAt?: number
+}
 
 /** Read the token embedded in userPreferences.data for a single user. */
 async function getStoredToken(userId: string): Promise<string | null> {
@@ -27,7 +34,7 @@ async function getStoredToken(userId: string): Promise<string | null> {
         .limit(1)
 
     if (rows.length === 0) return null
-    return (rows[0].data as any)?.unsubscribeToken ?? null
+    return (rows[0].data as PreferencesWithToken | undefined)?.unsubscribeToken ?? null
 }
 
 /** Merge the token into userPreferences.data, upserting the row. */
@@ -43,7 +50,7 @@ async function storeToken(userId: string, token: string): Promise<void> {
     const currentData: Record<string, unknown> =
         existing.length > 0 ? (existing[0].data as unknown as Record<string, unknown>) : {}
 
-    const updatedData = {
+    const updatedData: PreferencesWithToken = {
         ...currentData,
         unsubscribeToken: token,
         unsubscribeTokenCreatedAt: ts,
@@ -51,10 +58,10 @@ async function storeToken(userId: string, token: string): Promise<void> {
 
     await db
         .insert(userPreferences)
-        .values({ userId, data: updatedData as any, updatedAt: ts })
+        .values({ userId, data: updatedData as UserPreferences, updatedAt: ts })
         .onConflictDoUpdate({
             target: userPreferences.userId,
-            set: { data: updatedData as any, updatedAt: ts },
+            set: { data: updatedData as UserPreferences, updatedAt: ts },
         })
 }
 
@@ -93,7 +100,9 @@ export async function batchEnsureUnsubscribeTokens(
             .select({ userId: userPreferences.userId, data: userPreferences.data })
             .from(userPreferences)
 
-        const prefMap = new Map(rows.map((r) => [r.userId, r.data as any]))
+        const prefMap = new Map(
+            rows.map((r) => [r.userId, r.data as PreferencesWithToken | undefined])
+        )
 
         const usersNeedingTokens: string[] = []
 

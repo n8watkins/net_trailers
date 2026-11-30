@@ -7,6 +7,12 @@
 
 import { routeGeminiRequest, extractGeminiText } from '@/lib/geminiRouter'
 
+/** A title Gemini recommends for a mood, matched against TMDB by title and year */
+export interface MovieRecommendation {
+    title: string
+    year: number
+}
+
 export interface TextAnalysis {
     genreIds: string[]
     yearRange: unknown
@@ -14,7 +20,7 @@ export interface TextAnalysis {
     recommendations: unknown[]
     mediaType: string
     conceptQuery: string | null
-    movieRecommendations: unknown[]
+    movieRecommendations: MovieRecommendation[]
     _meta?: unknown
 }
 

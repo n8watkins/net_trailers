@@ -132,7 +132,7 @@ export type AppStore = AppState & AppActions
  * const { showToast } = useToastStore()
  * ```
  */
-export const useAppStore = create<AppStore>((set, get) => {
+export const useAppStore = create<AppStore>((set) => {
     // Subscribe to all sub-stores and merge their state
     useModalStore.subscribe((modalState) => {
         set({

@@ -23,9 +23,21 @@ interface ModelAttempt {
     errorMessage?: string
 }
 
-interface GeminiRouterResponse<T = any> {
+/** The parts of a Gemini generateContent response that this app reads */
+export interface GeminiGenerateResponse {
+    candidates?: Array<{
+        content?: { parts?: Array<{ text?: string }> }
+    }>
+}
+
+/** The error body Gemini returns on a failed request */
+interface GeminiErrorData {
+    error?: { code?: string | number; message?: string }
+}
+
+interface GeminiRouterResponse {
     success: boolean
-    data?: T
+    data?: GeminiGenerateResponse
     error?: string
     metadata: {
         chosenModel: GeminiModel | null
@@ -35,7 +47,7 @@ interface GeminiRouterResponse<T = any> {
 }
 
 interface GeminiRequestConfig {
-    contents: any[]
+    contents: Array<{ role?: string; parts: Array<{ text: string }> }>
     generationConfig: {
         temperature: number
         maxOutputTokens: number
@@ -47,7 +59,7 @@ interface GeminiRequestConfig {
 /**
  * Check if error is a rate limit error
  */
-function isRateLimitError(status: number, errorData: any): boolean {
+function isRateLimitError(status: number, errorData: GeminiErrorData | undefined): boolean {
     // HTTP 429
     if (status === 429) return true
 
@@ -66,7 +78,12 @@ async function callGeminiModel(
     model: GeminiModel,
     config: GeminiRequestConfig,
     apiKey: string
-): Promise<{ success: boolean; data?: any; status: number; errorData?: any }> {
+): Promise<{
+    success: boolean
+    data?: GeminiGenerateResponse
+    status: number
+    errorData?: GeminiErrorData
+}> {
     // The key goes in a header, not the URL: newer AI Studio keys (AQ.) are
     // accepted there, and a key in a URL can end up in logs.
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
@@ -112,7 +129,7 @@ async function tryModels(
     modelPriority: readonly GeminiModel[]
 ): Promise<{
     success: boolean
-    data?: any
+    data?: GeminiGenerateResponse
     chosenModel: GeminiModel | null
     attempts: ModelAttempt[]
 }> {
@@ -195,11 +212,11 @@ async function tryModels(
  * @param apiKey - Gemini API key
  * @param modelPriority - Optional custom model priority order (defaults to DEFAULT_MODEL_PRIORITY)
  */
-export async function routeGeminiRequest<T = any>(
+export async function routeGeminiRequest(
     config: GeminiRequestConfig,
     apiKey: string,
     modelPriority: readonly GeminiModel[] = DEFAULT_MODEL_PRIORITY
-): Promise<GeminiRouterResponse<T>> {
+): Promise<GeminiRouterResponse> {
     const globalStart = Date.now()
 
     apiLog('[Gemini Router] Starting request with fallback chain', {
@@ -298,7 +315,7 @@ export async function routeGeminiRequest<T = any>(
 /**
  * Helper to extract text from Gemini response
  */
-export function extractGeminiText(data: any): string | null {
+export function extractGeminiText(data: GeminiGenerateResponse | null | undefined): string | null {
     return data?.candidates?.[0]?.content?.parts?.[0]?.text || null
 }
 

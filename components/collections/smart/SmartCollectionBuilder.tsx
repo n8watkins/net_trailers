@@ -265,9 +265,9 @@ function convertSuggestionsToFormData(
     const genreSuggestions = suggestions.filter((s) => s.type === 'genre')
     genreSuggestions.forEach((suggestion) => {
         if (Array.isArray(suggestion.value)) {
-            formData.genres.push(...suggestion.value)
+            formData.genres.push(...suggestion.value.map(String))
         } else {
-            formData.genres.push(suggestion.value)
+            formData.genres.push(String(suggestion.value))
         }
     })
 

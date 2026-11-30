@@ -10,7 +10,7 @@ export interface TrendingItem {
     name?: string // TV shows
     media_type?: string
     poster_path?: string
-    [key: string]: any
+    [key: string]: unknown
 }
 
 /**
