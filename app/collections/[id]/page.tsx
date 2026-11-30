@@ -33,6 +33,7 @@ import CollectionEditorModal from '../../../components/modals/CollectionEditorMo
 import { useChildSafety } from '../../../hooks/useChildSafety'
 import Link from '@/components/common/Link'
 import { readableTextOn } from '../../../utils/readableText'
+import { appendPeopleFilters } from '../../../utils/collectionContentRequest'
 
 interface CollectionPageProps {
     params: Promise<{
@@ -163,6 +164,7 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
         if (selectedList.mediaType) {
             params.append('mediaType', selectedList.mediaType)
         }
+        appendPeopleFilters(params, selectedList.advancedFilters)
         if (childSafetyMode) {
             params.append('childSafetyMode', 'true')
         }

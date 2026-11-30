@@ -172,8 +172,9 @@ function generateTierCombinations(config: CascadingConfig): Omit<FilterTier, 'to
     } else if (config.actorIds.length === 1) {
         actorModes.push('any') // Single actor: just "any"
     }
-    // Always include 'none' if infinite enabled
-    if (config.infiniteEnabled) {
+    // Include 'none' if infinite is enabled, and always for a director with no
+    // actors (otherwise a director-only filter would have no tier at all)
+    if (config.infiniteEnabled || (config.actorIds.length === 0 && config.directorId)) {
         actorModes.push('none')
     }
 
