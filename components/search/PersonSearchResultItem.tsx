@@ -1,4 +1,5 @@
 import React from 'react'
+import { activateOnKey, FOCUS_RING } from '../common/activateOnKey'
 import Image from 'next/image'
 import { TrendingPerson } from '../../typings'
 
@@ -49,7 +50,10 @@ export default function PersonSearchResultItem({
         <div
             key={`person-${person.id}-${index}`}
             ref={onRef}
-            className={`flex items-center rounded-lg p-3 cursor-pointer group border transition-all duration-300 ease-in-out ${
+            role="button"
+            tabIndex={0}
+            onKeyDown={activateOnKey(() => onClick(person))}
+            className={`flex items-center rounded-lg p-3 cursor-pointer group border transition-all duration-300 ease-in-out ${FOCUS_RING} ${
                 isSelected
                     ? 'bg-brand-500/30 border-brand-400/50 shadow-lg shadow-brand-400/20'
                     : 'bg-gray-700/30 border-transparent hover:bg-gray-600/30 hover:border-gray-500/30'

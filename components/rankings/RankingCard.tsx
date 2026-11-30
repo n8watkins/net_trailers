@@ -25,6 +25,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import useAuth from '@/hooks/useAuth'
 import { formatDistanceToNow } from 'date-fns'
 import type { Content } from '@/typings'
+import { activateOnKey, FOCUS_RING } from '@/components/common/activateOnKey'
 
 /** Poster that falls back to a quiet title tile when the image is missing or 404s. */
 function RankingPoster({ content }: { content: Content }) {
@@ -90,8 +91,12 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
 
     return (
         <div
+            role="link"
+            tabIndex={0}
+            aria-label={`Open ranking: ${ranking.title}`}
             onClick={handleCardClick}
-            className="group relative cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1"
+            onKeyDown={activateOnKey(handleCardClick)}
+            className={`group relative cursor-pointer rounded-xl transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1 ${FOCUS_RING}`}
         >
             {/* Main card container - clean dark background */}
             <div className="relative bg-zinc-900 rounded-xl overflow-hidden border border-zinc-800 group-hover:border-zinc-700 transition-all duration-300 shadow-lg group-hover:shadow-xl">
@@ -176,7 +181,10 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
                     <div className="flex items-center gap-4 pt-1 border-t border-zinc-800/50">
                         {/* Likes */}
                         <button
+                            type="button"
                             onClick={handleLike}
+                            aria-label={isLiked ? 'Unlike this ranking' : 'Like this ranking'}
+                            aria-pressed={isLiked}
                             className="group/like flex items-center gap-1 transition-all duration-200 hover:scale-105"
                         >
                             {isLiked ? (

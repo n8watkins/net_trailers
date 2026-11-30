@@ -1,7 +1,8 @@
 'use client'
 
 import ErrorNote from '@/components/common/ErrorNote'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { XMarkIcon, LockClosedIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { useChildSafetyPINStore } from '../../stores/childSafetyStore'
 import { useSessionStore } from '../../stores/sessionStore'
@@ -153,6 +154,10 @@ export default function ChildSafetyPINModal({
 
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     const defaultTitles = {
@@ -173,14 +178,21 @@ export default function ChildSafetyPINModal({
             <div className="absolute inset-0 bg-black/70" onClick={onClose} />
 
             {/* Modal */}
-            <div className="relative z-10 w-full max-w-md rounded-lg bg-[#181818] p-8 shadow-xl">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative z-10 w-full max-w-md rounded-lg bg-[#181818] p-8 outline-none shadow-xl"
+            >
                 {/* Header */}
                 <div className="mb-6 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="rounded-full bg-brand-500/20 p-2">
                             <LockClosedIcon className="h-6 w-6 text-brand-400" />
                         </div>
-                        <h2 className="text-2xl font-bold text-white">
+                        <h2 id={titleId} className="text-2xl font-bold text-white">
                             {title || defaultTitles[mode]}
                         </h2>
                     </div>

@@ -7,7 +7,8 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { XMarkIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { FORUM_CATEGORIES } from '@/utils/forumCategories'
 import { ForumCategory } from '@/types/forum'
@@ -68,6 +69,10 @@ export function CreatePollModal({ isOpen, onClose, onCreate }: CreatePollModalPr
 
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     const validOptions = options.filter((opt) => opt.trim().length > 0)
@@ -75,11 +80,21 @@ export function CreatePollModal({ isOpen, onClose, onCreate }: CreatePollModalPr
 
     return (
         <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="relative bg-zinc-900 rounded-xl border border-zinc-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative bg-zinc-900 rounded-xl border border-zinc-800 shadow-2xl outline-none w-full max-w-2xl max-h-[90vh] overflow-hidden"
+            >
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-zinc-800">
-                    <h2 className="text-2xl font-bold text-white">Create New Poll</h2>
+                    <h2 id={titleId} className="text-2xl font-bold text-white">
+                        Create New Poll
+                    </h2>
                     <button
+                        aria-label="Close"
                         onClick={handleClose}
                         className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
                     >
@@ -152,6 +167,7 @@ export function CreatePollModal({ isOpen, onClose, onCreate }: CreatePollModalPr
                                     />
                                     {options.length > 2 && (
                                         <button
+                                            aria-label="Remove option"
                                             type="button"
                                             onClick={() => removeOption(index)}
                                             className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors"

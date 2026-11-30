@@ -360,6 +360,7 @@ export function SimplifiedSmartBuilder({
                                 <label className="text-sm font-medium text-white flex items-center gap-1.5">
                                     {AUTO_FILL_SWITCH_LABEL}
                                     <button
+                                        aria-label="More about this setting"
                                         type="button"
                                         onMouseEnter={() => setShowInfiniteTooltip(true)}
                                         onMouseLeave={() => setShowInfiniteTooltip(false)}

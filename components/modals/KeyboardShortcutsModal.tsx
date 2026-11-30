@@ -1,4 +1,6 @@
-import React from 'react'
+import React, { useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useEscapeKey } from '@/hooks/useEscapeKey'
 import { XMarkIcon, CommandLineIcon } from '@heroicons/react/24/outline'
 
 interface KeyboardShortcut {
@@ -49,6 +51,11 @@ interface KeyboardShortcutsModalProps {
 }
 
 const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ isOpen, onClose }) => {
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+    useEscapeKey(isOpen, onClose)
+
     if (!isOpen) return null
 
     const renderKeys = (keys: string[]) => {
@@ -68,7 +75,12 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ isOpen,
             onClick={onClose}
         >
             <div
-                className="relative bg-gradient-to-br from-zinc-900 via-zinc-900/95 to-black rounded-2xl max-w-4xl w-full border border-brand-400/30 shadow-2xl shadow-brand-400/10 overflow-hidden max-h-[90vh] flex flex-col"
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative bg-gradient-to-br from-zinc-900 outline-none via-zinc-900/95 to-black rounded-2xl max-w-4xl w-full border border-brand-400/30 shadow-2xl shadow-brand-400/10 overflow-hidden max-h-[90vh] flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Animated background glow */}
@@ -82,6 +94,7 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ isOpen,
 
                 {/* Close Button */}
                 <button
+                    aria-label="Close"
                     onClick={onClose}
                     className="absolute top-4 right-4 z-20 p-2 rounded-full bg-zinc-800/60 text-gray-400 hover:text-white hover:bg-zinc-700/80 transition-all duration-300 hover:scale-110"
                 >
@@ -92,7 +105,9 @@ const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ isOpen,
                 <div className="relative z-10 p-6 border-b border-zinc-800/50 flex-shrink-0">
                     <div className="flex items-center space-x-3">
                         <CommandLineIcon className="w-6 h-6 text-brand-400" />
-                        <h2 className="text-xl font-semibold text-white">Keyboard Shortcuts</h2>
+                        <h2 id={titleId} className="text-xl font-semibold text-white">
+                            Keyboard Shortcuts
+                        </h2>
                     </div>
                 </div>
 

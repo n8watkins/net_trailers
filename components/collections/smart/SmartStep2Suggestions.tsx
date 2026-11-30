@@ -419,6 +419,7 @@ export function SmartStep2Suggestions({
                                                 {person.required ? '✓ Must Include' : '~ Suggested'}
                                             </button>
                                             <button
+                                                aria-label="Remove person"
                                                 onClick={() => removePerson(person.id)}
                                                 className="text-gray-400 hover:text-brand-300 transition-colors p-1"
                                             >
@@ -449,6 +450,7 @@ export function SmartStep2Suggestions({
                                 >
                                     {findUnifiedGenre(id)?.name || `Genre ${id}`}
                                     <button
+                                        aria-label="Remove genre"
                                         onClick={() => removeGenre(id)}
                                         className="hover:text-brand-200 transition-colors"
                                     >
@@ -491,6 +493,7 @@ export function SmartStep2Suggestions({
                         <div className="flex justify-between items-center mb-4">
                             <h3 className="text-xl font-bold text-white">Add Genre</h3>
                             <button
+                                aria-label="Close genre picker"
                                 onClick={() => setShowGenreModal(false)}
                                 className="text-gray-400 hover:text-white"
                             >

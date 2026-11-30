@@ -35,6 +35,7 @@ export default function ToggleSwitch({
                     enabled ? colorClasses[activeColor] : 'bg-gray-600'
                 }`}
                 role="switch"
+                aria-label={title}
                 aria-checked={enabled}
             >
                 <span

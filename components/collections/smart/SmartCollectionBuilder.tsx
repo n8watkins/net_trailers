@@ -145,6 +145,7 @@ export function SmartCollectionBuilder({
 
                         {/* Close button */}
                         <button
+                            aria-label="Close"
                             type="button"
                             onClick={onClose}
                             className="text-gray-400 hover:text-white transition-colors"

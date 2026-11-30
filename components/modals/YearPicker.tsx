@@ -186,6 +186,7 @@ export function YearPicker({
             <div className="flex items-center justify-between px-3 py-2 border-b border-gray-700 bg-gray-900 rounded-t-lg">
                 {view !== 'century' && (
                     <button
+                        aria-label="Back"
                         onClick={handleBack}
                         className="text-gray-400 hover:text-white transition-all duration-200 hover:scale-110"
                     >

@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { XMarkIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import { DANGER_BUTTON_CLASS } from '@/components/common/DangerButton'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
@@ -76,6 +77,10 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
 
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     return (
@@ -84,9 +89,17 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             <div className="fixed inset-0 transition-opacity bg-gray-900 bg-opacity-75" />
 
             {/* Modal panel */}
-            <div className="relative w-full max-w-md px-8 py-6 overflow-hidden text-left transition-all transform bg-[#0a0a0a] border border-brand-400/40 rounded-xl shadow-2xl shadow-brand-400/20">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative w-full max-w-md px-8 py-6 overflow-hidden text-left outline-none transition-all transform bg-[#0a0a0a] border border-brand-400/40 rounded-xl shadow-2xl shadow-brand-400/20"
+            >
                 {/* Close Button */}
                 <button
+                    aria-label="Close"
                     onClick={handleClose}
                     className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors duration-200 p-1 rounded-full hover:bg-white/10"
                 >
@@ -103,7 +116,10 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                 </div>
 
                 {/* Title */}
-                <h3 className={`text-lg font-bold text-center mb-3 ${colorScheme.text}`}>
+                <h3
+                    id={titleId}
+                    className={`text-lg font-bold text-center mb-3 ${colorScheme.text}`}
+                >
                     {title}
                 </h3>
 

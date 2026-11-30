@@ -400,6 +400,7 @@ export function AdvancedFiltersModal({
                                         >
                                             <span className="text-sm text-white">{actorName}</span>
                                             <button
+                                                aria-label={`Remove ${actorName}`}
                                                 onClick={() => removeActor(actorName)}
                                                 className="text-gray-400 hover:text-brand-300 transition-colors"
                                             >
@@ -478,6 +479,7 @@ export function AdvancedFiltersModal({
                                                 {directorName}
                                             </span>
                                             <button
+                                                aria-label={`Remove ${directorName}`}
                                                 onClick={() => removeDirector(directorName)}
                                                 className="text-gray-400 hover:text-brand-300 transition-colors"
                                             >

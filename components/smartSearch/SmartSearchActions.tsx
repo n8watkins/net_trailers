@@ -330,6 +330,7 @@ export default function SmartSearchActions({
 
                             {/* Save button */}
                             <button
+                                aria-label="Save name"
                                 onClick={handleSaveEdit}
                                 className="p-2 rounded-md text-white hover:opacity-80 transition-colors"
                                 style={{ backgroundColor: editedColor }}
@@ -350,6 +351,7 @@ export default function SmartSearchActions({
                                 {editedName}
                             </h1>
                             <button
+                                aria-label="Edit name"
                                 onClick={(e) => {
                                     e.stopPropagation()
                                     setIsEditing(true)

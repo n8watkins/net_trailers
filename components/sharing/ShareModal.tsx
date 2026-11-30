@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { XMarkIcon, LinkIcon, ClockIcon, EyeIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { CheckIcon, DocumentDuplicateIcon } from '@heroicons/react/24/solid'
 import {
@@ -216,6 +217,10 @@ export default function ShareModal({
 
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     const shareUrl = shareLink ? `${window.location.origin}/shared/${shareLink.id}` : ''
@@ -226,7 +231,14 @@ export default function ShareModal({
             <div className="absolute inset-0 bg-black/70" onClick={onClose} />
 
             {/* Modal */}
-            <div className="relative z-10 w-full max-w-lg rounded-lg bg-[#181818] p-8 shadow-xl mx-4">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative z-10 w-full max-w-lg rounded-lg bg-[#181818] p-8 outline-none shadow-xl mx-4"
+            >
                 {/* Header */}
                 <div className="mb-6 flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -234,7 +246,9 @@ export default function ShareModal({
                             <LinkIcon className="h-6 w-6 text-blue-600" />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-bold text-white">Share Collection</h2>
+                            <h2 id={titleId} className="text-2xl font-bold text-white">
+                                Share Collection
+                            </h2>
                             <p className="text-sm text-gray-400">{collectionName}</p>
                         </div>
                     </div>

@@ -312,6 +312,7 @@ export function WizardStep3NamePreview({
                                 autoFocus
                             />
                             <button
+                                aria-label="Done editing name"
                                 type="button"
                                 onClick={() => setIsEditingName(false)}
                                 className="p-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
@@ -333,6 +334,7 @@ export function WizardStep3NamePreview({
                                 )}
                             </div>
                             <button
+                                aria-label="Edit name"
                                 type="button"
                                 onClick={() => setIsEditingName(true)}
                                 className="p-3 bg-blue-600/20 border border-blue-500/30 text-blue-400 rounded-lg hover:bg-blue-600/30 transition-colors"

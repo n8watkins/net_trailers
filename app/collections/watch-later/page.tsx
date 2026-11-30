@@ -595,6 +595,11 @@ const CollectionPage = () => {
                                         <div className="absolute right-5 top-1/2 -translate-y-1/2 z-10 flex items-center gap-2">
                                             {isMounted && isSupported && (
                                                 <button
+                                                    aria-label={
+                                                        isListening
+                                                            ? 'Stop voice search'
+                                                            : 'Search by voice'
+                                                    }
                                                     type="button"
                                                     onClick={async () => {
                                                         if (isListening) {
@@ -619,6 +624,7 @@ const CollectionPage = () => {
                                             )}
                                             {searchQuery && (
                                                 <button
+                                                    aria-label="Clear search"
                                                     onClick={() => setSearchQuery('')}
                                                     className="text-gray-400 hover:text-white transition-colors"
                                                 >

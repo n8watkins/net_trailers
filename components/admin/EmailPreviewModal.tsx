@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import {
     X as XMarkIcon,
     Smartphone as DevicePhoneMobileIcon,
@@ -87,17 +88,30 @@ export default function EmailPreviewModal({
 
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     const iframeWidth = viewMode === 'desktop' ? '100%' : '375px'
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-            <div className="relative flex h-[90vh] w-full max-w-6xl flex-col rounded-xl border border-white/10 bg-[#161616] shadow-2xl">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative flex h-[90vh] w-full max-w-6xl outline-none flex-col rounded-xl border border-white/10 bg-[#161616] shadow-2xl"
+            >
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-white/10 p-6">
                     <div className="flex-1">
-                        <h2 className="text-2xl font-bold text-white">Email Preview</h2>
+                        <h2 id={titleId} className="text-2xl font-bold text-white">
+                            Email Preview
+                        </h2>
                         {previewUser && (
                             <p className="mt-1 text-sm text-gray-400">
                                 Previewing as: {previewUser.displayName} ({previewUser.email})

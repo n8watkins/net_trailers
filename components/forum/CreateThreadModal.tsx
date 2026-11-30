@@ -7,7 +7,8 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { FORUM_CATEGORIES } from '@/utils/forumCategories'
 import { ForumCategory } from '@/types/forum'
@@ -64,15 +65,30 @@ export function CreateThreadModal({ isOpen, onClose, onCreate }: CreateThreadMod
 
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    const formId = useId()
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     return (
         <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="relative bg-zinc-900 rounded-xl border border-zinc-800 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative bg-zinc-900 rounded-xl border border-zinc-800 shadow-2xl outline-none w-full max-w-2xl max-h-[90vh] overflow-hidden"
+            >
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-zinc-800">
-                    <h2 className="text-2xl font-bold text-white">Create New Thread</h2>
+                    <h2 id={titleId} className="text-2xl font-bold text-white">
+                        Create New Thread
+                    </h2>
                     <button
+                        aria-label="Close"
                         onClick={handleClose}
                         className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
                     >
@@ -87,10 +103,14 @@ export function CreateThreadModal({ isOpen, onClose, onCreate }: CreateThreadMod
                 >
                     {/* Title */}
                     <div>
-                        <label className="block text-sm font-semibold text-white mb-2">
+                        <label
+                            htmlFor={`${formId}-title`}
+                            className="block text-sm font-semibold text-white mb-2"
+                        >
                             Title *
                         </label>
                         <input
+                            id={`${formId}-title`}
                             type="text"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
@@ -106,16 +126,24 @@ export function CreateThreadModal({ isOpen, onClose, onCreate }: CreateThreadMod
 
                     {/* Category */}
                     <div>
-                        <label className="block text-sm font-semibold text-white mb-2">
+                        <div
+                            id={`${formId}-category`}
+                            className="block text-sm font-semibold text-white mb-2"
+                        >
                             Category *
-                        </label>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                        </div>
+                        <div
+                            role="group"
+                            aria-labelledby={`${formId}-category`}
+                            className="grid grid-cols-2 md:grid-cols-3 gap-2"
+                        >
                             {FORUM_CATEGORIES.filter((cat) => cat.id !== 'announcements').map(
                                 (cat) => (
                                     <button
                                         key={cat.id}
                                         type="button"
                                         onClick={() => setCategory(cat.id)}
+                                        aria-pressed={category === cat.id}
                                         className={`p-3 rounded-lg border-2 transition-all ${
                                             category === cat.id
                                                 ? 'border-blue-500 bg-blue-500/10'
@@ -136,10 +164,14 @@ export function CreateThreadModal({ isOpen, onClose, onCreate }: CreateThreadMod
 
                     {/* Content */}
                     <div>
-                        <label className="block text-sm font-semibold text-white mb-2">
+                        <label
+                            htmlFor={`${formId}-content`}
+                            className="block text-sm font-semibold text-white mb-2"
+                        >
                             Content *
                         </label>
                         <textarea
+                            id={`${formId}-content`}
                             value={content}
                             onChange={(e) => setContent(e.target.value)}
                             placeholder="Share your thoughts, ask questions, or start a discussion..."
@@ -155,26 +187,34 @@ export function CreateThreadModal({ isOpen, onClose, onCreate }: CreateThreadMod
 
                     {/* Tags */}
                     <div>
-                        <label className="block text-sm font-semibold text-white mb-2">
+                        <label
+                            htmlFor={`${formId}-tags`}
+                            className="block text-sm font-semibold text-white mb-2"
+                        >
                             Tags (optional)
                         </label>
                         <input
+                            id={`${formId}-tags`}
+                            aria-describedby={`${formId}-tags-help`}
                             type="text"
                             value={tagsInput}
                             onChange={(e) => setTagsInput(e.target.value)}
                             placeholder="e.g. sci-fi, thriller, discussion (comma separated)"
                             className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
-                        <div className="mt-1 text-xs text-gray-400">
+                        <div id={`${formId}-tags-help`} className="mt-1 text-xs text-gray-400">
                             Separate tags with commas. Max 5 tags.
                         </div>
                     </div>
 
                     {/* Images */}
                     <div>
-                        <label className="block text-sm font-semibold text-white mb-2">
+                        <div
+                            id={`${formId}-images`}
+                            className="block text-sm font-semibold text-white mb-2"
+                        >
                             Images (optional)
-                        </label>
+                        </div>
                         <ImageUpload
                             maxImages={4}
                             onImagesChange={setImageUrls}

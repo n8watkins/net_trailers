@@ -1,6 +1,8 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useEscapeKey } from '@/hooks/useEscapeKey'
 import { useRouter } from 'next/navigation'
 import { useModalStore } from '../../stores/modalStore'
 import { useSessionStore } from '../../stores/sessionStore'
@@ -719,6 +721,13 @@ export default function CollectionCreatorModal() {
         }
     }
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, collectionCreatorModal.isOpen, { paused: showGenreModal })
+    useEscapeKey(collectionCreatorModal.isOpen, () =>
+        showGenreModal ? setShowGenreModal(false) : handleClose()
+    )
+
     if (!collectionCreatorModal.isOpen) return null
 
     return (
@@ -727,9 +736,17 @@ export default function CollectionCreatorModal() {
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleClose} />
 
             {/* Modal */}
-            <div className="relative bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] rounded-lg shadow-2xl w-[95vw] sm:max-w-xl md:max-w-2xl lg:max-w-4xl xl:max-w-6xl mx-2 sm:mx-4 max-h-[90vh] overflow-hidden flex flex-col border border-gray-700">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] rounded-lg shadow-2xl outline-none w-[95vw] sm:max-w-xl md:max-w-2xl lg:max-w-4xl xl:max-w-6xl mx-2 sm:mx-4 max-h-[90vh] overflow-hidden flex flex-col border border-gray-700"
+            >
                 {/* Close button - top right */}
                 <button
+                    aria-label="Close"
                     onClick={handleClose}
                     className="absolute top-4 right-8 z-10 p-2 rounded-full bg-gray-800/80 text-gray-300 hover:text-white hover:bg-gray-700 transition-all"
                 >
@@ -796,6 +813,8 @@ export default function CollectionCreatorModal() {
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter') handleSaveTitleEdit()
                                             if (e.key === 'Escape') {
+                                                // Cancel the rename only, not the whole dialog
+                                                e.stopPropagation()
                                                 setEditedName(collectionCreatorModal.name)
                                                 setIsEditingTitle(false)
                                             }
@@ -808,6 +827,7 @@ export default function CollectionCreatorModal() {
 
                                     {/* Save button */}
                                     <button
+                                        aria-label="Save name"
                                         onClick={handleSaveTitleEdit}
                                         className="p-2 rounded-md text-white hover:opacity-80 transition-colors"
                                         style={{ backgroundColor: selectedColor }}
@@ -830,7 +850,7 @@ export default function CollectionCreatorModal() {
                                     {/* Emoji */}
                                     <span className="text-4xl">{selectedEmoji}</span>
                                     {/* Title */}
-                                    <h1 className="text-2xl font-bold text-white">
+                                    <h1 id={titleId} className="text-2xl font-bold text-white">
                                         {collectionCreatorModal.name || 'Untitled Collection'}
                                     </h1>
                                     {/* Pencil icon - always visible */}
@@ -927,6 +947,7 @@ export default function CollectionCreatorModal() {
                                             {/* Clear Button */}
                                             {searchFilter && !isFilterListening && (
                                                 <button
+                                                    aria-label="Clear search"
                                                     onClick={() => {
                                                         setSearchFilter('')
                                                         setCurrentPage(0)
@@ -1005,6 +1026,7 @@ export default function CollectionCreatorModal() {
                                                     >
                                                         {GENRE_LOOKUP.get(genreId) || genreId}
                                                         <button
+                                                            aria-label="Remove genre"
                                                             type="button"
                                                             onClick={() =>
                                                                 setSelectedGenres((prev) =>
@@ -1023,6 +1045,7 @@ export default function CollectionCreatorModal() {
                                             )}
                                         </div>
                                         <button
+                                            aria-label="Edit genres"
                                             type="button"
                                             onClick={() => setShowGenreModal(true)}
                                             className="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
@@ -1229,6 +1252,7 @@ export default function CollectionCreatorModal() {
                                     </h3>
                                 </div>
                                 <button
+                                    aria-label="Close genre picker"
                                     onClick={() => setShowGenreModal(false)}
                                     className="text-gray-400 hover:text-white transition-colors"
                                 >
