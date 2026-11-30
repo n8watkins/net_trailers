@@ -15,6 +15,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { useAuthStatus } from '@/hooks/useAuthStatus'
 import { getCategoryInfo } from '@/utils/forumCategories'
 import PageLoader from '@/components/common/PageLoader'
+import ContentNotFound from '@/components/community/ContentNotFound'
 import { formatDistanceToNow } from 'date-fns'
 import {
     ChartBarIcon,
@@ -50,6 +51,7 @@ export default function PollDetailPage({ params }: PollDetailPageProps) {
     const {
         currentPoll,
         isLoadingPolls,
+        pollsError,
         loadPollById,
         voteOnPoll,
         deletePoll,
@@ -238,10 +240,38 @@ export default function PollDetailPage({ params }: PollDetailPageProps) {
         }
     }
 
+    // A bad or stale link: the store reports the failure, and no poll (or a different one) is loaded.
+    const pollMissing =
+        !isLoadingPolls &&
+        Boolean(pollsError) &&
+        (!currentPoll || currentPoll.id !== resolvedParams.id)
+
+    if (pollMissing) {
+        const notFound = pollsError === 'Poll not found'
+        return (
+            <SubPageLayout
+                title={notFound ? 'Poll not found' : 'Poll unavailable'}
+                icon={<ChartBarIcon className="w-8 h-8" />}
+            >
+                <ContentNotFound
+                    icon={<ChartBarIcon className="w-10 h-10" />}
+                    title={notFound ? 'Poll not found' : 'This poll did not load'}
+                    message={
+                        notFound
+                            ? 'This poll does not exist or has been deleted.'
+                            : 'Something went wrong while loading it. Try again in a moment.'
+                    }
+                    backHref="/community/polls"
+                    backLabel="Back to polls"
+                />
+            </SubPageLayout>
+        )
+    }
+
     if (isLoadingPolls || !currentPoll) {
         return (
             <SubPageLayout title="Loading..." icon={<ChartBarIcon className="w-8 h-8" />}>
-                <PageLoader />
+                <PageLoader message="Loading poll..." />
             </SubPageLayout>
         )
     }

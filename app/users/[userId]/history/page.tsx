@@ -14,7 +14,7 @@ import ContentGridSpacer from '../../../../components/common/ContentGridSpacer'
 import PageLoader from '../../../../components/common/PageLoader'
 import { ClockIcon, UserIcon } from '@heroicons/react/24/outline'
 import type { Movie, TVShow } from '../../../../typings'
-import type { PublicProfilePayload } from '@/lib/publicProfile'
+import { loadPublicProfile } from '@/utils/publicProfileClient'
 import type { WatchHistoryEntry as ApiWatchHistoryEntry } from '../../../../types/watchHistory'
 import Link from '@/components/common/Link'
 
@@ -43,13 +43,13 @@ export default function UserWatchHistoryPage() {
 
             try {
                 // Load display name from the public profile API.
+                // The address may hold a username; the history call below needs the account id.
                 let profileDisplayName = 'User'
+                let accountId = userId
                 try {
-                    const response = await fetch(`/api/public-profile/${userId}`)
-                    if (response.ok) {
-                        const payload = (await response.json()) as PublicProfilePayload
-                        profileDisplayName = payload.profile.displayName
-                    }
+                    const loaded = await loadPublicProfile(userId)
+                    profileDisplayName = loaded.payload.profile.displayName
+                    accountId = loaded.userId
                 } catch (_apiError) {
                     console.warn('[WatchHistory] Profile API failed, using default name')
                 }
@@ -61,7 +61,7 @@ export default function UserWatchHistoryPage() {
                 // The API returns an empty array when the owner has disabled public history.
                 try {
                     const historyResponse = await fetch(
-                        `/api/watch-history?userId=${encodeURIComponent(userId)}&limit=200`
+                        `/api/watch-history?userId=${encodeURIComponent(accountId)}&limit=200`
                     )
 
                     if (historyResponse.ok) {
