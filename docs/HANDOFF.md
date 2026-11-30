@@ -49,15 +49,17 @@ Where to read more:
 
 ### Open problems, highest first
 
-1. **The community pages show placeholder demo data.**
-   The only public ranking, the threads and the poll belong to `demo-seed-user`, with text such as "Seeded demo thread" and, in the ranking, poster paths that do not exist (`/poster1.jpg`), so its cards show grey tiles instead of posters.
+1. **Done on 2026-11-30: the community pages show starter content instead of placeholder demo data.**
+   The only public ranking, the threads and the poll belonged to `demo-seed-user`, with text such as "Seeded demo thread" and grey tiles instead of posters.
    The owner chose on 2026-11-29 to replace it with starter content from a clearly named house account, "NetTrailers Picks" (user id `nettrailers-picks`, profile at `/users/picks`, no email address so nobody can sign in to it), with no invented users, votes or likes.
    On 2026-11-30 he approved the first set (two rankings, three threads, one poll) and asked for about five times more.
    The full set is in `scripts/data/starter-community.json`: 10 rankings (71 titles, each checked against TMDB), 15 threads and 5 polls.
-   The added pieces are in a second preview he has not yet answered (https://claude.ai/artifact/8y8EK7PdnAqNKKtbYr6fXx, private to the owner); edit the JSON file to match what he says before the production run.
+   The added pieces are in a second preview (https://claude.ai/artifact/8y8EK7PdnAqNKKtbYr6fXx, private to the owner); he ran the seed without asking for changes.
+   If he later wants wording changed: edit the JSON file, then a run with `--replace` swaps it in, which drops any likes, votes and replies visitors have left on those posts, so check for those first with `--dry-run`.
    `scripts/seed.ts` (`npm run db:seed`) inserts it and removes the `demo-seed-user` rows, copying every removed row to `.seed-backups/` first; `--dry-run` only reports, and a second run changes nothing unless `--replace` is passed.
    It was run on a local database on 2026-11-30 and the rankings, threads, polls and profile pages were checked in a browser at desktop and phone width.
-   Nothing is in the production database yet: that takes one run there (see "Blocked on the owner").
+   The owner ran it against production on 2026-11-30; the removed demo rows are in `.seed-backups/` in his checkout.
+   Checked on the live site afterwards, at phone and desktop width: the APIs return 10 rankings, 15 threads and 5 polls, all by NetTrailers Picks, and the community pages, one ranking, one thread, one poll and `/users/picks` show them with no demo text, broken posters, sideways scroll or console errors.
 2. **The public changelog for v1.7.0 reads as internal notes.**
    It lists old commit subjects such as "Add Firestore cache health monitoring system (Week 1)", from before commit subjects were written as patch notes.
    The owner will correct it himself with release-kit; agents leave `CHANGELOG.md` alone.
@@ -96,8 +98,12 @@ The old `TODO.md` list of keys that need new values is closed except for one ite
   Agents do not retry it; either the owner runs the command himself with the `!` prefix, or he adds an allow rule such as `Bash(pass-env run * -- npx tsx scripts/*)`.
   The command, run from the project folder (add `--dry-run` first to see what it would do): `TURSO_DATABASE_URL=libsql://net-trailers-n8watkins.aws-us-east-2.turso.io pass-env run -e TURSO_AUTH_TOKEN=net-trailers/TURSO_AUTH_TOKEN -- npx tsx scripts/seed.ts`.
   Only this script copy of the token has an end date; the Worker's own token is a different one.
-- **A word on the added starter content** (problem 1), then the production run.
-- **Secret scanning** is off on this public repo; it is free to turn on in the repository settings.
+- Nothing else at the moment.
+
+Secret scanning and push protection were turned on at the owner's request on 2026-11-30.
+GitHub at once reported two old Google API keys in the public git history (neither is in the current files): the Firebase web config key, and one that appears only in `docs/archive/security/SECURITY_AUDIT.md`.
+The owner confirmed the same day that both had already been dealt with, and both alerts are closed as revoked.
+The history was not rewritten: the keys are dead, and a rewrite needs a force push that breaks every existing commit link.
 
 The owner gave standing permission on 2026-11-29 to delete old branches (merged, or from pull requests closed without merging); the three that were waiting are gone.
 
