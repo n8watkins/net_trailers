@@ -52,24 +52,26 @@ Where to read more:
 1. **The community pages show placeholder demo data.**
    The only public ranking, the threads and the poll belong to `demo-seed-user`, with text such as "Seeded demo thread" and, in the ranking, poster paths that do not exist (`/poster1.jpg`), so its cards show grey tiles instead of posters.
    `scripts/fix-demo-ranking-posters.ts` repairs the posters but was never run against production.
-   Three ways forward were put to the owner on 2026-11-29 and none is chosen yet: repair the posters only, replace the seed (`scripts/seed.ts`) with starter content from a clearly named house account, or remove the demo data and show an empty state.
-   Running anything against production also waits on the owner (see "Blocked on the owner").
+   The owner chose on 2026-11-29 to replace it with starter content from a clearly named house account, "NetTrailers Picks": two rankings with notes, three threads and one poll, with no invented users, votes or likes.
+   The proposed content is in a preview the owner is reviewing (https://claude.ai/artifact/Kazy3cKHXiCV3b49phuhD7, private to the owner); nothing is in the database yet.
+   Still to do once the owner approves the wording: a seed script that copies the affected rows first, removes the `demo-seed-user` rows and inserts the new content, then one run against production (see "Blocked on the owner").
 2. **The public changelog for v1.7.0 reads as internal notes.**
    It lists old commit subjects such as "Add Firestore cache health monitoring system (Week 1)", from before commit subjects were written as patch notes.
    The owner will correct it himself with release-kit; agents leave `CHANGELOG.md` alone.
    One line to drop from the next release's notes: "the tech list in the welcome message and banner names Turso instead of Firebase" (#106).
    Those two components were never shown on the site (and were removed afterwards), so no visitor saw a change; the commit should have been a `refactor`.
-3. **Actor and director filters do not narrow a guest's collection.**
-   `/api/custom-rows/[id]/content` applies them only from the collection stored in the database, which exists only for signed-in users; a guest's collection lives in the browser and the seven places that build the request send genres only.
-   Checked on the live site on 2026-11-29: a guest collection saved with Tom Cruise (`withCastIds: [500]`) still lists every Action film.
-   A director without an actor is also ignored for everyone, because the cascading fetch only starts when there are actor IDs.
-   The fix is to send the IDs as query parameters from one shared request builder and let the route fall back to them; it touches the home rows, so it needs a signed-in check too, which agents cannot do (sign-in is by emailed link).
-   Fixed on 2026-11-29 (#108): the wizard preview, saving the IDs at all, and reading the current director field.
-4. **Code and dependency debt**, lowest priority:
+3. **A director filter matches any crew credit, not only directing.**
+   The cascading fetch (`utils/unifiedCascadingFetch.ts`) sends the director as TMDB's `with_crew`, so a Christopher Nolan filter also returns films he produced.
+   Seen on the live site on 2026-11-29; not changed, because narrowing it means a credits lookup per title.
+4. **Signed-in pages have not been checked by an agent.**
+   Sign-in is by emailed link, so every browser check in this file is signed out.
+   Worth a look by the owner after #112 and #113: a saved collection with an actor filter, and the profile pages at phone width.
+5. **Code and dependency debt**, lowest priority:
     1. `@mui/material` sits alongside Tailwind and is a candidate for removal.
     2. Write-only state left after the lint cleanup (#107), for example `const [, setShowCreateList] = useState(false)` in `components/modals/ListSelectionModal.tsx` and `AdvancedFiltersModal.tsx`: the setters are still called but nothing reads the value.
 
 Done on 2026-11-29: Firebase names and wording (#106), all 258 lint warnings (#107), CI and deploy on Node 24 (#105).
+Also done that day and confirmed on the live site: the collection wizard's preview, step numbers and saved actor IDs (#108, #109, #111); actor and director filters for guests and for a director alone, sent as `castIds` and `directorId` by `utils/collectionContentRequest.ts` (#112); the 60 pixel header below 1024 pixels, which the owner picked from a preview, with page spacing set by the `subpage-main` class in `styles/globals.css` (#113); and no sideways scroll on the smart search page when AI search is unavailable (#114).
 
 Finished plans, reviews and migration notes were moved to `docs/archive/` on 2026-11-29 (`docs/archive/README.md`); nothing there is current.
 
@@ -77,8 +79,9 @@ Finished plans, reviews and migration notes were moved to `docs/archive/` on 202
 
 The old `TODO.md` list of keys that need new values is closed except for one item:
 
-- `TURSO_AUTH_TOKEN`: the Worker still uses the token that the retired Vercel copy also held, so it should be replaced.
-  Agents can do it (the `turso` CLI on the owner's PC is signed in and can mint a token, which goes to the Worker with `pass-env pipe`), but the old tokens only stop working when they are invalidated, and that takes the site's database connection down until the new token is live, so it needs the owner's go-ahead.
+- `TURSO_AUTH_TOKEN`: the Worker still uses the token that the retired Vercel copy also held.
+  The owner decided on 2026-11-29 not to replace it unless there is a need; do not rotate it without his word.
+  If that changes: the `turso` CLI on the owner's PC is signed in and can mint a token, which goes to the Worker with `pass-env pipe`, but the old tokens only stop working when they are invalidated, and that takes the site's database connection down until the new token is live.
 - Closed: `TMDB_API_KEY` (replaced by the owner), `GEMINI_API_KEY` (set; `/api/health/ai` reports `ok`), `AUTH_SECRET` and `CRON_SECRET` (set on the Worker).
 - No longer needed: `AUTH_GITHUB_SECRET` (sign-in is by emailed link only), `BREVO_API_KEY` and `RESEND_API_KEY` (email goes through the Worker's Cloudflare email binding, which has no key).
 
@@ -86,18 +89,15 @@ The old `TODO.md` list of keys that need new values is closed except for one ite
 
 - **Running scripts against the production database.**
   A token for the `net-trailers` database, valid until 2026-12-06, is in the owner's pass store as `net-trailers/TURSO_AUTH_TOKEN`, and the address is `libsql://net-trailers-n8watkins.aws-us-east-2.turso.io`.
-  A dry run of the poster repair with it was denied by a permission rule on 2026-11-29, so agents wait for the owner to say how production scripts should be run; the suggestion made was a `.env.pass` in the repo (names only) and plain `pass-env run -- npx tsx scripts/...`.
-- **The choice for the community content** (problem 1).
-- **Replacing the Turso token** (see "Keys").
+  The owner wants agents to have this access, but on 2026-11-29 an agent's dry run of the poster repair was denied twice: first by the deny rule `Bash(pass-env run *-- env*)` in `~/.claude/settings.json` (the command passed the address through `env`), then, with the address set before `pass-env` instead, by the auto mode classifier.
+  Agents do not retry it; either the owner runs the command himself with the `!` prefix, or he adds an allow rule such as `Bash(pass-env run * -- npx tsx scripts/*)`.
+- **Approval of the starter community content** (problem 1).
 - **Secret scanning** is off on this public repo; it is free to turn on in the repository settings.
-- Three branches whose pull requests were closed without merging are still on GitHub: `feat/gemini-3.5-flash-lite` (#5), `chore/cloudflare-cutover` (#18), `feat/cloudflare-cutover` (#21).
-  Delete them when they are no longer wanted.
-- **A slimmer phone header.**
-  The header is 108 pixels tall on phones and about 32 pages are spaced around it, so changing it is a sweeping layout change that needs the owner to approve a preview first.
+
+The owner gave standing permission on 2026-11-29 to delete old branches (merged, or from pull requests closed without merging); the three that were waiting are gone.
 
 ### Next steps in order
 
-1. Fix the community data once the owner has answered (problem 1).
-2. Make actor and director filters work for guests and for a director alone (problem 3), if the owner wants it before the project is called final.
-3. A last pass through the signed-out and signed-in flows at phone and desktop widths.
-4. Let the Monday release train cut the release, then tell the portfolio session (`n8builds-bf`) that the project is final.
+1. Community content (problem 1): owner approves the wording, an agent writes the seed script, and it runs once against production.
+2. Owner: a look at the signed-in pages (problem 4).
+3. Let the Monday release train cut the release, then tell the portfolio session (`n8builds-bf`) that the project is final.
