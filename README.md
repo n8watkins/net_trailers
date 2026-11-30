@@ -500,7 +500,7 @@ npm run test:ci       # Run tests in CI mode (for GitHub Actions)
 npm run db:generate   # Generate a migration from db/schema.ts
 npm run db:migrate    # Apply migrations to Turso
 npm run db:push       # Push schema directly to Turso (dev)
-npm run db:seed       # Seed the database with sample data
+npm run db:seed       # Add the starter community content (rankings, threads, polls)
 npm run db:studio     # Open Drizzle Studio to inspect the database
 ```
 

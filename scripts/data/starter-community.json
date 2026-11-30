@@ -1,0 +1,1262 @@
+{
+    "account": {
+        "id": "nettrailers-picks",
+        "displayName": "NetTrailers Picks",
+        "username": "picks",
+        "description": "Starter lists and threads from Nathan, who built NetTrailers. Add your own."
+    },
+    "rankings": [
+        {
+            "title": "Heist movies that stick the landing",
+            "description": "A heist film lives or dies on its last 20 minutes. These eight get it right.",
+            "items": [
+                {
+                    "content": {
+                        "id": 949,
+                        "media_type": "movie",
+                        "poster_path": "/umSVjVdbVwtx5ryCA2QXL44Durm.jpg",
+                        "backdrop_path": "/uI22JkEMediWyiRqhllNqeeGtW0.jpg",
+                        "overview": "Obsessive master thief Neil McCauley leads a top-notch crew on various daring heists throughout Los Angeles while determined detective Vincent Hanna pursues him without rest. Each man recognizes and respects the ability and the dedication of the other even though they are aware their cat-and-mouse game may end in violence.",
+                        "vote_average": 7.95,
+                        "vote_count": 8953,
+                        "genre_ids": [80, 18, 28],
+                        "title": "Heat",
+                        "release_date": "1995-12-15"
+                    },
+                    "note": "The coffee shop scene gets quoted. The downtown shootout is why it is first."
+                },
+                {
+                    "content": {
+                        "id": 934,
+                        "media_type": "movie",
+                        "poster_path": "/heVdAFNZUxXVmO6jiJcEHCvI5lK.jpg",
+                        "backdrop_path": "/cVPBT3FqKG3BPXlH4Hg54KHxnqQ.jpg",
+                        "overview": "Out of prison after a five-year stretch, jewel thief Tony turns down a quick job his friend Jo offers him, until he discovers that his old girlfriend Mado has become the lover of local gangster Pierre Grutter during Tony's absence. Expanding a minor smash-and-grab into a full-scale jewel heist, Tony and his crew appear to get away clean, but their actions after the job is completed threaten the lives of everyone involved.",
+                        "vote_average": 7.788,
+                        "vote_count": 672,
+                        "genre_ids": [80, 53, 18],
+                        "title": "Rififi",
+                        "release_date": "1955-04-13"
+                    },
+                    "note": "A break-in of about 30 minutes with no dialogue and no music. Made in 1955 and nobody has beaten it."
+                },
+                {
+                    "content": {
+                        "id": 161,
+                        "media_type": "movie",
+                        "poster_path": "/hQQCdZrsHtZyR6NbKH2YyCqd2fR.jpg",
+                        "backdrop_path": "/ncoqdHs1poUaBqyKic9YI8ai7MP.jpg",
+                        "overview": "Less than 24 hours into his parole, charismatic thief Danny Ocean is already rolling out his next plan: In one night, Danny's hand-picked crew of specialists will attempt to steal more than $150 million from three Las Vegas casinos. But to score the cash, Danny risks his chances of reconciling with ex-wife, Tess.",
+                        "vote_average": 7.469,
+                        "vote_count": 13170,
+                        "genre_ids": [53, 80],
+                        "title": "Ocean's Eleven",
+                        "release_date": "2001-12-07"
+                    },
+                    "note": "The most fun anyone has had on screen robbing a casino."
+                },
+                {
+                    "content": {
+                        "id": 388,
+                        "media_type": "movie",
+                        "poster_path": "/ffMUgkDZICNiyaws1Jkv8qG8uFW.jpg",
+                        "backdrop_path": "/tOkSenL74N23O4S7wjJSUHz7Aeh.jpg",
+                        "overview": "When an armed, masked gang enter a Manhattan bank, lock the doors and take hostages, the detective assigned to effect their release enters negotiations preoccupied with corruption charges he is facing.",
+                        "vote_average": 7.4,
+                        "vote_count": 6707,
+                        "genre_ids": [80, 18, 53],
+                        "title": "Inside Man",
+                        "release_date": "2006-03-17"
+                    },
+                    "note": "The robbery is the cover story. Works even better the second time."
+                },
+                {
+                    "content": {
+                        "id": 11524,
+                        "media_type": "movie",
+                        "poster_path": "/bpjRGwfYJ71bU0hNhLIz7g3t6Oy.jpg",
+                        "backdrop_path": "/3pYudqkEC8rkjqpBw8pqoLUtGHe.jpg",
+                        "overview": "Frank is an expert professional safecracker, specialized in high-profile diamond heists. He plans to use his ill-gotten income to retire from crime and build a nice life for himself complete with a home, wife and kids. To accelerate the process, he signs on with a top gangster for a big score.",
+                        "vote_average": 7.25,
+                        "vote_count": 946,
+                        "genre_ids": [80, 53, 18],
+                        "title": "Thief",
+                        "release_date": "1981-03-27"
+                    },
+                    "note": "Michael Mann's first feature. Real safecrackers advised on it, and it shows."
+                },
+                {
+                    "content": {
+                        "id": 23168,
+                        "media_type": "movie",
+                        "poster_path": "/3NIzyXkfylsjflRKSz8Fts3lXzm.jpg",
+                        "backdrop_path": "/owAe5rRStnX7ibVAPmza3NCXjCy.jpg",
+                        "overview": "A proficient group of thieves rob a bank and hold the manager hostage. Things begin to get complicated when one of the crew members falls in love with her.",
+                        "vote_average": 7.228,
+                        "vote_count": 5988,
+                        "genre_ids": [80, 18, 53],
+                        "title": "The Town",
+                        "release_date": "2010-09-15"
+                    },
+                    "note": "The Fenway job alone earns the spot."
+                },
+                {
+                    "content": {
+                        "id": 399170,
+                        "media_type": "movie",
+                        "poster_path": "/mQrhrBaaHvRfBQq0Px3HtVbH9iE.jpg",
+                        "backdrop_path": "/eszmHIWJHAKdnJcE3KcvVzOb6Jd.jpg",
+                        "overview": "Trying to reverse a family curse, brothers Jimmy and Clyde Logan set out to execute an elaborate robbery during the legendary Coca-Cola 600 race at the Charlotte Motor Speedway.",
+                        "vote_average": 6.742,
+                        "vote_count": 4046,
+                        "genre_ids": [35, 80],
+                        "title": "Logan Lucky",
+                        "release_date": "2017-08-17"
+                    },
+                    "note": "Ocean's Eleven with pneumatic tubes and gummy bears. Warmer than it looks."
+                },
+                {
+                    "content": {
+                        "id": 339403,
+                        "media_type": "movie",
+                        "poster_path": "/tYzFuYXmT8LOYASlFCkaPiAFAl0.jpg",
+                        "backdrop_path": "/yir5430WblZSZuIMd9C6pIZerfA.jpg",
+                        "overview": "After being coerced into working for a crime boss, a young getaway driver finds himself taking part in a heist doomed to fail.",
+                        "vote_average": 7.444,
+                        "vote_count": 17482,
+                        "genre_ids": [28, 80],
+                        "title": "Baby Driver",
+                        "release_date": "2017-06-28"
+                    },
+                    "note": "A getaway movie cut to its own playlist. The opening chase is the pitch."
+                }
+            ]
+        },
+        {
+            "title": "Limited series you can finish in a weekend",
+            "description": "One season, a real ending, ten episodes or fewer.",
+            "items": [
+                {
+                    "content": {
+                        "id": 87108,
+                        "media_type": "tv",
+                        "poster_path": "/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg",
+                        "backdrop_path": "/900tHlUYUkp7Ol04XFSoAaEIXcT.jpg",
+                        "overview": "The true story of one of the worst man-made catastrophes in history: the catastrophic nuclear accident at Chernobyl. A tale of the brave men and women who sacrificed to save Europe from unimaginable disaster.",
+                        "vote_average": 8.732,
+                        "vote_count": 8607,
+                        "genre_ids": [18],
+                        "name": "Chernobyl",
+                        "first_air_date": "2019-05-06"
+                    },
+                    "note": "Five episodes. The trial scene explains a reactor better than most textbooks."
+                },
+                {
+                    "content": {
+                        "id": 4613,
+                        "media_type": "tv",
+                        "poster_path": "/eLdcio9HBKzsdIJGeD80oObDfkr.jpg",
+                        "backdrop_path": "/2yDV0xLyqW88dn5qE7YCRnoYmfy.jpg",
+                        "overview": "Drawn from interviews with survivors of Easy Company, as well as their journals and letters, Band of Brothers chronicles the experiences of these men from paratrooper training in Georgia through the end of the war. As an elite rifle company parachuting into Normandy early on D-Day morning, participants in the Battle of the Bulge, and witness to the horrors of war, the men of Easy knew extraordinary bravery and extraordinary fear - and became the stuff of legend. Based on Stephen E. Ambrose's acclaimed book of the same name.",
+                        "vote_average": 8.615,
+                        "vote_count": 4515,
+                        "genre_ids": [18, 10768],
+                        "name": "Band of Brothers",
+                        "first_air_date": "2001-09-09"
+                    },
+                    "note": "Ten episodes from 2001 that still set the bar for war on TV."
+                },
+                {
+                    "content": {
+                        "id": 87739,
+                        "media_type": "tv",
+                        "poster_path": "/zU0htwkhNvBQdVSIKB9s6hgVeFK.jpg",
+                        "backdrop_path": "/ktZaQ4FEmKpRgetiBooZETYQbmQ.jpg",
+                        "overview": "In a 1950s orphanage, a young girl reveals an astonishing talent for chess and begins an unlikely journey to stardom while grappling with addiction.",
+                        "vote_average": 8.423,
+                        "vote_count": 5951,
+                        "genre_ids": [18],
+                        "name": "The Queen's Gambit",
+                        "first_air_date": "2020-10-23"
+                    },
+                    "note": "Seven episodes that made chess tense to watch."
+                },
+                {
+                    "content": {
+                        "id": 79788,
+                        "media_type": "tv",
+                        "poster_path": "/m8rWq3j73ZGhDuSCZWMMoE9ePH1.jpg",
+                        "backdrop_path": "/fh2CStc3fKFYhkKOFyUHBGksRWj.jpg",
+                        "overview": "Set in an alternate history where “superheroes” are treated as outlaws, “Watchmen” embraces the nostalgia of the original groundbreaking graphic novel while attempting to break new ground of its own.",
+                        "vote_average": 7.623,
+                        "vote_count": 1738,
+                        "genre_ids": [18, 80, 10765, 9648],
+                        "name": "Watchmen",
+                        "first_air_date": "2019-10-20"
+                    },
+                    "note": "Nine episodes. A sequel to the comic that stands on its own."
+                },
+                {
+                    "content": {
+                        "id": 115004,
+                        "media_type": "tv",
+                        "poster_path": "/78aK4Msbr22A5PGa6PZV0pAvdwf.jpg",
+                        "backdrop_path": "/7X1IGIl1JMJ9YFzJymCVoqZbvTR.jpg",
+                        "overview": "A detective in a small Pennsylvania town investigates a local murder while trying to keep her life from falling apart.",
+                        "vote_average": 8.153,
+                        "vote_count": 1829,
+                        "genre_ids": [18, 80, 9648],
+                        "name": "Mare of Easttown",
+                        "first_air_date": "2021-04-18"
+                    },
+                    "note": "Seven episodes. A murder case where the town matters as much as the answer."
+                },
+                {
+                    "content": {
+                        "id": 90972,
+                        "media_type": "tv",
+                        "poster_path": "/xWlhMOzRxUpu4uzkWcDQOaESCE.jpg",
+                        "backdrop_path": "/wJLDeUl7QT6Gs3YnIGQQ5K380r3.jpg",
+                        "overview": "The survivors of a devastating flu attempt to rebuild and reimagine the world anew – while holding on to the best of what’s been lost.",
+                        "vote_average": 7,
+                        "vote_count": 478,
+                        "genre_ids": [18, 9648],
+                        "name": "Station Eleven",
+                        "first_air_date": "2021-12-16"
+                    },
+                    "note": "Ten episodes about what people keep after everything stops. Hopeful, which is rare for the genre."
+                }
+            ]
+        },
+        {
+            "title": "Sci-fi that is about people",
+            "description": "Small casts, big questions, no space battles.",
+            "items": [
+                {
+                    "content": {
+                        "id": 329865,
+                        "media_type": "movie",
+                        "poster_path": "/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg",
+                        "backdrop_path": "/8MUZz7oPXQftFTslZpRP3CVMOoq.jpg",
+                        "overview": "Taking place after alien crafts land around the world, an expert linguist is recruited by the military to determine whether they come in peace or are a threat.",
+                        "vote_average": 7.639,
+                        "vote_count": 20272,
+                        "genre_ids": [18, 878, 9648],
+                        "title": "Arrival",
+                        "release_date": "2016-11-10"
+                    },
+                    "note": "First contact told as a translation problem. The ending changes what the opening meant."
+                },
+                {
+                    "content": {
+                        "id": 9693,
+                        "media_type": "movie",
+                        "poster_path": "/k9IAS4TehZFcKi4HVByxZNPfqex.jpg",
+                        "backdrop_path": "/8Y1S9BtmTOh86irwFo7CJ01YPXF.jpg",
+                        "overview": "In 2027, in a chaotic world in which humans can no longer procreate, a former activist agrees to help transport a miraculously pregnant woman to a sanctuary at sea, where her child's birth may help scientists save the future of humankind.",
+                        "vote_average": 7.618,
+                        "vote_count": 8346,
+                        "genre_ids": [878, 53, 28],
+                        "title": "Children of Men",
+                        "release_date": "2006-09-22"
+                    },
+                    "note": "The long takes get the attention. A world with no children is what stays with you."
+                },
+                {
+                    "content": {
+                        "id": 152601,
+                        "media_type": "movie",
+                        "poster_path": "/eCOtqtfvn7mxGl6nfmq4b1exJRc.jpg",
+                        "backdrop_path": "/1YnZchmaGc8dchgRPDpR1KGrixA.jpg",
+                        "overview": "In the not so distant future, Theodore, a lonely writer, purchases a newly developed operating system designed to meet the user's every need. To Theodore's surprise, a romantic relationship develops between him and his operating system. This unconventional love story blends science fiction and romance in a sweet tale that explores the nature of love and the ways that technology isolates and connects us all.",
+                        "vote_average": 7.833,
+                        "vote_count": 15903,
+                        "genre_ids": [10749, 878, 18],
+                        "title": "Her",
+                        "release_date": "2013-12-18"
+                    },
+                    "note": "A man falls for his operating system and the film never laughs at him."
+                },
+                {
+                    "content": {
+                        "id": 264660,
+                        "media_type": "movie",
+                        "poster_path": "/dmJW8IAKHKxFNiUnoDR7JfsK7Rp.jpg",
+                        "backdrop_path": "/uqOuJ50EtTj7kkDIXP8LCg7G45D.jpg",
+                        "overview": "Caleb, a coder at the world's largest internet company, wins a competition to spend a week at a private mountain retreat belonging to Nathan, the reclusive CEO of the company. But when Caleb arrives at the remote location he finds that he will have to participate in a strange and fascinating experiment in which he must interact with the world's first true artificial intelligence, housed in the body of a beautiful robot girl.",
+                        "vote_average": 7.569,
+                        "vote_count": 14864,
+                        "genre_ids": [18, 878],
+                        "title": "Ex Machina",
+                        "release_date": "2015-01-21"
+                    },
+                    "note": "Three people in one house and a test nobody is running honestly."
+                },
+                {
+                    "content": {
+                        "id": 38,
+                        "media_type": "movie",
+                        "poster_path": "/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg",
+                        "backdrop_path": "/95qi5TJMIBI5VzWHia88Pbrye7Z.jpg",
+                        "overview": "Joel Barish, heartbroken that his girlfriend underwent a procedure to erase him from her memory, decides to do the same. However, as he watches his memories of her fade away, he realises that he still loves her, and may be too late to correct his mistake.",
+                        "vote_average": 8.091,
+                        "vote_count": 17054,
+                        "genre_ids": [878, 18, 10749],
+                        "title": "Eternal Sunshine of the Spotless Mind",
+                        "release_date": "2004-03-19"
+                    },
+                    "note": "A breakup told backwards through a memory wipe."
+                },
+                {
+                    "content": {
+                        "id": 17431,
+                        "media_type": "movie",
+                        "poster_path": "/35IU0Mq0zFsN1mYwDGts5mKc77n.jpg",
+                        "backdrop_path": "/mvUAo9ACgmLpS4Ofc2IwD4n7WCt.jpg",
+                        "overview": "With only three weeks left in his three-year contract, Sam Bell is eager to return to Earth. Stationed alone at a Moon-based facility with his computer assistant GERTY, an unexpected accident sets off a series of unsettling events that shake his isolation.",
+                        "vote_average": 7.565,
+                        "vote_count": 6679,
+                        "genre_ids": [878, 18],
+                        "title": "Moon",
+                        "release_date": "2009-06-12"
+                    },
+                    "note": "Sam Rockwell alone on a lunar base. That is all the cast it needs."
+                },
+                {
+                    "content": {
+                        "id": 782,
+                        "media_type": "movie",
+                        "poster_path": "/eSKr5Fl1MEC7zpAXaLWBWSBjgJq.jpg",
+                        "backdrop_path": "/hPsCR1ny6GnctJkWqeJwihTDD7T.jpg",
+                        "overview": "Vincent is an all-too-human man who dares to defy a system obsessed with genetic perfection. He is an \"In-Valid\" who assumes the identity of a member of the genetic elite to pursue his goal of traveling into space with the Gattaca Aerospace Corporation.",
+                        "vote_average": 7.568,
+                        "vote_count": 7319,
+                        "genre_ids": [878, 18],
+                        "title": "Gattaca",
+                        "release_date": "1997-07-09"
+                    },
+                    "note": "Almost no effects. The swimming scenes still land."
+                }
+            ]
+        },
+        {
+            "title": "Animated films that are not just for kids",
+            "description": "Seven to put on with or without children in the room.",
+            "items": [
+                {
+                    "content": {
+                        "id": 129,
+                        "media_type": "movie",
+                        "poster_path": "/jUo8cNmU400WtZiJss45HNXlQ2e.jpg",
+                        "backdrop_path": "/dyJvKsNs2KP8qQnAXbRwDjblViy.jpg",
+                        "overview": "A young girl, Chihiro, becomes trapped in a strange new world of spirits. When her parents undergo a mysterious transformation, she must call upon the courage she never knew she had to free her family.",
+                        "vote_average": 8.537,
+                        "vote_count": 19320,
+                        "genre_ids": [16, 10751, 14, 12],
+                        "title": "Spirited Away",
+                        "release_date": "2001-07-20"
+                    },
+                    "note": "Hand-drawn and stranger than anything a big studio would approve today."
+                },
+                {
+                    "content": {
+                        "id": 324857,
+                        "media_type": "movie",
+                        "poster_path": "/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",
+                        "backdrop_path": "/1ntePsIqeklfmrQJqZPncCydsqY.jpg",
+                        "overview": "Struggling to find his place in the world while juggling school and family, Brooklyn teenager Miles Morales is unexpectedly bitten by a radioactive spider and develops unfathomable powers just like the one and only Spider-Man. While wrestling with the implications of his new abilities, Miles discovers a super collider created by the madman Wilson \"Kingpin\" Fisk, causing others from across the Spider-Verse to be inadvertently transported to his dimension.",
+                        "vote_average": 8.403,
+                        "vote_count": 18338,
+                        "genre_ids": [16, 28, 12, 878],
+                        "title": "Spider-Man: Into the Spider-Verse",
+                        "release_date": "2018-12-06"
+                    },
+                    "note": "It changed how big animated films look. You can see it in almost everything since."
+                },
+                {
+                    "content": {
+                        "id": 10681,
+                        "media_type": "movie",
+                        "poster_path": "/hbhFnRzzg6ZDmm8YAmxBnQpQIPh.jpg",
+                        "backdrop_path": "/nYs4ZwnJBK4AgljhvzwNz7fpr3E.jpg",
+                        "overview": "After hundreds of lonely years of doing what he was built for, the curious and lovable robot WALL·E discovers a new purpose in life when he meets a sleek robot named EVE.",
+                        "vote_average": 8.129,
+                        "vote_count": 21264,
+                        "genre_ids": [16, 10751, 878],
+                        "title": "WALL·E",
+                        "release_date": "2008-06-26"
+                    },
+                    "note": "The first half hour has almost no dialogue, and it is the best part."
+                },
+                {
+                    "content": {
+                        "id": 128,
+                        "media_type": "movie",
+                        "poster_path": "/cMYCDADoLKLbB83g4WnJegaZimC.jpg",
+                        "backdrop_path": "/gl0jzn4BupSbL2qMVeqrjKkF9Js.jpg",
+                        "overview": "Ashitaka, a prince of the disappearing Emishi people, is cursed by a demonized boar god and must journey to the west to find a cure. Along the way, he encounters San, a young human woman fighting to protect the forest, and Lady Eboshi, who is trying to destroy it. Ashitaka must find a way to bring balance to this conflict.",
+                        "vote_average": 8.322,
+                        "vote_count": 9506,
+                        "genre_ids": [12, 14, 16],
+                        "title": "Princess Mononoke",
+                        "release_date": "1997-07-12"
+                    },
+                    "note": "Nobody in it is simply the villain."
+                },
+                {
+                    "content": {
+                        "id": 10386,
+                        "media_type": "movie",
+                        "poster_path": "/k1Cv5CHJvqGWK1xJDUJz8DojFEy.jpg",
+                        "backdrop_path": "/gZ78dyRH9hXeH94ASjuvD9Vw4b5.jpg",
+                        "overview": "In the small town of Rockwell, Maine in October 1957, a giant metal machine befriends a nine-year-old boy and ultimately finds its humanity by unselfishly saving people from their own fears and prejudices.",
+                        "vote_average": 7.967,
+                        "vote_count": 6487,
+                        "genre_ids": [16, 18, 10751, 878, 12],
+                        "title": "The Iron Giant",
+                        "release_date": "1999-08-06"
+                    },
+                    "note": "It flopped in 1999 and found its audience at home."
+                },
+                {
+                    "content": {
+                        "id": 10315,
+                        "media_type": "movie",
+                        "poster_path": "/bOVr292mwn3jxr1e0NmUPM1rcjo.jpg",
+                        "backdrop_path": "/xRxSLhhjPG2D8l0BXi0KdN4IvPt.jpg",
+                        "overview": "The Fantastic Mr. Fox, bored with his current life, plans a heist against the three local farmers. The farmers, tired of sharing their chickens with the sly fox, seek revenge against him and his family.",
+                        "vote_average": 7.828,
+                        "vote_count": 6489,
+                        "genre_ids": [12, 16, 35, 10751],
+                        "title": "Fantastic Mr. Fox",
+                        "release_date": "2009-10-14"
+                    },
+                    "note": "Stop-motion with the rough edges left in."
+                },
+                {
+                    "content": {
+                        "id": 354912,
+                        "media_type": "movie",
+                        "poster_path": "/6Ryitt95xrO8KXuqRGm1fUuNwqF.jpg",
+                        "backdrop_path": "/g7CHF8gTLGooTbP4GznIGwaqAGL.jpg",
+                        "overview": "Despite his family’s baffling generations-old ban on music, Miguel dreams of becoming an accomplished musician like his idol, Ernesto de la Cruz. Desperate to prove his talent, Miguel finds himself in the stunning and colorful Land of the Dead following a mysterious chain of events. Along the way, he meets charming trickster Hector, and together, they set off on an extraordinary journey to unlock the real story behind Miguel's family history.",
+                        "vote_average": 8.207,
+                        "vote_count": 21956,
+                        "genre_ids": [10751, 16, 10402, 12],
+                        "title": "Coco",
+                        "release_date": "2017-10-27"
+                    },
+                    "note": "Keep tissues nearby for the last song."
+                }
+            ]
+        },
+        {
+            "title": "Horror for people who don't like horror",
+            "description": "Tense more than gory. Start at the bottom if you scare easily.",
+            "items": [
+                {
+                    "content": {
+                        "id": 578,
+                        "media_type": "movie",
+                        "poster_path": "/lxM6kqilAdpdhqUl2biYp5frUxE.jpg",
+                        "backdrop_path": "/i1yf91svRHX45l9BXL8rVFzLoPH.jpg",
+                        "overview": "When the seaside community of Amity finds itself under attack by a dangerous great white shark, the town's chief of police, a young marine biologist, and a grizzled shark hunter embark on a desperate quest to kill the beast before it strikes again.",
+                        "vote_average": 7.686,
+                        "vote_count": 12084,
+                        "genre_ids": [27, 53, 12],
+                        "title": "Jaws",
+                        "release_date": "1975-06-20"
+                    },
+                    "note": "You barely see the shark for the first hour. That is why it works."
+                },
+                {
+                    "content": {
+                        "id": 348,
+                        "media_type": "movie",
+                        "poster_path": "/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg",
+                        "backdrop_path": "/gZbcm1ADEXuxs1TsBVOBdk4heGI.jpg",
+                        "overview": "During its return to the earth, commercial spaceship Nostromo intercepts a distress signal from a distant planet. When a three-member team of the crew discovers a chamber containing thousands of eggs on the planet, a creature inside one of the eggs attacks an explorer. The entire crew is unaware of the impending nightmare set to descend upon them when the alien parasite planted inside its unfortunate host is birthed.",
+                        "vote_average": 8.176,
+                        "vote_count": 17222,
+                        "genre_ids": [27, 878],
+                        "title": "Alien",
+                        "release_date": "1979-05-25"
+                    },
+                    "note": "A haunted house in space. Slow, quiet, then not."
+                },
+                {
+                    "content": {
+                        "id": 419430,
+                        "media_type": "movie",
+                        "poster_path": "/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",
+                        "backdrop_path": "/bBQHALHRAaaORlPNXv7fNcRXYdx.jpg",
+                        "overview": "Chris and his girlfriend Rose go upstate to visit her parents for the weekend. At first, Chris reads the family's overly accommodating behavior as nervous attempts to deal with their daughter's interracial relationship, but as the weekend progresses, a series of increasingly disturbing discoveries lead him to a truth that he never could have imagined.",
+                        "vote_average": 7.625,
+                        "vote_count": 19726,
+                        "genre_ids": [9648, 53, 27],
+                        "title": "Get Out",
+                        "release_date": "2017-02-24"
+                    },
+                    "note": "The scariest scene is a conversation over a cup of tea."
+                },
+                {
+                    "content": {
+                        "id": 745,
+                        "media_type": "movie",
+                        "poster_path": "/vOyfUXNFSnaTk7Vk5AjpsKTUWsu.jpg",
+                        "backdrop_path": "/6TjllWT3cGrPFyqDXurVZ3L8bBi.jpg",
+                        "overview": "Following an unexpected tragedy, child psychologist Malcolm Crowe meets a nine year old boy named Cole Sear, who is hiding a dark secret.",
+                        "vote_average": 7.958,
+                        "vote_count": 13679,
+                        "genre_ids": [9648, 53, 18],
+                        "title": "The Sixth Sense",
+                        "release_date": "1999-08-06"
+                    },
+                    "note": "More sad than scary. Watch it before someone tells you."
+                },
+                {
+                    "content": {
+                        "id": 447332,
+                        "media_type": "movie",
+                        "poster_path": "/nAU74GmpUk7t5iklEp3bufwDq4n.jpg",
+                        "backdrop_path": "/nHRUtBwFNnNN70vcQ7lAsjc2T6S.jpg",
+                        "overview": "A family is forced to live in silence while hiding from creatures that hunt by sound.",
+                        "vote_average": 7.393,
+                        "vote_count": 16009,
+                        "genre_ids": [27, 18, 878],
+                        "title": "A Quiet Place",
+                        "release_date": "2018-04-03"
+                    },
+                    "note": "A family that cannot make a sound. You will stop eating your popcorn."
+                },
+                {
+                    "content": {
+                        "id": 1933,
+                        "media_type": "movie",
+                        "poster_path": "/p8g1vlTvpM6nr2hMMiZ1fUlKF0D.jpg",
+                        "backdrop_path": "/FY0NvzWMeCZeF3xdHIu0GtFHj7.jpg",
+                        "overview": "Grace is a religious woman who lives in an old house kept dark because her two children, Anne and Nicholas, have a rare sensitivity to light. When the family begins to suspect the house is haunted, Grace fights to protect her children at any cost in the face of strange events and disturbing visions.",
+                        "vote_average": 7.62,
+                        "vote_count": 7602,
+                        "genre_ids": [27, 9648, 53],
+                        "title": "The Others",
+                        "release_date": "2001-08-02"
+                    },
+                    "note": "No gore at all. A house, fog and doors that have to stay shut."
+                },
+                {
+                    "content": {
+                        "id": 747,
+                        "media_type": "movie",
+                        "poster_path": "/dgXPhzNJH8HFTBjXPB177yNx6RI.jpg",
+                        "backdrop_path": "/wb34q3VgzHgL8frVMywrN3wXmqx.jpg",
+                        "overview": "Shaun lives a supremely uneventful life, which revolves around his girlfriend, his mother, and, above all, his local pub. This gentle routine is threatened when the dead return to life and make strenuous attempts to snack on ordinary Londoners.",
+                        "vote_average": 7.546,
+                        "vote_count": 9863,
+                        "genre_ids": [27, 35],
+                        "title": "Shaun of the Dead",
+                        "release_date": "2004-04-09"
+                    },
+                    "note": "The way in. A comedy first, with real zombies."
+                }
+            ]
+        },
+        {
+            "title": "Sitcoms worth a full rewatch",
+            "description": "Shows you can leave on and still catch new jokes.",
+            "items": [
+                {
+                    "content": {
+                        "id": 8592,
+                        "media_type": "tv",
+                        "poster_path": "/5IOj62y2Eb2ngyYmEn1IJ7bFhzH.jpg",
+                        "backdrop_path": "/v7FPlZuuwJZ6YwJggf3Jx5pZNAz.jpg",
+                        "overview": "In an attempt to beautify her town — and advance her career — Leslie Knope, a mid-level bureaucrat in the Parks and Recreation Department of Pawnee, Indiana, takes on bureaucrats, cranky neighbors, and single-issue fanatics whose weapons are lawsuits, the jumble of city codes, and the democratic process she loves so much.",
+                        "vote_average": 8.041,
+                        "vote_count": 2007,
+                        "genre_ids": [35],
+                        "name": "Parks and Recreation",
+                        "first_air_date": "2009-04-09"
+                    },
+                    "note": "Season one is rough. Start at season two if you need to."
+                },
+                {
+                    "content": {
+                        "id": 2316,
+                        "media_type": "tv",
+                        "poster_path": "/7DJKHzAi83BmQrWLrYYOqcoKfhR.jpg",
+                        "backdrop_path": "/bY2J2Jq8rSrKm5xCFtzYzqFh44o.jpg",
+                        "overview": "The everyday lives of office employees in the Scranton, Pennsylvania branch of the fictional Dunder Mifflin Paper Company.",
+                        "vote_average": 8.581,
+                        "vote_count": 5782,
+                        "genre_ids": [35],
+                        "name": "The Office",
+                        "first_air_date": "2005-03-24"
+                    },
+                    "note": "Nine seasons, and the early ones are why people still quote it."
+                },
+                {
+                    "content": {
+                        "id": 18347,
+                        "media_type": "tv",
+                        "poster_path": "/3KUjDt8XY7w2Ku70UE0SECmv1zP.jpg",
+                        "backdrop_path": "/1xRfgONYmK3T6FSmbtcuo8eyxVt.jpg",
+                        "overview": "Follow the lives of a group of students at what is possibly the world’s worst community college in the fictional locale of Greendale, Colorado.",
+                        "vote_average": 7.988,
+                        "vote_count": 2264,
+                        "genre_ids": [35],
+                        "name": "Community",
+                        "first_air_date": "2009-09-17"
+                    },
+                    "note": "The paintball episodes are the pitch."
+                },
+                {
+                    "content": {
+                        "id": 48891,
+                        "media_type": "tv",
+                        "poster_path": "/mpjlDzVjp7oyHUe2LaF9ltKe6f1.jpg",
+                        "backdrop_path": "/9AeiA1XtP5sel2tAf9LaGeUjhDb.jpg",
+                        "overview": "A single-camera ensemble comedy following the lives of an eclectic group of detectives in a New York precinct, including one slacker who is forced to shape up when he gets a new boss.",
+                        "vote_average": 8.203,
+                        "vote_count": 4273,
+                        "genre_ids": [35, 80],
+                        "name": "Brooklyn Nine-Nine",
+                        "first_air_date": "2013-09-17"
+                    },
+                    "note": "The Halloween heist episodes get better every year."
+                },
+                {
+                    "content": {
+                        "id": 61662,
+                        "media_type": "tv",
+                        "poster_path": "/iRfSzrPS5VYWQv7KVSEg2BZZL6C.jpg",
+                        "backdrop_path": "/ftNmVV8LuNVmtB8mzoUTucozVKE.jpg",
+                        "overview": "Formerly filthy rich video store magnate Johnny Rose, his soap star wife Moira, and their two kids, über-hipster son David and socialite daughter Alexis, suddenly find themselves broke and forced to live in Schitt's Creek, a small depressing town they once bought as a joke.",
+                        "vote_average": 7.804,
+                        "vote_count": 789,
+                        "genre_ids": [35],
+                        "name": "Schitt's Creek",
+                        "first_air_date": "2015-01-13"
+                    },
+                    "note": "Starts mean and ends as the kindest show on this list."
+                },
+                {
+                    "content": {
+                        "id": 97546,
+                        "media_type": "tv",
+                        "poster_path": "/uRHsiw1wLxPHFXkkv4Ix1s0O6f4.jpg",
+                        "backdrop_path": "/nE94ejEbzNCU48bW1oju0dqBONz.jpg",
+                        "overview": "Ted Lasso, an American football coach, moves to England when he's hired to manage a soccer team—despite having no experience. With cynical players and a doubtful town, will he get them to see the Ted Lasso Way?",
+                        "vote_average": 8.369,
+                        "vote_count": 2902,
+                        "genre_ids": [18, 35],
+                        "name": "Ted Lasso",
+                        "first_air_date": "2020-08-14"
+                    },
+                    "note": "A football coach who knows nothing about football. Season one is close to perfect."
+                },
+                {
+                    "content": {
+                        "id": 125935,
+                        "media_type": "tv",
+                        "poster_path": "/zk2aNVIHoapdWKOcaYp7PhX9SxD.jpg",
+                        "backdrop_path": "/s3owzvmihtDrunVxB2DyGjn9iJt.jpg",
+                        "overview": "In this workplace comedy, a group of dedicated, passionate teachers — and a slightly tone-deaf principal — are brought together in a Philadelphia public school where, despite the odds stacked against them, they are determined to help their students succeed in life. Though these incredible public servants may be outnumbered and underfunded, they love what they do — even if they don’t love the school district’s less-than-stellar attitude toward educating children.",
+                        "vote_average": 7.527,
+                        "vote_count": 369,
+                        "genre_ids": [35],
+                        "name": "Abbott Elementary",
+                        "first_air_date": "2021-12-07"
+                    },
+                    "note": "A mockumentary set in a Philadelphia public school. The newest show here."
+                }
+            ]
+        },
+        {
+            "title": "Great movies under 100 minutes",
+            "description": "For the nights you don't have three hours. Every one is done in under 100 minutes.",
+            "items": [
+                {
+                    "content": {
+                        "id": 389,
+                        "media_type": "movie",
+                        "poster_path": "/zhG3vKWyDRaZYoaww1UVAi29T9h.jpg",
+                        "backdrop_path": "/qqHQsStV6exghCM7zbObuYBiYxw.jpg",
+                        "overview": "The defense and the prosecution have rested and the jury is filing into the jury room to decide if a young Spanish-American is guilty or innocent of murdering his father. What begins as an open and shut case soon becomes a mini-drama of each of the jurors' prejudices and preconceptions about the trial, the accused, and each other.",
+                        "vote_average": 8.578,
+                        "vote_count": 10651,
+                        "genre_ids": [18],
+                        "title": "12 Angry Men",
+                        "release_date": "1957-04-10"
+                    },
+                    "note": "One room, twelve men, 97 minutes. Still the best argument on film."
+                },
+                {
+                    "content": {
+                        "id": 862,
+                        "media_type": "movie",
+                        "poster_path": "/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg",
+                        "backdrop_path": "/8AqWECiUHnz1Crj69uB9vhiK9Le.jpg",
+                        "overview": "Led by Woody, Andy's toys live happily in his room until Andy's birthday brings Buzz Lightyear onto the scene. Afraid of losing his place in Andy's heart, Woody plots against Buzz. But when circumstances separate Buzz and Woody from their owner, the duo eventually learns to put aside their differences.",
+                        "vote_average": 7.99,
+                        "vote_count": 20904,
+                        "genre_ids": [10751, 35, 16, 12],
+                        "title": "Toy Story",
+                        "release_date": "1995-11-22"
+                    },
+                    "note": "81 minutes and not a wasted scene."
+                },
+                {
+                    "content": {
+                        "id": 548,
+                        "media_type": "movie",
+                        "poster_path": "/ijWibsAU1iBcCD8tuIZfTmDzMVE.jpg",
+                        "backdrop_path": "/tDn1dA52bQH9B85vilHeU7C83W1.jpg",
+                        "overview": "Four people recount different versions of the story of a man's murder and the rape of his wife.",
+                        "vote_average": 8.014,
+                        "vote_count": 2692,
+                        "genre_ids": [80, 18, 9648],
+                        "title": "Rashomon",
+                        "release_date": "1950-08-26"
+                    },
+                    "note": "One crime told four ways. The film gave the idea its name."
+                },
+                {
+                    "content": {
+                        "id": 235,
+                        "media_type": "movie",
+                        "poster_path": "/vz0w9BSehcqjDcJOjRaCk7fgJe7.jpg",
+                        "backdrop_path": "/yjGllQUm28R4X9xD9T5xMszirgw.jpg",
+                        "overview": "After learning that a boy their age has been accidentally killed near their rural homes, four boys decide to go see the body. Gordie, Vern, Chris, and Teddy encounter a mean junk man and a marsh full of leeches, but they also learn more about one another and their very different home lives. Just a lark at first, the boys' adventure evolves into a defining event in their lives.",
+                        "vote_average": 7.833,
+                        "vote_count": 6874,
+                        "genre_ids": [18, 12],
+                        "title": "Stand by Me",
+                        "release_date": "1986-08-08"
+                    },
+                    "note": "Four kids walk along a railway line for 89 minutes. That is the whole plot and it is enough."
+                },
+                {
+                    "content": {
+                        "id": 104,
+                        "media_type": "movie",
+                        "poster_path": "/v0giIi4bTILVhNhJajet3WWY3FA.jpg",
+                        "backdrop_path": "/wRcm3iwi4BeMN59U4fjO7u3dOVI.jpg",
+                        "overview": "Lola receives a phone call from her boyfriend Manni. He lost 100,000 DM in a subway train that belongs to a very bad guy. She has 20 minutes to raise this amount and meet Manni. Otherwise, he will rob a store to get the money. Three different alternatives may happen depending on some minor event along Lola's run.",
+                        "vote_average": 7.3,
+                        "vote_count": 2748,
+                        "genre_ids": [28, 18, 53],
+                        "title": "Run Lola Run",
+                        "release_date": "1998-08-20"
+                    },
+                    "note": "Twenty minutes to find the money, and three tries at it."
+                },
+                {
+                    "content": {
+                        "id": 210479,
+                        "media_type": "movie",
+                        "poster_path": "/tTREq5tTyYwmSLDRMhybJ82zXcX.jpg",
+                        "backdrop_path": "/9LFk66Se0T3Uw2JPupYxAc6F2Gq.jpg",
+                        "overview": "Ivan Locke has worked hard to craft a good life for himself. Tonight, that life will collapse around him. On the eve of the biggest challenge of his career, Ivan receives a phone call that sets in motion a series of events that will unravel his family, job, and soul.",
+                        "vote_average": 6.887,
+                        "vote_count": 3112,
+                        "genre_ids": [18, 53],
+                        "title": "Locke",
+                        "release_date": "2014-04-10"
+                    },
+                    "note": "Tom Hardy, a car and a phone. Nothing else."
+                },
+                {
+                    "content": {
+                        "id": 157354,
+                        "media_type": "movie",
+                        "poster_path": "/oXSy3nEKFtfw5iRxdG8ouEFAnxs.jpg",
+                        "backdrop_path": "/u0nAnvRdzAGgDYLyfIbAUBDOcpb.jpg",
+                        "overview": "Oakland, California. Young Afro-American Oscar Grant crosses paths with family members, friends, enemies and strangers before facing his fate on the platform at Fruitvale Station, in the early morning hours of New Year's Day 2009.",
+                        "vote_average": 7.377,
+                        "vote_count": 1520,
+                        "genre_ids": [18],
+                        "title": "Fruitvale Station",
+                        "release_date": "2013-07-26"
+                    },
+                    "note": "Ryan Coogler's first feature. One day, told plainly."
+                },
+                {
+                    "content": {
+                        "id": 19908,
+                        "media_type": "movie",
+                        "poster_path": "/dUkAmAyPVqubSBNRjRqCgHggZcK.jpg",
+                        "backdrop_path": "/oihWVx3imvRKujnGmSDYhfG1gI5.jpg",
+                        "overview": "Columbus has made a habit of running from what scares him. Tallahassee doesn't have fears. If he did, he'd kick their ever-living ass. In a world overrun by zombies, these two are perfectly evolved survivors. But now, they're about to stare down the most terrifying prospect of all: each other.",
+                        "vote_average": 7.259,
+                        "vote_count": 13729,
+                        "genre_ids": [35, 27],
+                        "title": "Zombieland",
+                        "release_date": "2009-10-02"
+                    },
+                    "note": "The rules, the Twinkie, the cameo."
+                }
+            ]
+        },
+        {
+            "title": "Sports movies for people who don't watch sports",
+            "description": "You don't need to know the rules for any of these.",
+            "items": [
+                {
+                    "content": {
+                        "id": 60308,
+                        "media_type": "movie",
+                        "poster_path": "/4yIQq1e6iOcaZ5rLDG3lZBP3j7a.jpg",
+                        "backdrop_path": "/kYlBNDkB5qFdpTDpnlQdH0CdK3T.jpg",
+                        "overview": "The story of Oakland Athletics general manager Billy Beane's successful attempt to put together a baseball team on a budget, by employing computer-generated analysis to draft his players.",
+                        "vote_average": 7.302,
+                        "vote_count": 6174,
+                        "genre_ids": [18],
+                        "title": "Moneyball",
+                        "release_date": "2011-09-23"
+                    },
+                    "note": "A movie about spreadsheets that plays like a thriller."
+                },
+                {
+                    "content": {
+                        "id": 1366,
+                        "media_type": "movie",
+                        "poster_path": "/raayaQ9WTUGolsYHPWc2bGonu58.jpg",
+                        "backdrop_path": "/bacOuUnRBoAO1NjMfsAGX2EKRrS.jpg",
+                        "overview": "Rocky Balboa is a Philadelphia club fighter who seems to be going nowhere. But when a stroke of fate puts him in the ring with a world heavyweight champion, Rocky knows that it's his one shot at the big time — a once-in-a-lifetime opportunity to go the distance and come out a winner!",
+                        "vote_average": 7.805,
+                        "vote_count": 9161,
+                        "genre_ids": [18],
+                        "title": "Rocky",
+                        "release_date": "1976-12-03"
+                    },
+                    "note": "It was never about winning the fight."
+                },
+                {
+                    "content": {
+                        "id": 312221,
+                        "media_type": "movie",
+                        "poster_path": "/1BfTsk5VWuw8FCocAhCyqnRbEzq.jpg",
+                        "backdrop_path": "/kODNw6GJNdgldUMEhKPlCw8wQCr.jpg",
+                        "overview": "The former World Heavyweight Champion Rocky Balboa serves as a trainer and mentor to Adonis Johnson, the son of his late friend and former rival Apollo Creed.",
+                        "vote_average": 7.409,
+                        "vote_count": 8265,
+                        "genre_ids": [18],
+                        "title": "Creed",
+                        "release_date": "2015-11-25"
+                    },
+                    "note": "The fight shot in a single take is the showpiece."
+                },
+                {
+                    "content": {
+                        "id": 96721,
+                        "media_type": "movie",
+                        "poster_path": "/yqR7mzBKCv1ih6F2cXa0I8vFh3v.jpg",
+                        "backdrop_path": "/caKZWDGmv5iW2U99skHs75MmOmU.jpg",
+                        "overview": "In the 1970s, a rivalry propels race car drivers Niki Lauda and James Hunt to fame and glory — until a horrible accident threatens to end it all.",
+                        "vote_average": 7.75,
+                        "vote_count": 8203,
+                        "genre_ids": [18, 28],
+                        "title": "Rush",
+                        "release_date": "2013-09-02"
+                    },
+                    "note": "Hunt against Lauda in 1976. No Formula 1 knowledge needed."
+                },
+                {
+                    "content": {
+                        "id": 359724,
+                        "media_type": "movie",
+                        "poster_path": "/dR1Ju50iudrOh3YgfwkAU1g2HZe.jpg",
+                        "backdrop_path": "/2vq5GTJOahE03mNYZGxIynlHcWr.jpg",
+                        "overview": "American car designer Carroll Shelby and the British-born driver Ken Miles work together to battle corporate interference, the laws of physics, and their own personal demons to build a revolutionary race car for Ford Motor Company and take on the dominating race cars of Enzo Ferrari at the 24 Hours of Le Mans in France in 1966.",
+                        "vote_average": 8.009,
+                        "vote_count": 9543,
+                        "genre_ids": [18, 36, 28],
+                        "title": "Ford v Ferrari",
+                        "release_date": "2019-11-13"
+                    },
+                    "note": "Le Mans, 1966. Loud in the best way."
+                },
+                {
+                    "content": {
+                        "id": 11287,
+                        "media_type": "movie",
+                        "poster_path": "/f9BtX6wYOwJUyfUr4vyeT3COz6m.jpg",
+                        "backdrop_path": "/kb2FuXGruaPA6ErjOpcifpCyPyY.jpg",
+                        "overview": "As America's stock of athletic young men is depleted during World War II, a professional all-female baseball league springs up in the Midwest, funded by publicity-hungry candy maker Walter Harvey. Competitive sisters Dottie Hinson and Kit Keller spar with each other, scout Ernie Capadino and grumpy has-been coach Jimmy Dugan on their way to fame.",
+                        "vote_average": 7.203,
+                        "vote_count": 1634,
+                        "genre_ids": [35, 18],
+                        "title": "A League of Their Own",
+                        "release_date": "1992-07-01"
+                    },
+                    "note": "The women's league that played during World War II. Funnier than you remember."
+                },
+                {
+                    "content": {
+                        "id": 10637,
+                        "media_type": "movie",
+                        "poster_path": "/825ohvC4wZ3gCuncCaqkWeQnK8h.jpg",
+                        "backdrop_path": "/7lwo8VLHD8Va49DKuszabpm41V9.jpg",
+                        "overview": "After leading his football team to 15 winning seasons, coach Bill Yoast is demoted and replaced by Herman Boone – tough, opinionated and as different from the beloved Yoast as he could be. The two men learn to overcome their differences and turn a group of hostile young men into champions.",
+                        "vote_average": 7.67,
+                        "vote_count": 3151,
+                        "genre_ids": [18],
+                        "title": "Remember the Titans",
+                        "release_date": "2000-09-29"
+                    },
+                    "note": "A high school football team in Virginia in 1971. Denzel Washington does the rest."
+                }
+            ]
+        },
+        {
+            "title": "Crime dramas to start next",
+            "description": "Long shows that pay back the hours.",
+            "items": [
+                {
+                    "content": {
+                        "id": 1438,
+                        "media_type": "tv",
+                        "poster_path": "/4lbclFySvugI51fwsyxBTOm4DqK.jpg",
+                        "backdrop_path": "/aQTtua5pG490fMfeKgtYg5B853e.jpg",
+                        "overview": "Told from the points of view of both the Baltimore homicide and narcotics detectives and their targets, the series captures a universe in which the national war on drugs has become a permanent, self-sustaining bureaucracy, and distinctions between good and evil are routinely obliterated.",
+                        "vote_average": 8.638,
+                        "vote_count": 2935,
+                        "genre_ids": [80, 18],
+                        "name": "The Wire",
+                        "first_air_date": "2002-06-02"
+                    },
+                    "note": "Five seasons, each about a different part of Baltimore. Slow start, worth it."
+                },
+                {
+                    "content": {
+                        "id": 1396,
+                        "media_type": "tv",
+                        "poster_path": "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+                        "backdrop_path": "/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+                        "overview": "Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given a prognosis of only two years left to live. He becomes filled with a sense of fearlessness and an unrelenting desire to secure his family's financial future at any cost as he enters the dangerous world of drugs and crime.",
+                        "vote_average": 8.96,
+                        "vote_count": 19217,
+                        "genre_ids": [18, 80],
+                        "name": "Breaking Bad",
+                        "first_air_date": "2008-01-20"
+                    },
+                    "note": "62 episodes, and it knows where it is going from the first one."
+                },
+                {
+                    "content": {
+                        "id": 1398,
+                        "media_type": "tv",
+                        "poster_path": "/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg",
+                        "backdrop_path": "/lNpkvX2s8LGB0mjGODMT4o6Up7j.jpg",
+                        "overview": "The story of New Jersey-based Italian-American mobster Tony Soprano and the difficulties he faces as he tries to balance the conflicting requirements of his home life and the criminal organization he heads. Those difficulties are often highlighted through his ongoing professional relationship with psychiatrist Jennifer Melfi. The show features Tony's family members and Mafia associates in prominent roles and story arcs, most notably his wife Carmela and his cousin and protégé Christopher Moltisanti.",
+                        "vote_average": 8.678,
+                        "vote_count": 3830,
+                        "genre_ids": [80, 18],
+                        "name": "The Sopranos",
+                        "first_air_date": "1999-01-10"
+                    },
+                    "note": "The show the rest of this list comes from."
+                },
+                {
+                    "content": {
+                        "id": 60059,
+                        "media_type": "tv",
+                        "poster_path": "/fC2HDm5t0kHl7mTm7jxMR31b7by.jpg",
+                        "backdrop_path": "/rfxryDIv8huejujg4JueDJx8zCz.jpg",
+                        "overview": "Six years before Saul Goodman meets Walter White. We meet him when the man who will become Saul Goodman is known as Jimmy McGill, a small-time lawyer searching for his destiny, and, more immediately, hustling to make ends meet. Working alongside, and, often, against Jimmy, is “fixer” Mike Ehrmantraut. The series tracks Jimmy’s transformation into Saul Goodman, the man who puts “criminal” in “criminal lawyer\".",
+                        "vote_average": 8.716,
+                        "vote_count": 7145,
+                        "genre_ids": [80, 18],
+                        "name": "Better Call Saul",
+                        "first_air_date": "2015-02-08"
+                    },
+                    "note": "A prequel that some people rate above the original."
+                },
+                {
+                    "content": {
+                        "id": 60622,
+                        "media_type": "tv",
+                        "poster_path": "/a3VW6khsyUVKrG0GBCWFG3NzWPX.jpg",
+                        "backdrop_path": "/e5HUXN7l8WUApAcnhGg80Nc5JKa.jpg",
+                        "overview": "A close-knit anthology series dealing with stories involving malice, violence and murder based in and around Minnesota.",
+                        "vote_average": 8.291,
+                        "vote_count": 3561,
+                        "genre_ids": [80, 18],
+                        "name": "Fargo",
+                        "first_air_date": "2014-04-15"
+                    },
+                    "note": "A new story each season, so you can start anywhere."
+                },
+                {
+                    "content": {
+                        "id": 46648,
+                        "media_type": "tv",
+                        "poster_path": "/cuV2O5ZyDLHSOWzg3nLVljp1ubw.jpg",
+                        "backdrop_path": "/v8YFr8BbU9qsO8PYIulzTeM6Qk.jpg",
+                        "overview": "An American anthology police detective series utilizing multiple timelines in which investigations seem to unearth personal and professional secrets of those involved, both within or outside the law.",
+                        "vote_average": 8.295,
+                        "vote_count": 4528,
+                        "genre_ids": [18, 9648],
+                        "name": "True Detective",
+                        "first_air_date": "2014-01-12"
+                    },
+                    "note": "Season one is the one everyone means."
+                },
+                {
+                    "content": {
+                        "id": 67744,
+                        "media_type": "tv",
+                        "poster_path": "/fbKE87mojpIETWepSbD5Qt741fp.jpg",
+                        "backdrop_path": "/lpDVJuIro21gtMj9iXMFKHuroZN.jpg",
+                        "overview": "An agent in the FBI's Elite Serial Crime Unit develops profiling techniques as he pursues notorious serial killers and rapists.",
+                        "vote_average": 8.147,
+                        "vote_count": 3241,
+                        "genre_ids": [18, 80],
+                        "name": "MINDHUNTER",
+                        "first_air_date": "2017-10-13"
+                    },
+                    "note": "Two seasons on the FBI agents who started interviewing serial killers. It stops without an ending and is still worth it."
+                }
+            ]
+        },
+        {
+            "title": "Twists worth protecting",
+            "description": "No spoilers in the notes. Watch them before someone ruins one.",
+            "items": [
+                {
+                    "content": {
+                        "id": 1124,
+                        "media_type": "movie",
+                        "poster_path": "/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg",
+                        "backdrop_path": "/yaExZh6qE2cfyK3o4kAMEq0mkgy.jpg",
+                        "overview": "A mysterious story of two magicians whose intense rivalry leads them on a life-long battle for supremacy -- full of obsession, deceit and jealousy with dangerous and deadly consequences.",
+                        "vote_average": 8.213,
+                        "vote_count": 18552,
+                        "genre_ids": [18, 9648, 878],
+                        "title": "The Prestige",
+                        "release_date": "2006-10-19"
+                    },
+                    "note": "The film tells you how the trick works in the first minutes. You still miss it."
+                },
+                {
+                    "content": {
+                        "id": 496243,
+                        "media_type": "movie",
+                        "poster_path": "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+                        "backdrop_path": "/hiKmpZMGZsrkA3cdce8a7Dpos1j.jpg",
+                        "overview": "All unemployed, Ki-taek's family takes peculiar interest in the wealthy and glamorous Parks for their livelihood until they get entangled in an unexpected incident.",
+                        "vote_average": 8.489,
+                        "vote_count": 21816,
+                        "genre_ids": [35, 53, 18],
+                        "title": "Parasite",
+                        "release_date": "2019-05-30"
+                    },
+                    "note": "It changes genre halfway through and never looks back."
+                },
+                {
+                    "content": {
+                        "id": 210577,
+                        "media_type": "movie",
+                        "poster_path": "/ts996lKsxvjkO2yiYG0ht4qAicO.jpg",
+                        "backdrop_path": "/iWak7wT0j6ycCc8lKr4NBz9c7n5.jpg",
+                        "overview": "With his wife's disappearance having become the focus of an intense media circus, a man sees the spotlight turned on him when it's suspected that he may not be innocent.",
+                        "vote_average": 7.889,
+                        "vote_count": 20764,
+                        "genre_ids": [9648, 53, 18],
+                        "title": "Gone Girl",
+                        "release_date": "2014-10-01"
+                    },
+                    "note": "The midpoint turns the whole film over."
+                },
+                {
+                    "content": {
+                        "id": 629,
+                        "media_type": "movie",
+                        "poster_path": "/99X2SgyFunJFXGAYnDv3sb9pnUD.jpg",
+                        "backdrop_path": "/hy0Hx9fMPk2fmw26Li60z1S2giU.jpg",
+                        "overview": "The lone survivor of an explosive heist gone wrong recounts for interrogators the events that began with five disparate criminals assembled for a police lineup - with alleged criminal mastermind Keyser Soze at the center of it all.",
+                        "vote_average": 8.162,
+                        "vote_count": 12007,
+                        "genre_ids": [18, 80, 53],
+                        "title": "The Usual Suspects",
+                        "release_date": "1995-07-19"
+                    },
+                    "note": "The last five minutes are the famous part."
+                },
+                {
+                    "content": {
+                        "id": 670,
+                        "media_type": "movie",
+                        "poster_path": "/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg",
+                        "backdrop_path": "/rwf5SUTiEsmfkXAgy15R0UtJUtv.jpg",
+                        "overview": "With no clue how he came to be imprisoned, drugged and tortured for 15 years, a desperate man seeks revenge on his captors.",
+                        "vote_average": 8.232,
+                        "vote_count": 10470,
+                        "genre_ids": [53, 9648],
+                        "title": "Oldboy",
+                        "release_date": "2003-11-21"
+                    },
+                    "note": "Not for everyone. If you can take it, nothing else is like it."
+                },
+                {
+                    "content": {
+                        "id": 11324,
+                        "media_type": "movie",
+                        "poster_path": "/nrmXQ0zcZUL8jFLrakWc90IR8z9.jpg",
+                        "backdrop_path": "/rbZvGN1A1QyZuoKzhCw8QPmf2q0.jpg",
+                        "overview": "World War II soldier-turned-U.S. Marshal Teddy Daniels investigates the disappearance of a patient from a hospital for the criminally insane, but his efforts are compromised by troubling visions and a mysterious doctor.",
+                        "vote_average": 8.195,
+                        "vote_count": 26920,
+                        "genre_ids": [18, 53, 9648],
+                        "title": "Shutter Island",
+                        "release_date": "2010-02-14"
+                    },
+                    "note": "Plays differently the second time, which is the test."
+                },
+                {
+                    "content": {
+                        "id": 546554,
+                        "media_type": "movie",
+                        "poster_path": "/pThyQovXQrw2m0s9x82twj48Jq4.jpg",
+                        "backdrop_path": "/4HWAQu28e2yaWrtupFPGFkdNU7V.jpg",
+                        "overview": "When renowned crime novelist Harlan Thrombey is found dead at his estate just after his 85th birthday, the inquisitive and debonair Detective Benoit Blanc is mysteriously enlisted to investigate. From Harlan's dysfunctional family to his devoted staff, Blanc sifts through a web of red herrings and self-serving lies to uncover the truth behind Harlan's untimely death.",
+                        "vote_average": 7.843,
+                        "vote_count": 14887,
+                        "genre_ids": [35, 80, 9648],
+                        "title": "Knives Out",
+                        "release_date": "2019-11-27"
+                    },
+                    "note": "A whodunit that shows its hand early and still gets you."
+                }
+            ]
+        }
+    ],
+    "threads": [
+        {
+            "title": "Start here: how rankings and collections work",
+            "category": "general",
+            "isPinned": true,
+            "content": "Welcome. I'm Nathan and I built NetTrailers. Two things are worth knowing before you post.\n\nA ranking is a short, ordered list. You pick the titles, put them in order and can add a note to each one. Rankings are public unless you make them private, so other people can like them and comment.\n\nA collection is a row of titles you keep for yourself. It can be hand-picked, filled from genres, or built from a description like \"cozy rainy-day mysteries\".\n\nThe rankings from NetTrailers Picks are starter examples. Make a better one and tell me where mine is wrong."
+        },
+        {
+            "title": "What is the best trailer that oversold its movie?",
+            "category": "movies",
+            "isPinned": false,
+            "content": "My pick is Suicide Squad (2016). The trailer set to Bohemian Rhapsody is cut to the beat and promises a loose, funny movie. The film that came out is slower and darker than those two and a half minutes.\n\nA good trailer is its own piece of work, and sometimes it is the better one. What's yours?"
+        },
+        {
+            "title": "One-season shows that ended right",
+            "category": "tv-shows",
+            "isPinned": false,
+            "content": "Most shows run a season too long. A few knew when to stop.\n\nI put six in the limited series ranking. Chernobyl is first because it says what it has to say in five episodes.\n\nWhich one-season show would you add?"
+        },
+        {
+            "title": "What changed on NetTrailers in November",
+            "category": "announcements",
+            "isPinned": false,
+            "content": "A short list of what shipped this month.\n\nThe header on phones and tablets is slimmer, so more of every page shows.\n\nActor and director filters now narrow a collection for guests too, not only for signed-in accounts.\n\nThe new collection steps show three numbered steps that match their labels, and the preview in the last step shows real results.\n\nThe full list is on the changelog page. If something is broken, the bug thread in General is the place."
+        },
+        {
+            "title": "Bugs and feature requests",
+            "category": "general",
+            "isPinned": false,
+            "content": "I build NetTrailers alone, so this thread is the bug tracker you can actually reach.\n\nFor a bug, say what you did, what you expected and what happened instead. The device and browser help a lot.\n\nFor a feature, tell me what you were trying to do when you wished it existed. That is more useful to me than the feature itself."
+        },
+        {
+            "title": "How do you decide what to watch?",
+            "category": "general",
+            "isPinned": false,
+            "content": "I built this site because I spent more time picking than watching.\n\nWhat I do now: watch the trailer, give it two minutes, and if I'm not sold I move on. A list of ten I trust beats a catalogue of ten thousand.\n\nWhat's your method? A watchlist, a friend who is always right, or scrolling until something sticks?"
+        },
+        {
+            "title": "Which movie has the best opening scene?",
+            "category": "movies",
+            "isPinned": false,
+            "content": "Mine is the farmhouse scene in Inglourious Basterds. It is two men talking at a table, and it is the tensest part of the film.\n\nThe opening chase in Baby Driver is a close second, and it is on the heist ranking for that reason.\n\nWhat's yours?"
+        },
+        {
+            "title": "A movie you changed your mind about",
+            "category": "movies",
+            "isPinned": false,
+            "content": "First watches are not always fair. You were tired, or the trailer promised a different film.\n\nName one you disliked and later came around on, or one you loved that did not hold up. Say what changed."
+        },
+        {
+            "title": "Which show has the best first episode?",
+            "category": "tv-shows",
+            "isPinned": false,
+            "content": "A good pilot has to introduce everyone and still be a good hour of TV. Most don't manage both.\n\nMy pick is Breaking Bad. By the end of the first episode you know who Walter White is and where this could go.\n\nWhich pilot sold you on a show right away?"
+        },
+        {
+            "title": "Shows that got good after a rough first season",
+            "category": "tv-shows",
+            "isPinned": false,
+            "content": "Parks and Recreation is the usual example. Season one is six episodes of a show still finding itself, and season two is the one people love.\n\nIt makes \"give it three episodes\" bad advice for some shows.\n\nWhich show is worth pushing through, and where does it turn?"
+        },
+        {
+            "title": "What should I watch with only 90 minutes?",
+            "category": "recommendations",
+            "isPinned": false,
+            "content": "Weeknights are short. I made a ranking of great movies under 100 minutes for exactly this.\n\nLocke is the one I recommend most from that list: one actor in one car, and 85 minutes long.\n\nWhat is your best short movie?"
+        },
+        {
+            "title": "Three movies you love, and someone suggests a fourth",
+            "category": "recommendations",
+            "isPinned": false,
+            "content": "The format is simple. Post three movies or shows you love. The next person suggests a fourth and posts their own three.\n\nI'll start: Heat, Moneyball, Arrival."
+        },
+        {
+            "title": "Comfort rewatches",
+            "category": "recommendations",
+            "isPinned": false,
+            "content": "Some things you put on because you already know how they end.\n\nMine are sitcoms. Parks and Recreation and Brooklyn Nine-Nine have both been on in the background more times than I can count.\n\nWhat do you rewatch when you don't want to pick something new?"
+        },
+        {
+            "title": "Tell me where the heist ranking is wrong",
+            "category": "rankings",
+            "isPinned": false,
+            "content": "I put Heat first and Rififi second. I already know some of you would swap them.\n\nInside Man at four is probably the pick I would defend the hardest.\n\nWhat is missing, and what is too high? Better still, publish your own version."
+        },
+        {
+            "title": "Ranking ideas nobody has made yet",
+            "category": "rankings",
+            "isPinned": false,
+            "content": "A few I have not got to:\n\nBest movie from each year of the 2010s. Sequels better than the original. Movies set in one room. Best final seasons.\n\nTake one, or post an idea you want someone else to make."
+        }
+    ],
+    "polls": [
+        {
+            "question": "Should a trailer show the movie's biggest moment?",
+            "category": "general",
+            "options": [
+                "Yes, sell me the movie",
+                "A glimpse, never the payoff",
+                "No, and I skip trailers for films I already plan to see"
+            ]
+        },
+        {
+            "question": "Subtitles or dubbing?",
+            "category": "movies",
+            "options": ["Subtitles", "Dubbing", "Depends on the film"]
+        },
+        {
+            "question": "How long is too long for a movie?",
+            "category": "movies",
+            "options": ["Past 2 hours", "Past 2.5 hours", "Past 3 hours", "No limit if it is good"]
+        },
+        {
+            "question": "A new season drops. How do you watch it?",
+            "category": "tv-shows",
+            "options": [
+                "All of it in a weekend",
+                "A few episodes a week",
+                "One a week, even if they are all out"
+            ]
+        },
+        {
+            "question": "Where do you watch most?",
+            "category": "general",
+            "options": ["TV", "Laptop", "Phone", "Cinema, when I can"]
+        }
+    ]
+}

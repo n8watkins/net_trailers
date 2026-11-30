@@ -13,7 +13,9 @@ const EDGE = '#2A2A2A'
 
 const holes = (fill, opacity) =>
     `<g fill="${fill}" fill-opacity="${opacity}">${[12, 23.5, 35, 46.5]
-        .flatMap((x) => [6, 54].map((y) => `<rect x="${x}" y="${y}" width="5.5" height="4" rx="1.3"/>`))
+        .flatMap((x) =>
+            [6, 54].map((y) => `<rect x="${x}" y="${y}" width="5.5" height="4" rx="1.3"/>`)
+        )
         .join('')}</g>`
 const play = `<path d="M26 21.5 L44 32 L26 42.5 Z" fill="${RED}" stroke="${RED}" stroke-width="5" stroke-linejoin="round"/>`
 
@@ -38,7 +40,8 @@ writeFileSync(logoPath, logo)
 // Full-bleed variant for maskable icons: the mark stays inside the 80% safe circle.
 const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${TILE}"/><g transform="translate(32 32) scale(0.72) translate(-32 -32)">${holes(RED, 0.55)}${play}</g></svg>`
 
-const png = (svg, size, out) => sharp(Buffer.from(svg), { density: 384 }).resize(size, size).png().toFile(path.join(root, out))
+const png = (svg, size, out) =>
+    sharp(Buffer.from(svg), { density: 384 }).resize(size, size).png().toFile(path.join(root, out))
 
 await png(iconSvg, 512, 'icon-512.png')
 await png(iconSvg, 192, 'icon-192.png')
@@ -48,7 +51,9 @@ await png(maskable, 512, 'icon-maskable-512.png')
 
 // favicon.ico: 16 and 32 px PNG frames in an ICO container.
 const frames = await Promise.all(
-    [16, 32].map((s) => sharp(Buffer.from(faviconSvg),{ density: 384 }).resize(s, s).png().toBuffer())
+    [16, 32].map((s) =>
+        sharp(Buffer.from(faviconSvg), { density: 384 }).resize(s, s).png().toBuffer()
+    )
 )
 const header = Buffer.alloc(6)
 header.writeUInt16LE(1, 2)

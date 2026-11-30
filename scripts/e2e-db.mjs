@@ -1,6 +1,7 @@
 /**
  * Fresh local libSQL database for the end-to-end suite: removes the old file,
- * applies every migration in db/migrations, then runs the demo seed.
+ * applies every migration in db/migrations, then adds the starter
+ * community content (scripts/seed.ts).
  *
  *   TURSO_DATABASE_URL=file:.e2e/test.db node scripts/e2e-db.mjs
  */
