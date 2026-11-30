@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.8.0 - 2026-11-30
+
+The community pages now start with real rankings, threads and polls, the phone header is slimmer, and collection filters work properly.
+
+### New
+
+- The phone and tablet header is slimmer, so more of every page shows ([#113](https://github.com/n8watkins/net_trailers/pull/113))
+
+### Fixed
+
+- The Trending Actors row no longer shows adult-film performers ([#100](https://github.com/n8watkins/net_trailers/pull/100))
+- On phones the search heading and actor names no longer wrap awkwardly ([#102](https://github.com/n8watkins/net_trailers/pull/102))
+- The wizard preview shows titles and picked actors filter the collection ([#108](https://github.com/n8watkins/net_trailers/pull/108))
+- The wizard counts an actor or director filter once, not twice ([#109](https://github.com/n8watkins/net_trailers/pull/109))
+- The new collection steps show three numbered steps that match their labels ([#111](https://github.com/n8watkins/net_trailers/pull/111))
+- Actor and director filters now narrow a collection for guests too ([#112](https://github.com/n8watkins/net_trailers/pull/112))
+- No sideways scroll on phones when AI search is unavailable ([#114](https://github.com/n8watkins/net_trailers/pull/114))
+
 ## 1.7.0 - 2026-11-27
 
 ### New
