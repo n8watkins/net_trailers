@@ -27,7 +27,7 @@ import { authenticatedFetch } from '../../../lib/authenticatedFetch'
  *
  * Duplication ("Save to My Collections") requires an Auth.js session and
  * calls the authenticated /api/collections/duplicate endpoint via
- * authenticatedFetch (cookie-based - no Firebase token).
+ * authenticatedFetch (cookie-based - no bearer token).
  */
 export default function SharedCollectionViewPage() {
     const params = useParams()

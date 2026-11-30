@@ -113,7 +113,7 @@ function filterExpiredSkips(
  * User store state (works for both auth and guest users)
  */
 export interface UserState {
-    userId?: string // For auth users, this is Firebase UID
+    userId?: string // For auth users, this is the user ID
     guestId?: string // For guest users, this is the guest ID
     /** @deprecated Use myRatings with rating='like' instead */
     likedMovies: Content[]
@@ -123,7 +123,7 @@ export interface UserState {
     userCreatedWatchlists: UserList[]
     systemRecommendations: SystemRecommendation[] // System recommendation settings (Trending, Top Rated, etc.)
     lastActive: number
-    syncStatus?: 'synced' | 'syncing' | 'offline' // Only used for async adapters (Firebase)
+    syncStatus?: 'synced' | 'syncing' | 'offline' // Only used for async adapters (server)
     autoMute?: boolean
     defaultVolume?: number
     childSafetyMode?: boolean
@@ -195,8 +195,8 @@ export interface UserActions {
         updates: Partial<Omit<SystemRecommendation, 'id'>>
     ) => Promise<void> | void
     reorderSystemRecommendations: (orderedIds: string[]) => Promise<void> | void
-    syncWithStorage?: (userId: string) => Promise<void> // Only for Firebase adapter
-    syncWithFirebase?: (userId: string) => Promise<void> // Alias for syncWithStorage (auth store)
+    syncWithStorage?: (userId: string) => Promise<void> // Only for the server adapter
+    syncWithServer?: (userId: string) => Promise<void> // Alias for syncWithStorage (auth store)
     clearLocalCache: () => void
     loadData: (data: UserState) => void
     syncFromLocalStorage?: (guestId: string) => Promise<void> // Only for localStorage adapter
@@ -210,7 +210,7 @@ interface CreateUserStoreOptions {
     logger: StorageLogger
     idField: 'userId' | 'guestId'
     trackingContext: string // 'AuthStore' or 'GuestStore'
-    enableFirebaseSync?: boolean // If true, adds syncWithStorage method
+    enableServerSync?: boolean // If true, adds syncWithStorage method
     enableGuestFeatures?: boolean // If true, adds guest-specific features
 }
 
@@ -224,7 +224,7 @@ interface CreateUserStoreOptions {
  * @returns Zustand store with user state and actions
  */
 export function createUserStore(options: CreateUserStoreOptions) {
-    const { adapter, logger, idField, trackingContext, enableFirebaseSync, enableGuestFeatures } =
+    const { adapter, logger, idField, trackingContext, enableServerSync, enableGuestFeatures } =
         options
 
     const cloneDefaultNotifications = (): NotificationPreferences => ({
@@ -917,7 +917,7 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 logger.log(`🔄 [${trackingContext}] Reordered system recommendations:`, orderedIds)
             },
 
-            ...(enableFirebaseSync && {
+            ...(enableServerSync && {
                 syncWithStorage: async (userId: string) => {
                     const state = get()
 
@@ -935,7 +935,7 @@ export function createUserStore(options: CreateUserStoreOptions) {
                             logger.log(`🔄 [${trackingContext}] Executing sync for user: ${userId}`)
                             set({ syncStatus: 'syncing', userId })
 
-                            const firebaseData = await adapter.load(userId)
+                            const serverData = await adapter.load(userId)
 
                             // Verify we're still loading data for the correct user
                             const currentState = get()
@@ -948,7 +948,7 @@ export function createUserStore(options: CreateUserStoreOptions) {
 
                             // Ensure all collections have required new fields for backward compatibility
                             let normalizedCollections = (
-                                firebaseData.userCreatedWatchlists || []
+                                serverData.userCreatedWatchlists || []
                             ).map((list, index) => ({
                                 ...list,
                                 collectionType: list.collectionType || ('manual' as const),
@@ -971,10 +971,10 @@ export function createUserStore(options: CreateUserStoreOptions) {
 
                             // Merge system recommendations - adds any missing defaults to existing users
                             const systemRecommendations = mergeSystemRecommendations(
-                                firebaseData.systemRecommendations || []
+                                serverData.systemRecommendations || []
                             )
                             // Check if we added new recommendations
-                            const existingCount = (firebaseData.systemRecommendations || []).length
+                            const existingCount = (serverData.systemRecommendations || []).length
                             if (systemRecommendations.length !== existingCount) {
                                 logger.log(
                                     `🌱 [${trackingContext}] Updated system recommendations (${existingCount} -> ${systemRecommendations.length}) for user: ${userId}`
@@ -989,39 +989,37 @@ export function createUserStore(options: CreateUserStoreOptions) {
 
                             set({
                                 userId,
-                                likedMovies: firebaseData.likedMovies,
-                                hiddenMovies: firebaseData.hiddenMovies,
-                                defaultWatchlist: firebaseData.defaultWatchlist,
+                                likedMovies: serverData.likedMovies,
+                                hiddenMovies: serverData.hiddenMovies,
+                                defaultWatchlist: serverData.defaultWatchlist,
                                 userCreatedWatchlists: normalizedCollections,
                                 systemRecommendations,
-                                lastActive: firebaseData.lastActive,
-                                autoMute: firebaseData.autoMute ?? true,
-                                defaultVolume: firebaseData.defaultVolume ?? 50,
-                                childSafetyMode: firebaseData.childSafetyMode ?? false,
-                                improveRecommendations: firebaseData.improveRecommendations ?? true,
-                                showRecommendations: firebaseData.showRecommendations ?? true,
-                                trackWatchHistory: firebaseData.trackWatchHistory ?? true,
+                                lastActive: serverData.lastActive,
+                                autoMute: serverData.autoMute ?? true,
+                                defaultVolume: serverData.defaultVolume ?? 50,
+                                childSafetyMode: serverData.childSafetyMode ?? false,
+                                improveRecommendations: serverData.improveRecommendations ?? true,
+                                showRecommendations: serverData.showRecommendations ?? true,
+                                trackWatchHistory: serverData.trackWatchHistory ?? true,
                                 notifications:
-                                    firebaseData.notifications ?? cloneDefaultNotifications(),
-                                genrePreferences: firebaseData.genrePreferences ?? [],
-                                contentPreferences: firebaseData.contentPreferences ?? [],
-                                shownPreferenceContent: firebaseData.shownPreferenceContent ?? [],
-                                votedContent: firebaseData.votedContent ?? [],
-                                skippedContent: filterExpiredSkips(
-                                    firebaseData.skippedContent ?? []
-                                ),
+                                    serverData.notifications ?? cloneDefaultNotifications(),
+                                genrePreferences: serverData.genrePreferences ?? [],
+                                contentPreferences: serverData.contentPreferences ?? [],
+                                shownPreferenceContent: serverData.shownPreferenceContent ?? [],
+                                votedContent: serverData.votedContent ?? [],
+                                skippedContent: filterExpiredSkips(serverData.skippedContent ?? []),
                                 myRatings: migrateToMyRatings(
-                                    firebaseData.myRatings,
-                                    firebaseData.likedMovies,
-                                    firebaseData.hiddenMovies
+                                    serverData.myRatings,
+                                    serverData.likedMovies,
+                                    serverData.hiddenMovies
                                 ),
                                 syncStatus: 'synced',
                             })
 
-                            // Persist seeded defaults to Firestore so they survive refresh
+                            // Persist seeded defaults to the server so they survive refresh
                             if (needsSeedSave) {
                                 logger.log(
-                                    `💾 [${trackingContext}] Saving seeded defaults to Firestore for user: ${userId}`
+                                    `💾 [${trackingContext}] Saving seeded defaults to the server for user: ${userId}`
                                 )
                                 try {
                                     await saveToStorage(get(), 'seedDefaults')
@@ -1037,7 +1035,7 @@ export function createUserStore(options: CreateUserStoreOptions) {
                             logger.log(
                                 `✅ [${trackingContext}] Successfully synced for user ${userId}`
                             )
-                            return firebaseData
+                            return serverData
                         } catch (error) {
                             logger.error(`❌ [${trackingContext}] Failed to sync:`, error)
                             set({ syncStatus: 'offline' })
@@ -1048,7 +1046,7 @@ export function createUserStore(options: CreateUserStoreOptions) {
                     await runSync()
                 },
                 // Alias for backward compatibility with authStore
-                get syncWithFirebase() {
+                get syncWithServer() {
                     return this.syncWithStorage
                 },
             }),

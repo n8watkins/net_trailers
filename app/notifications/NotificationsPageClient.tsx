@@ -32,7 +32,7 @@ export default function NotificationsPageClient() {
         markAllNotificationsAsRead,
     } = useNotificationStore()
 
-    // Deduplicate notifications by ID (in case of duplicates in Firestore)
+    // Deduplicate notifications by ID (in case of duplicates in the database)
     const notifications = useMemo(() => {
         const seen = new Set<string>()
         return rawNotifications.filter((n) => {

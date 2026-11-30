@@ -24,7 +24,7 @@ import { ChatBubbleLeftRightIcon, ArrowLeftIcon } from '@heroicons/react/24/outl
 import { ChatBubbleLeftRightIcon as ChatBubbleSolidIcon } from '@heroicons/react/24/solid'
 import useAuth from '@/hooks/useAuth'
 
-// Helper to coerce epoch-ms numbers (API) or legacy Firestore-style objects to number | null
+// Helper to coerce epoch-ms numbers (API) or old Firestore-style objects to number | null
 const timestampToNumber = (ts: unknown): number | null => {
     if (!ts) return null
     if (typeof ts === 'number') return ts

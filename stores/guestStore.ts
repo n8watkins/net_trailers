@@ -31,6 +31,6 @@ export const useGuestStore = createUserStore({
     },
     idField: 'guestId',
     trackingContext: 'GuestStore',
-    enableFirebaseSync: false,
+    enableServerSync: false,
     enableGuestFeatures: true,
 })

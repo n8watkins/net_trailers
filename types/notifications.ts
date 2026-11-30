@@ -20,7 +20,7 @@ export type NotificationType =
  * Notification
  *
  * Represents a single notification for a user.
- * Stored in Firestore at /users/{userId}/notifications/{notificationId}
+ * Stored in the Turso `notifications` table
  */
 export interface Notification {
     /** Unique notification ID */

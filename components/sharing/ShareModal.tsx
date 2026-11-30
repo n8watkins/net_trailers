@@ -39,7 +39,7 @@ interface ShareModalProps {
  * - View statistics
  *
  * Auth is handled via the Auth.js session cookie (authenticatedFetch);
- * no Firebase bearer token is required.
+ * no bearer token is required.
  */
 export default function ShareModal({
     isOpen,

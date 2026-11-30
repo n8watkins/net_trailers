@@ -9,7 +9,7 @@
  * Shareable Link
  *
  * Represents a unique share link for a collection.
- * Stored in Firestore at /shares/{shareId}
+ * Stored in the Turso `shares` table
  */
 export interface ShareableLink {
     /** Unique share ID (nanoid or uuid) */

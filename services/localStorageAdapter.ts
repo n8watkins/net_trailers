@@ -7,7 +7,7 @@ import { GuestStorageService } from './guestStorageService'
  *
  * Wraps GuestStorageService to conform to the StorageAdapter interface.
  * This enables a unified store implementation that works with both
- * Firebase (async) and localStorage (sync) backends.
+ * server (async) and localStorage (sync) backends.
  *
  * Note: Methods are async to match the interface, but operations
  * are synchronous under the hood (isAsync = false).

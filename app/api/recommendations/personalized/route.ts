@@ -4,13 +4,13 @@
  * POST /api/recommendations/personalized - Initial fetch with full user data
  *   supplied by the client (liked movies, watchlist, etc.) in the request body.
  *   Phase 2 feedback signals are now read from the Drizzle interaction_summary
- *   table via db/queries/interactions.ts instead of Firestore.
+ *   table via db/queries/interactions.ts instead of the old Firestore.
  *
  * GET /api/recommendations/personalized?page=N - Pagination for infinite scroll.
  *   User preferences are loaded from the Drizzle user_preferences table via
- *   db/queries/userPreferences.ts instead of Firestore.
+ *   db/queries/userPreferences.ts instead of the old Firestore.
  *
- * Auth: Auth.js session cookie via withAuth() - no Firebase ID token needed.
+ * Auth: Auth.js session cookie via withAuth() - no ID token needed.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -55,7 +55,7 @@ import { filterWhenChildSafe } from '@/utils/childSafetyFilter'
  * Derive RecommendationFeedback records from the persisted Drizzle
  * interaction_summary for the given user.
  *
- * The original code queried Firestore's `recommendation_feedback` collection.
+ * The old code queried Firestore's `recommendation_feedback` collection.
  * After migration, feedback actions are recorded as standard interactions via
  * POST /api/recommendations/feedback → recordInteraction().  The accumulated
  * genre-preference / top-content data that processFeedback() previously

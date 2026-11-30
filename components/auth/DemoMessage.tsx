@@ -88,7 +88,7 @@ export default function DemoMessage() {
                                     Portfolio project showcasing:
                                 </p>
                                 <div className="space-y-2 text-gray-100">
-                                    <p className="text-base">• Next.js + TypeScript + Firebase</p>
+                                    <p className="text-base">• Next.js + TypeScript + Turso</p>
                                     <p className="text-base">• Movie ratings & watchlist system</p>
                                     <p className="text-base">• Professional authentication</p>
                                     <p className="text-base">• Real-time data synchronization</p>

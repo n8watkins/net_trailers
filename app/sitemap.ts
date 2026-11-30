@@ -82,7 +82,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ]
 
     // Note: Dynamic pages like /rankings/[id], /users/[userId], etc.
-    // could be added here by fetching from Firestore, but that would
+    // could be added here by fetching from the database, but that would
     // require database access at build time. For now, we only include
     // static routes. Search engines will discover dynamic pages through
     // internal links.

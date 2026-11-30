@@ -18,7 +18,7 @@ export interface WatchHistoryState {
     history: WatchHistoryEntry[]
     isLoading: boolean
     currentSessionId: string | null // Track active session to prevent data mixing
-    lastSyncedAt: number | null // Timestamp of last successful Firestore sync
+    lastSyncedAt: number | null // Timestamp of last successful server sync
     syncError: string | null // Last sync error message
 }
 
@@ -38,7 +38,7 @@ export interface WatchHistoryActions {
     // Clear all watch history (local state only)
     clearHistory: () => void
 
-    // Clear all watch history with persistence (Firestore or localStorage)
+    // Clear all watch history with persistence (server or localStorage)
     clearHistoryWithPersistence: (
         sessionType: 'guest' | 'authenticated',
         sessionId: string
@@ -50,11 +50,11 @@ export interface WatchHistoryActions {
     // Set loading state
     setLoading: (loading: boolean) => void
 
-    // Load watch history from Firestore (authenticated users only)
-    loadFromFirestore: (userId: string) => Promise<void>
+    // Load watch history from the server (authenticated users only)
+    loadFromServer: (userId: string) => Promise<void>
 
-    // Sync local history with Firestore (for authenticated users)
-    syncWithFirestore: (userId: string) => Promise<void>
+    // Sync local history with the server (for authenticated users)
+    syncWithServer: (userId: string) => Promise<void>
 
     // Migrate guest history to authenticated user account
     migrateGuestToAuth: (userId: string) => Promise<void>
@@ -70,7 +70,7 @@ export interface WatchHistoryActions {
 
 export type WatchHistoryStore = WatchHistoryState & WatchHistoryActions
 
-// Firestore document structure
+// Watch history document structure
 export interface WatchHistoryDocument {
     history: WatchHistoryEntry[]
     updatedAt: number

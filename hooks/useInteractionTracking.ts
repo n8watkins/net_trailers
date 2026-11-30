@@ -10,7 +10,7 @@ import { trackingLog } from '@/utils/debugLogger'
 /**
  * Helper that converts a Content object into the minimal fields the
  * POST /api/interactions endpoint expects. Mirrors the old
- * createInteractionFromContent() logic without the Firestore dependency.
+ * createInteractionFromContent() logic without the old Firestore dependency.
  */
 function buildInteractionPayload(
     content: Content,

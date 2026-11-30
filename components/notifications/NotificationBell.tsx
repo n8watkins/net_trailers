@@ -29,7 +29,7 @@ export default function NotificationBell() {
     }, [])
 
     // Subscribe to real-time notifications
-    // Skip for guest users (no Firebase notifications for guests)
+    // Skip for guest users (no server notifications for guests)
     useEffect(() => {
         if (userId && !isGuest) {
             subscribe(userId)

@@ -204,10 +204,10 @@ export class SessionManagerService {
         // Load auth data - but don't wait forever
         const loadStart = Date.now()
 
-        // Start with default preferences and load Firebase data async
+        // Start with default preferences and load server data async
         let authPreferences = this.getDefaultUserPreferences()
 
-        // Load Firebase data in background with timeout
+        // Load server data in background with timeout
         const currentUserId = user.uid
         this.loadAuthPreferences(currentUserId)
             .then((prefs) => {
@@ -245,7 +245,7 @@ export class SessionManagerService {
             })
 
         sessionLog(
-            `📚 [AUTH-INIT-TIMING] Using default preferences initially, Firebase loading in background`
+            `📚 [AUTH-INIT-TIMING] Using default preferences initially, server loading in background`
         )
 
         const userSession: UserSession = {

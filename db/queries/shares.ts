@@ -2,13 +2,13 @@
  * Shares Drizzle query module.
  *
  * Replaces utils/firestore/shares.ts. Operates on the `shares` table defined
- * in db/schema.ts. All Firestore primitives are mapped:
+ * in db/schema.ts. All old Firestore primitives are mapped:
  *   - FieldValue.increment()      → sql`${col} + 1`
  *   - collection().where()        → db.select().where()
  *   - doc().set() / doc().update() → db.insert() / db.update()
  *   - doc().delete()              → db.delete()
  *
- * The key architectural difference from the Firestore version: the shared
+ * The key architectural difference from the old Firestore version: the shared
  * content snapshot (collection items + advancedFilters + collection metadata)
  * is captured at share-creation time and stored in `shares.snapshot`. The
  * public read path therefore never needs to touch the user's own preferences

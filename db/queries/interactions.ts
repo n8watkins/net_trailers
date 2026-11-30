@@ -288,7 +288,7 @@ function rowToInteraction(row: InteractionRow): UserInteraction {
     }
 }
 
-/** Mirrors the genre map in the original Firestore utils/firestore/interactions.ts. */
+/** Mirrors the genre map in the old Firestore utils/firestore/interactions.ts. */
 const GENRE_NAMES: Record<number, string> = {
     28: 'Action',
     12: 'Adventure',

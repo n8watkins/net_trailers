@@ -90,7 +90,7 @@ export const Z_INDEX = {
     // Development/debug overlays (same level as auth)
     // ========================================
 
-    /** Firebase call tracker badge */
+    /** Debug badge (the old Firebase call tracker is removed) */
     DEBUG_BADGE: 9998,
 
     /** Debug controls, Web Vitals HUD, page loader */

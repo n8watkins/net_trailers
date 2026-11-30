@@ -154,7 +154,7 @@ export function useSessionManager() {
 
         const initializeSession = async () => {
             // CRITICAL: Don't initialize anything while auth is loading
-            // Wait for Firebase to confirm before making any decisions
+            // Wait for the session check to confirm before making any decisions
             if (authLoading) {
                 sessionLog(
                     '⏸️ [SESSION-TIMING] Auth still loading, skipping session initialization'

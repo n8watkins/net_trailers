@@ -7,7 +7,7 @@
  * - Guest users: localStorage with session-scoped keys
  *
  * The previous implementation used Firebase auth.onAuthStateChanged to wait
- * for the Firebase Auth SDK to be ready before loading. That Firebase dependency
+ * for the Firebase Auth SDK to be ready before loading. That old Firebase dependency
  * has been replaced with the app's useAuth() hook (from hooks/useAuth.tsx)
  * which exposes the Auth.js session state via `user` and `loading`.
  */
@@ -44,7 +44,7 @@ export function useWatchHistory() {
         getWatchEntry,
         clearHistory: clearHistoryInStore,
         removeEntry: removeEntryFromStore,
-        loadFromFirestore,
+        loadFromServer,
         switchSession,
         loadGuestSession,
         saveGuestSession,
@@ -91,9 +91,9 @@ export function useWatchHistory() {
             authUser?.uid === userId
         ) {
             // Authenticated user with a valid session but store hasn't loaded their data yet.
-            // The Auth.js session cookie is already present (no need to wait for Firebase SDK).
+            // The Auth.js session cookie is already present (no need to wait for an auth SDK).
             watchHistoryLog('[Watch History] Loading authenticated user data from API')
-            loadFromFirestore(userId).catch((error) => {
+            loadFromServer(userId).catch((error) => {
                 watchHistoryError('[Watch History] Failed to load from API:', error)
             })
         }
@@ -105,7 +105,7 @@ export function useWatchHistory() {
         authLoading,
         authUser?.uid,
         switchSession,
-        loadFromFirestore,
+        loadFromServer,
     ])
 
     /* ---------------------------------------------------------------------- */
@@ -150,7 +150,7 @@ export function useWatchHistory() {
             // entry deletion is not exposed via the current API. Re-sync from server
             // to keep state consistent after optimistic removal.
             try {
-                await loadFromFirestore(userId!)
+                await loadFromServer(userId!)
             } catch (error) {
                 watchHistoryError('[Watch History] Failed to re-sync after remove:', error)
             }

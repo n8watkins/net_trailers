@@ -296,7 +296,7 @@ export async function markNotificationsEmailSent(notificationIds: string[]): Pro
  *
  * NOTE: expiresAt lives inside the JSON `data` column, so we can only prune
  * by the createdAt column here. An explicit cleanup cron can handle expiresAt
- * if needed; for now we match the Firestore behaviour of pruning by age.
+ * if needed; for now we match the old Firestore behaviour of pruning by age.
  */
 export async function pruneOldNotifications(
     userId: string,

@@ -2,7 +2,7 @@
  * POST /api/shares/create
  *
  * Create a shareable link for a collection. Auth.js session is used for
- * identity - no Firebase token is required.
+ * identity - no token is required.
  *
  * Request body:
  * {

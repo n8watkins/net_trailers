@@ -6,7 +6,7 @@
  *   - arrayUnion()     → JSON column read-modify-write in a transaction
  *   - runTransaction() → db.transaction()
  *
- * The Firestore module embedded replies as a `replies?: RankingComment[]` array
+ * The old Firestore module embedded replies as a `replies?: RankingComment[]` array
  * inside the parent comment document. This module preserves that exact shape -
  * replies are stored in the same `ranking_comments` row's JSON `text` column
  * via the `parentCommentId` FK pattern, and the parent row also carries an
@@ -16,7 +16,7 @@
  * NOTE ON REPLIES EMBEDDING
  * The schema stores each reply as its own `ranking_comments` row (parentCommentId
  * non-null), but the parent row does NOT have a dedicated JSON column for
- * embedded replies - that was a Firestore-only trick. In SQLite we reconstruct
+ * embedded replies - that was an old Firestore-only trick. In SQLite we reconstruct
  * the `replies` array at query time by joining child rows.
  *
  * getRankingComments() therefore returns top-level comments only and attaches

@@ -77,7 +77,7 @@ export async function createNotification(
 /**
  * Fetch all notifications for the authenticated user (paginated).
  *
- * The `startAfterDoc` parameter was a Firestore cursor - it is no longer used;
+ * The `startAfterDoc` parameter was an old Firestore cursor - it is no longer used;
  * callers that passed it will simply get the first page. For true pagination use
  * the offset-based parameters of listNotifications in the query layer.
  */

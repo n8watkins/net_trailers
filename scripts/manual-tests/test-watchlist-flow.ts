@@ -3,8 +3,8 @@
  *
  * Flow:
  * 1. Create a new custom list using UserListsService
- * 2. Save the updated preferences to Firebase using AuthStorageService
- * 3. Load the data back from Firebase
+ * 2. Save the updated preferences to the server using AuthStorageService
+ * 3. Load the data back from the server
  * 4. Verify the list was persisted correctly
  */
 
@@ -85,17 +85,17 @@ async function testWatchlistFlow() {
             itemCount: UserListsService.getList(preferences, sciFiList.id)?.items.length,
         })
 
-        // Step 4: Save to Firebase
-        console.log('\n📝 Step 4: Saving preferences to Firebase...')
+        // Step 4: Save to the server
+        console.log('\n📝 Step 4: Saving preferences to the server...')
         await AuthStorageService.saveUserData(testUserId, preferences)
-        console.log('✅ Data saved to Firestore at path:', `users/${testUserId}`)
+        console.log('✅ Data saved to the database at path:', `users/${testUserId}`)
 
         // Step 5: Clear local cache to force fresh load
-        console.log('\n📝 Step 5: Clearing cache and loading from Firebase...')
+        console.log('\n📝 Step 5: Clearing cache and loading from the server...')
 
-        // Step 6: Load back from Firebase
+        // Step 6: Load back from the server
         const loadedPreferences = await AuthStorageService.loadUserData(testUserId)
-        console.log('✅ Data loaded from Firebase:', {
+        console.log('✅ Data loaded from the server:', {
             totalLists: loadedPreferences.userCreatedWatchlists.length,
             customLists: loadedPreferences.userCreatedWatchlists.map((l) => ({
                 name: l.name,

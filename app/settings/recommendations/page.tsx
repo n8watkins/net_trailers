@@ -56,7 +56,7 @@ const RecommendationsPage: React.FC = () => {
     // Track the last preferences we loaded from the store to detect external changes
     const lastLoadedPrefsRef = React.useRef(currentPreferences)
 
-    // React to store changes (from hydration, Firestore sync, or other tabs)
+    // React to store changes (from hydration, server sync, or other tabs)
     React.useEffect(() => {
         // Wait until session is initialized and we have real data
         if (userData.isInitializing) {
@@ -154,7 +154,7 @@ const RecommendationsPage: React.FC = () => {
         }
 
         try {
-            // Clear all watch history with persistence (Firestore or localStorage)
+            // Clear all watch history with persistence (server or localStorage)
             const sessionType = isGuest ? 'guest' : 'authenticated'
             await clearWatchHistoryWithPersistence(sessionType, activeSessionId)
 

@@ -21,7 +21,7 @@
  *   contentIds     – comma-separated TMDB IDs for curated/AI-generated rows
  *   fallbackGenreLogic – "AND" | "OR"  (used on page 2+ of curated rows)
  *
- * Response contract (unchanged from the Firebase version):
+ * Response contract (unchanged from the old Firebase version):
  * {
  *   results: Content[]
  *   page: number

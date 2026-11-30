@@ -3,7 +3,7 @@
  *
  * DELETE - delete a reply (reply owner, thread owner, or admin)
  *
- * Ownership rules (matching original Firestore behaviour):
+ * Ownership rules (matching the old Firestore behaviour):
  *   1. The reply's own author may delete their reply.
  *   2. The thread's author may delete ANY reply in their thread.
  *   3. Admins may delete anything.
