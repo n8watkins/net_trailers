@@ -22,10 +22,7 @@ import RecommendationInsightsModal from './RecommendationInsightsModal'
 import GenrePreferenceModal, { PreviewContent } from './GenrePreferenceModal'
 import TitlePreferenceModal, { ContentWithCredits } from './TitlePreferenceModal'
 import { GenrePreference, VotedContent, SkippedContent } from '../../types/shared'
-import {
-    aggregateUserInteractions,
-    shouldRefreshSummary,
-} from '../../utils/recommendations/interactionAggregator'
+import { aggregateUserInteractions } from '../../utils/recommendations/interactionAggregator'
 import type { InteractionSummary } from '../../utils/recommendations/interactionAggregator'
 import { useRecommendationFeedback } from '../../hooks/useRecommendationFeedback'
 import { FEEDBACK_CONSTRAINTS } from '../../types/recommendations'

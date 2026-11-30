@@ -95,7 +95,12 @@ export default function SearchSuggestionsDropdown({
                                   person={person}
                                   index={index}
                                   isSelected={selectedResultIndex === index}
-                                  onClick={onQuickPersonClick || (() => {})}
+                                  onClick={
+                                      onQuickPersonClick ||
+                                      (() => {
+                                          // No handler supplied: clicking a person does nothing
+                                      })
+                                  }
                                   onRef={(el) => {
                                       resultRefs.current[index] = el
                                   }}

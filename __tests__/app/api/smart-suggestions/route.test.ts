@@ -50,6 +50,13 @@ const mockRouteGeminiRequest = routeGeminiRequest as jest.MockedFunction<typeof 
 const mockExtractGeminiText = extractGeminiText as jest.MockedFunction<typeof extractGeminiText>
 const mockGetTMDBInstance = TMDBApiClient.getInstance as jest.Mock
 
+/** A suggestion as it appears in the route's JSON response */
+interface ResponseSuggestion {
+    type: string
+    value: unknown
+    source: string
+}
+
 function createTmdbResult() {
     return {
         suggestions: [
@@ -156,10 +163,12 @@ describe('/api/smart-suggestions - Refactored flow', () => {
             const data = await response.json()
 
             expect(response.status).toBe(200)
-            const genreSuggestion = data.suggestions.find((s: any) => s.type === 'genre')
+            const genreSuggestion = data.suggestions.find(
+                (s: ResponseSuggestion) => s.type === 'genre'
+            )
             expect(genreSuggestion).toBeDefined()
-            expect(genreSuggestion.value).toEqual(['horror', 'thriller'])
-            expect(genreSuggestion.source).toBe('gemini')
+            expect(genreSuggestion?.value).toEqual(['horror', 'thriller'])
+            expect(genreSuggestion?.source).toBe('gemini')
             expect(mockGenerateSmartSuggestions).toHaveBeenCalledWith(
                 expect.objectContaining({ mediaType: 'tv' }),
                 undefined
@@ -182,10 +191,12 @@ describe('/api/smart-suggestions - Refactored flow', () => {
             )
             const data = await response.json()
 
-            const contentList = data.suggestions.find((s: any) => s.type === 'content_list')
+            const contentList = data.suggestions.find(
+                (s: ResponseSuggestion) => s.type === 'content_list'
+            )
             expect(contentList).toBeDefined()
-            expect(contentList.value).toEqual([42])
-            expect(contentList.source).toBe('gemini')
+            expect(contentList?.value).toEqual([42])
+            expect(contentList?.source).toBe('gemini')
             expect(mockTMDBFetch).toHaveBeenCalledWith('/search/movie', {
                 query: 'Blade Runner',
                 year: 1982,

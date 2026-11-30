@@ -2,7 +2,6 @@ import { useSessionStore } from '../stores/sessionStore'
 import { useAuthStore } from '../stores/authStore'
 import { useGuestStore } from '../stores/guestStore'
 import { Content } from '../typings'
-import type { RatedContent } from '../types/shared'
 
 /**
  * Lightweight hook for components that need liked/hidden/rating operations

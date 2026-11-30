@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { generateSmartSuggestions } from '../../../utils/smartRowSuggestions'
+import {
+    generateSmartSuggestions,
+    type Suggestion,
+    type SuggestionResult,
+} from '../../../utils/smartRowSuggestions'
 import { getAiVisitor } from '@/lib/aiVisitor'
 import { consumeAiQuota, refundAiQuota, type ConsumeResult } from '@/lib/aiQuota'
-import { analyzeText } from '@/lib/gemini/analyzeText'
+import { analyzeText, type MovieRecommendation, type TextAnalysis } from '@/lib/gemini/analyzeText'
 import { TMDBApiClient } from '@/utils/tmdbApi'
 import { sanitizeInput } from '@/utils/inputSanitization'
 import { apiError, apiWarn } from '@/utils/debugLogger'
@@ -62,12 +66,7 @@ export async function POST(request: NextRequest) {
         const tmdbResult = await generateSmartSuggestions(inputData, seed)
 
         const mergedResult = geminiInsights
-            ? await mergeGeminiInsights(
-                  tmdbResult,
-                  geminiInsights,
-                  mediaType,
-                  request.nextUrl.origin
-              )
+            ? await mergeGeminiInsights(tmdbResult, geminiInsights, mediaType)
             : { ...tmdbResult, mediaType }
 
         if (ai === 'used') {
@@ -75,8 +74,7 @@ export async function POST(request: NextRequest) {
                 const nameResult = await generateCreativeRowName(
                     request.nextUrl.origin,
                     sanitizedRawText,
-                    mediaType,
-                    geminiInsights
+                    mediaType
                 )
                 if (nameResult) {
                     mergedResult.rowNames = [nameResult, ...(mergedResult.rowNames || [])].slice(
@@ -99,8 +97,7 @@ export async function POST(request: NextRequest) {
 async function generateCreativeRowName(
     origin: string,
     rawText: string,
-    mediaType: string,
-    geminiInsights: any
+    mediaType: string
 ): Promise<string | null> {
     if (!rawText) {
         return null
@@ -165,13 +162,12 @@ Response: Just the name, nothing else.`
 }
 
 async function mergeGeminiInsights(
-    tmdbResult: any,
-    geminiInsights: any,
-    mediaType: string,
-    origin: string
-): Promise<any> {
+    tmdbResult: SuggestionResult,
+    geminiInsights: TextAnalysis,
+    mediaType: string
+): Promise<SuggestionResult & { mediaType: string }> {
     const { suggestions, rowNames } = tmdbResult
-    const mergedSuggestions = [...suggestions]
+    const mergedSuggestions: Suggestion[] = [...suggestions]
 
     if (geminiInsights.genreIds && geminiInsights.genreIds.length > 0) {
         mergedSuggestions.push({
@@ -212,7 +208,10 @@ async function mergeGeminiInsights(
     }
 }
 
-async function searchTMDBForTitles(recommendations: any[], mediaType: string): Promise<number[]> {
+async function searchTMDBForTitles(
+    recommendations: MovieRecommendation[],
+    mediaType: string
+): Promise<number[]> {
     const tmdb = TMDBApiClient.getInstance()
     const ids: number[] = []
 
@@ -225,10 +224,10 @@ async function searchTMDBForTitles(recommendations: any[], mediaType: string): P
                       ? '/search/movie'
                       : '/search/multi'
 
-            const result = (await tmdb.fetch(searchEndpoint, {
+            const result = await tmdb.fetch<{ results?: Array<{ id?: number }> }>(searchEndpoint, {
                 query: rec.title,
                 year: rec.year,
-            })) as any
+            })
 
             const match = result?.results?.[0]
             if (match?.id) {

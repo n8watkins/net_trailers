@@ -1,12 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import {
-    ChevronDownIcon,
-    ChevronUpIcon,
-    SparklesIcon,
-    XMarkIcon,
-} from '@heroicons/react/24/outline'
+import { XMarkIcon } from '@heroicons/react/24/outline'
 import Image from 'next/image'
 import { AdvancedFilters } from '../../types/collections'
 
@@ -21,25 +16,6 @@ interface AdvancedFiltersSectionProps {
     filters: AdvancedFilters
     onChange: (filters: AdvancedFilters) => void
 }
-
-// Popularity scale mapping (user-friendly labels -> TMDB values)
-const POPULARITY_SCALE = [
-    { label: 'Any', value: 0 },
-    { label: 'Low', value: 10 },
-    { label: 'Medium', value: 50 },
-    { label: 'High', value: 100 },
-    { label: 'Very High', value: 200 },
-]
-
-// Vote count scale mapping (user-friendly labels -> actual counts)
-// Based on research: Starship Troopers (cult classic) has ~5,227 votes
-const VOTE_COUNT_SCALE = [
-    { label: 'Any', value: 0 },
-    { label: 'Few (100+)', value: 100 },
-    { label: 'Some (1K+)', value: 1000 },
-    { label: 'Many (5K+)', value: 5000 }, // Good for cult classics
-    { label: 'Tons (10K+)', value: 10000 },
-]
 
 /**
  * AdvancedFiltersSection Component
@@ -81,7 +57,11 @@ export function AdvancedFiltersSection({ filters, onChange }: AdvancedFiltersSec
         }
     }
 
-    const updateFilter = (key: keyof AdvancedFilters, value: any) => {
+    // `string` is allowed on top of the field types: withDirector is set from a single name
+    const updateFilter = (
+        key: keyof AdvancedFilters,
+        value: AdvancedFilters[keyof AdvancedFilters] | string
+    ) => {
         onChange({
             ...filters,
             [key]: value,

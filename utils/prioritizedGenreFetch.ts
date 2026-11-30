@@ -10,6 +10,7 @@
  * For "trending" with genres, we use /discover with sort_by=popularity.desc
  */
 
+import type { Content } from '../typings'
 import { CHILD_SAFE_DISCOVER_QUERY } from './childSafetyRule'
 
 const BASE_URL = 'https://api.themoviedb.org/3'
@@ -17,7 +18,7 @@ const BASE_URL = 'https://api.themoviedb.org/3'
 type GenreLogic = 'AND' | 'OR'
 
 interface TMDBResponse {
-    results: any[]
+    results: Content[]
     page: number
     total_pages: number
     total_results: number

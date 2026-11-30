@@ -88,7 +88,7 @@ export default function NotificationItem({ notification }: NotificationItemProps
                     setIsLoading(false)
                     return
                 }
-            } catch (error) {
+            } catch {
                 clearTimeout(timeoutId)
                 // Silently handle errors - user will see loading state end
             }

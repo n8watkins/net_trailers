@@ -36,7 +36,9 @@ export async function GET(request: NextRequest, context: RouteContext): Promise<
     }
 
     // Increment view count (fire-and-forget; don't await to keep response fast)
-    incrementThreadViews(id).catch(() => {})
+    incrementThreadViews(id).catch(() => {
+        // Best-effort: a failed view count must not fail the request
+    })
 
     // Annotate like-status for the authenticated viewer
     const viewerId = await currentUserId()

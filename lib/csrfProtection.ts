@@ -109,10 +109,10 @@ export function applyCsrfProtection(request: NextRequest): NextResponse | null {
 /**
  * Higher-order function to wrap route handlers with CSRF protection
  */
-export function withCsrfProtection(
-    handler: (request: NextRequest, ...args: any[]) => Promise<NextResponse>
+export function withCsrfProtection<Args extends unknown[]>(
+    handler: (request: NextRequest, ...args: Args) => Promise<NextResponse>
 ) {
-    return async (request: NextRequest, ...args: any[]): Promise<NextResponse> => {
+    return async (request: NextRequest, ...args: Args): Promise<NextResponse> => {
         // Apply CSRF protection
         const csrfResponse = applyCsrfProtection(request)
         if (csrfResponse) {
@@ -128,10 +128,10 @@ export function withCsrfProtection(
  * Wrapper for auth middleware routes
  * For routes that use withAuth(), apply CSRF protection to the inner handler
  */
-export function withCsrfForAuthRoute(
-    handler: (request: NextRequest, userId: string, ...args: any[]) => Promise<NextResponse>
+export function withCsrfForAuthRoute<Args extends unknown[]>(
+    handler: (request: NextRequest, userId: string, ...args: Args) => Promise<NextResponse>
 ) {
-    return async (request: NextRequest, userId: string, ...args: any[]): Promise<NextResponse> => {
+    return async (request: NextRequest, userId: string, ...args: Args): Promise<NextResponse> => {
         // Apply CSRF protection
         const csrfResponse = applyCsrfProtection(request)
         if (csrfResponse) {

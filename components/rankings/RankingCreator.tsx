@@ -9,12 +9,11 @@
 
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { Content, getTitle, getPosterPath, getYear } from '@/typings'
 import {
     Ranking,
-    RankedItem,
     CreateRankingRequest,
     UpdateRankingRequest,
     RANKING_CONSTRAINTS,
@@ -69,7 +68,7 @@ export function RankingCreator({ existingRanking, onComplete, onCancel }: Rankin
     // Step 1: Basic info
     const [title, setTitle] = useState('')
     const [description, setDescription] = useState('')
-    const [itemCount, setItemCount] = useState(10)
+    const [, setItemCount] = useState(10)
     const [isPublic, setIsPublic] = useState(true)
 
     // Step 2: Content selection

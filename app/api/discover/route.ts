@@ -3,6 +3,7 @@ import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { filterChildSafe } from '@/utils/childSafetyFilter'
 import { CHILD_SAFE_DISCOVER_PARAMS } from '@/utils/childSafetyRule'
 import { apiError } from '@/utils/debugLogger'
+import type { Content } from '@/typings'
 
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
@@ -94,7 +95,7 @@ export async function GET(request: NextRequest) {
         const data = await response.json()
 
         // Add media_type to each item for consistency
-        let enrichedResults = data.results.map((item: any) => ({
+        let enrichedResults = data.results.map((item: Content) => ({
             ...item,
             media_type: mediaType,
         }))

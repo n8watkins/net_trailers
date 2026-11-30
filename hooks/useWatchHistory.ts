@@ -18,7 +18,6 @@ import { useSessionStore } from '../stores/sessionStore'
 import { authenticatedFetch } from '../lib/authenticatedFetch'
 import useAuth from './useAuth'
 import type { Content } from '../typings'
-import type { WatchHistoryEntry } from '../types/watchHistory'
 import { watchHistoryLog, watchHistoryError } from '../utils/debugLogger'
 
 export function useWatchHistory() {
@@ -46,7 +45,6 @@ export function useWatchHistory() {
         removeEntry: removeEntryFromStore,
         loadFromServer,
         switchSession,
-        loadGuestSession,
         saveGuestSession,
         clearGuestSession,
     } = useWatchHistoryStore()

@@ -592,7 +592,7 @@ export default function TitlePreferenceModal({
                                     if (!person || !person.profile_path) return null
 
                                     // Extract person ID from TMDB data if available
-                                    const personId = (person as any).id
+                                    const personId = person.id
 
                                     return (
                                         <button

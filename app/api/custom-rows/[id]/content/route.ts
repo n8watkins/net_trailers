@@ -208,7 +208,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             let userHiddenCount = 0
             if (hiddenIdsSet.size > 0) {
                 const before = cachedResults.length
-                filteredResults = cachedResults.filter((item: any) => !hiddenIdsSet.has(item.id))
+                filteredResults = cachedResults.filter((item) => !hiddenIdsSet.has(item.id))
                 userHiddenCount = before - filteredResults.length
             }
 
@@ -356,7 +356,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         // those utilities here.
         const unifiedGenreIds = genresParam.split(',').map((g) => g.trim())
 
-        let enrichedResults: any[] = []
+        let enrichedResults: Content[] = []
         let totalPages = 0
         let totalResults = 0
 
@@ -406,14 +406,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                     ),
                 ])
 
-                const movieResults = movieData.results.map((item: any) => ({
-                    ...item,
-                    media_type: 'movie',
-                }))
-                const tvResults = tvData.results.map((item: any) => ({
-                    ...item,
-                    media_type: 'tv',
-                }))
+                const movieResults = movieData.results.map(
+                    (item: Content) => ({ ...item, media_type: 'movie' }) as Content
+                )
+                const tvResults = tvData.results.map(
+                    (item: Content) => ({ ...item, media_type: 'tv' }) as Content
+                )
 
                 enrichedResults = []
                 const maxLength = Math.max(movieResults.length, tvResults.length)
@@ -440,10 +438,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                     adjustedPageNumber,
                     API_KEY!
                 )
-                enrichedResults = data.results.map((item: any) => ({
-                    ...item,
-                    media_type: mediaType,
-                }))
+                enrichedResults = data.results.map(
+                    (item) => ({ ...item, media_type: mediaType }) as Content
+                )
                 totalPages = data.total_pages
                 totalResults = data.total_results
             } else {
@@ -456,10 +453,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                     childSafeMode,
                     genreLogic
                 )
-                enrichedResults = data.results.map((item: any) => ({
-                    ...item,
-                    media_type: mediaType,
-                }))
+                enrichedResults = data.results.map(
+                    (item) => ({ ...item, media_type: mediaType }) as Content
+                )
                 totalPages = data.total_pages
                 totalResults = data.total_results
             }
@@ -479,7 +475,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             let userHiddenCount = 0
             if (hiddenIdsSet.size > 0) {
                 const before = enrichedResults.length
-                enrichedResults = enrichedResults.filter((item: any) => !hiddenIdsSet.has(item.id))
+                enrichedResults = enrichedResults.filter((item) => !hiddenIdsSet.has(item.id))
                 userHiddenCount = before - enrichedResults.length
             }
 
@@ -506,7 +502,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         let userHiddenCount = 0
         if (hiddenIdsSet.size > 0) {
             const before = enrichedResults.length
-            filteredResults = enrichedResults.filter((item: any) => !hiddenIdsSet.has(item.id))
+            filteredResults = enrichedResults.filter((item) => !hiddenIdsSet.has(item.id))
             userHiddenCount = before - filteredResults.length
         }
 

@@ -22,7 +22,7 @@ interface RankingRowProps {
 
 export function RankingRow({ title, emoji, rankings, showAuthor = true, onLike }: RankingRowProps) {
     const rowRef = useRef<HTMLDivElement>(null)
-    const [isMoved, setIsMoved] = useState(false)
+    const [, setIsMoved] = useState(false)
     const [showLeftArrow, setShowLeftArrow] = useState(false)
     const [showRightArrow, setShowRightArrow] = useState(true)
 

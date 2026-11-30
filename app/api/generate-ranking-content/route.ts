@@ -5,6 +5,18 @@ import { sanitizeInput } from '@/utils/inputSanitization'
 import { apiLog, apiError, apiWarn } from '@/utils/debugLogger'
 import { loadUserPreferences } from '@/db/queries/userPreferences'
 import { routeGeminiRequest, extractGeminiText } from '@/lib/geminiRouter'
+
+/** The fields of a TMDB search hit that are read when enriching a ranking */
+interface TMDBSearchMatch {
+    id: number
+    title?: string
+    name?: string
+    release_date?: string
+    first_air_date?: string
+    poster_path?: string | null
+    vote_average?: number
+    overview?: string
+}
 import { resolveChildSafetyForUser } from '@/lib/childSafetyServer'
 import { filterChildSafeBy } from '@/utils/childSafetyFilter'
 
@@ -293,7 +305,7 @@ async function enrichMoviesWithTMDB(
     const promises = movies.map(async (movie) => {
         try {
             let tmdbId: number | null = null
-            let tmdbData: any = null
+            let tmdbData: TMDBSearchMatch | null = null
 
             // Search TMDB by title + year
             // TMDB API v3 requires authentication via api_key query parameter

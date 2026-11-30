@@ -74,9 +74,8 @@ export default function GenrePreferenceModal({
     prefetchedPreviews = null,
 }: GenrePreferenceModalProps) {
     const [mounted, setMounted] = useState(false)
-    const [isSaving, setIsSaving] = useState(false)
     // Start with empty preferences for fresh quiz experience
-    const [preferences, setPreferences] = useState<Record<string, PreferenceValue>>({})
+    const [, setPreferences] = useState<Record<string, PreferenceValue>>({})
     const [currentIndex, setCurrentIndex] = useState(0)
     const [animatingVote, setAnimatingVote] = useState<PreferenceValue | null>(null)
     const [previewContent, setPreviewContent] = useState<Record<string, PreviewContent[]>>(

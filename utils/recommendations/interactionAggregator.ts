@@ -6,7 +6,7 @@
  * slices with comprehensive weighted analysis.
  */
 
-import { UserInteraction, INTERACTION_WEIGHTS, GenrePreference } from '@/types/interactions'
+import { UserInteraction, INTERACTION_WEIGHTS } from '@/types/interactions'
 import { RatedContent } from '@/types/shared'
 
 /**

@@ -263,8 +263,12 @@ export default function DebugControls() {
             })
         }
 
-        window.addEventListener('debugSettingsChanged', handleExternalChange as any)
-        return () => window.removeEventListener('debugSettingsChanged', handleExternalChange as any)
+        window.addEventListener('debugSettingsChanged', handleExternalChange as EventListener)
+        return () =>
+            window.removeEventListener(
+                'debugSettingsChanged',
+                handleExternalChange as EventListener
+            )
     }, [])
 
     // Save settings to localStorage (skip initial mount to avoid overwriting saved settings)
@@ -345,11 +349,6 @@ export default function DebugControls() {
 
     // Show all controls when hovering or dragging
     const showAllControls = isHovered || isDragging
-
-    // Helper to determine if a specific button should be shown
-    const shouldShowButton = (settingKey: keyof DebugSettings) => {
-        return showAllControls || settings[settingKey]
-    }
 
     // Helper to check if any setting in a category is enabled
     const hasEnabledSetting = (category: DebugCategory): boolean => {
@@ -1104,8 +1103,9 @@ export function useDebugSettings() {
             setSettings(event.detail)
         }
 
-        window.addEventListener('debugSettingsChanged', handleChange as any)
-        return () => window.removeEventListener('debugSettingsChanged', handleChange as any)
+        window.addEventListener('debugSettingsChanged', handleChange as EventListener)
+        return () =>
+            window.removeEventListener('debugSettingsChanged', handleChange as EventListener)
     }, [])
 
     return settings

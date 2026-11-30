@@ -5,7 +5,6 @@ import React, { useState } from 'react'
 import { CheckIcon } from '@heroicons/react/24/outline'
 import BuilderHeader from './BuilderHeader'
 import { CustomRowFormData } from '../../types/collections'
-import { Content } from '../../typings'
 import { WizardStep1Basic } from './WizardStep1Basic'
 import { WizardStep2Advanced } from './WizardStep2Advanced'
 import { WizardStep3NamePreview } from './WizardStep3NamePreview'
@@ -105,8 +104,6 @@ export function CollectionWizard({
 
     // Step validation
     const canProgressFromStep1 = formData.genres.length > 0 && formData.mediaType !== undefined
-    const canProgressFromStep2 = true // Advanced filters are all optional
-    const canProgressFromStep3 = formData.name.trim().length >= 3
 
     // Progress indicator
     const totalSteps = 4

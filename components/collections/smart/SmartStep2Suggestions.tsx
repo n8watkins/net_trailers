@@ -6,6 +6,18 @@ import { PlusIcon, XMarkIcon, SparklesIcon } from '@heroicons/react/24/solid'
 import { useToast } from '@/hooks/useToast'
 import { authenticatedFetch, AuthRequiredError } from '@/lib/authenticatedFetch'
 import { UNIFIED_GENRES, findUnifiedGenre } from '@/constants/unifiedGenres'
+import type { Suggestion } from '@/utils/smartRowSuggestions'
+
+/** A suggestion in the /api/smart-suggestions response that this step reads */
+type GenreApiSuggestion = { type: 'genre'; value: string[] }
+type PersonApiSuggestion = { type: 'cast' | 'director'; value: number; name?: string }
+type ApiSuggestion = GenreApiSuggestion | PersonApiSuggestion
+
+interface SmartSuggestionsResponse {
+    suggestions?: ApiSuggestion[]
+    rowNames?: string[]
+    mediaType?: 'movie' | 'tv' | 'both'
+}
 
 interface SmartStep2SuggestionsProps {
     inputData: {
@@ -13,7 +25,7 @@ interface SmartStep2SuggestionsProps {
     }
     onBack: () => void
     onContinue: (data: {
-        selectedSuggestions: any[]
+        selectedSuggestions: Suggestion[]
         selectedRowName: string
         mediaType: 'movie' | 'tv' | 'both'
     }) => void
@@ -75,25 +87,29 @@ export function SmartStep2Suggestions({
                 throw new Error('Failed to generate suggestions')
             }
 
-            const data = await response.json()
+            const data: SmartSuggestionsResponse = await response.json()
 
             // Extract genre IDs from suggestions
-            const genreSuggestion = data.suggestions?.find((s: any) => s.type === 'genre')
+            const genreSuggestion = data.suggestions?.find(
+                (s): s is GenreApiSuggestion => s.type === 'genre'
+            )
             const ids = genreSuggestion?.value || []
 
             // Extract people from AI suggestions (cast/director)
-            const castSuggestions = data.suggestions?.filter((s: any) => s.type === 'cast') || []
+            const castSuggestions =
+                data.suggestions?.filter((s): s is PersonApiSuggestion => s.type === 'cast') || []
             const directorSuggestions =
-                data.suggestions?.filter((s: any) => s.type === 'director') || []
+                data.suggestions?.filter((s): s is PersonApiSuggestion => s.type === 'director') ||
+                []
 
             const suggestedPeople = [
-                ...castSuggestions.map((s: any) => ({
+                ...castSuggestions.map((s) => ({
                     id: s.value,
                     name: s.name || 'Unknown',
                     type: 'actor' as const,
                     required: false,
                 })),
-                ...directorSuggestions.map((s: any) => ({
+                ...directorSuggestions.map((s) => ({
                     id: s.value,
                     name: s.name || 'Unknown',
                     type: 'director' as const,
@@ -177,7 +193,7 @@ export function SmartStep2Suggestions({
     }
 
     const handleContinue = () => {
-        const suggestions: any[] = []
+        const suggestions: Suggestion[] = []
 
         // Add genres
         if (genreIds.length > 0) {

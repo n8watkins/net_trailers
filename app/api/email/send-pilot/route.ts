@@ -30,11 +30,11 @@ async function fetchTrendingContent(): Promise<{ movies: Content[]; tvShows: Con
         const tvData = await tvRes.json()
 
         return {
-            movies: (moviesData.results || []).map((item: any) => ({
+            movies: (moviesData.results || []).map((item: Content) => ({
                 ...item,
                 media_type: 'movie' as const,
             })),
-            tvShows: (tvData.results || []).map((item: any) => ({
+            tvShows: (tvData.results || []).map((item: Content) => ({
                 ...item,
                 media_type: 'tv' as const,
             })),

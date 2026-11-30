@@ -43,7 +43,7 @@ const mockSearchState = {
         },
         history: [],
     },
-    setSearch: (updater: any) => {
+    setSearch: (updater: unknown) => {
         if (typeof updater === 'function') {
             const newState = updater(mockSearchState.search)
             Object.assign(mockSearchState.search, newState)

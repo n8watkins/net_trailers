@@ -233,7 +233,9 @@ export function subscribeToNotifications(
 ): () => void {
     if (!userId) {
         // No user - return a no-op immediately, same as old Firestore path
-        return () => {}
+        return () => {
+            // Nothing to unsubscribe from
+        }
     }
 
     let cancelled = false

@@ -20,7 +20,14 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { db } from '@/db'
 import { userPreferences } from '@/db/schema'
+import type { UserPreferences } from '@/types/shared'
 import { apiError, apiLog } from '@/utils/debugLogger'
+
+/** The preferences blob plus the keys the unsubscribe flow reads and writes. */
+type PreferencesBlob = Partial<UserPreferences> & {
+    unsubscribeToken?: string
+    notificationPreferences?: Record<string, unknown>
+}
 
 /**
  * GET: Redirect to confirmation page.
@@ -60,7 +67,9 @@ export async function POST(request: NextRequest) {
             .select({ userId: userPreferences.userId, data: userPreferences.data })
             .from(userPreferences)
 
-        const match = rows.find((r) => (r.data as any)?.unsubscribeToken === token)
+        const match = rows.find(
+            (r) => (r.data as PreferencesBlob | undefined)?.unsubscribeToken === token
+        )
 
         if (!match) {
             return NextResponse.json(
@@ -75,12 +84,12 @@ export async function POST(request: NextRequest) {
         // Turn email off where every sender reads it (notifications.email: the
         // digests, the trending email and forum replies all check it). The
         // old notificationPreferences key is kept for history only.
-        const current = currentData as unknown as Record<string, any>
+        const current = currentData as PreferencesBlob | undefined
         const updatedData = {
             ...current,
             notifications: { ...(current?.notifications ?? {}), email: false },
             notificationPreferences: {
-                ...((currentData as any)?.notificationPreferences ?? {}),
+                ...(current?.notificationPreferences ?? {}),
                 email: false,
                 emailDigest: 'never',
             },
@@ -89,7 +98,7 @@ export async function POST(request: NextRequest) {
 
         await db
             .update(userPreferences)
-            .set({ data: updatedData as any, updatedAt: now })
+            .set({ data: updatedData as UserPreferences, updatedAt: now })
             .where((await import('drizzle-orm')).eq(userPreferences.userId, userId))
 
         apiLog(`[Unsubscribe] User ${userId} unsubscribed from email notifications`)

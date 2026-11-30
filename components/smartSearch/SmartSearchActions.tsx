@@ -6,7 +6,7 @@ import { useSmartSearchStore } from '../../stores/smartSearchStore'
 import { useSessionStore } from '../../stores/sessionStore'
 import { useAppStore } from '../../stores/appStore'
 import { useToast } from '../../hooks/useToast'
-import { getTitle, getYear } from '../../typings'
+import { Content, getTitle, getYear } from '../../typings'
 import { fetchWithOptionalAuth } from '@/lib/authenticatedFetch'
 import IconPickerModal from '../modals/IconPickerModal'
 import ColorPickerModal from '../modals/ColorPickerModal'
@@ -26,7 +26,6 @@ export default function SmartSearchActions({
         query,
         results,
         generatedName,
-        genreFallback,
         mediaType,
         emoji,
         color,
@@ -44,7 +43,7 @@ export default function SmartSearchActions({
     const [editedName, setEditedName] = useState(generatedName)
     const [editedEmoji, setEditedEmoji] = useState(emoji)
     const [editedColor, setEditedColor] = useState(color)
-    const [isCreating, setIsCreating] = useState(false)
+    const [isCreating] = useState(false)
     const [isAskingMore, setIsAskingMore] = useState(false)
     const [isEditing, setIsEditing] = useState(false)
     const [isHovered, setIsHovered] = useState(false)
@@ -159,7 +158,7 @@ export default function SmartSearchActions({
             )
 
             // Filter out duplicates from new results
-            const uniqueNewResults = data.results.filter((newItem: any) => {
+            const uniqueNewResults = data.results.filter((newItem: Content) => {
                 const title = getTitle(newItem).toLowerCase().trim()
                 const year = getYear(newItem).trim()
                 const key = `${title}::${year}`

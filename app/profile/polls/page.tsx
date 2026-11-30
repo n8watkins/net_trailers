@@ -20,7 +20,7 @@ import Header from '@/components/layout/Header'
 import { PollCard } from '@/components/forum/PollCard'
 import { CreatePollModal } from '@/components/forum/CreatePollModal'
 import type { PollSummary, ForumCategory } from '@/types/forum'
-import { ChartBarIcon, ArrowLeftIcon, PlusIcon } from '@heroicons/react/24/outline'
+import { ChartBarIcon, ArrowLeftIcon } from '@heroicons/react/24/outline'
 import { ChartBarIcon as ChartBarSolidIcon } from '@heroicons/react/24/solid'
 import { useProfileStore } from '@/stores/profileStore'
 

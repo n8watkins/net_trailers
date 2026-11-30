@@ -96,11 +96,11 @@ export async function runTrendingDigest({ adminOnly }: { adminOnly: boolean }) {
             }
 
             // Prepare trending content for email (top 5 of each)
-            const trendingMovies = moviesData.results.slice(0, 5).map((m: any) => ({
+            const trendingMovies = moviesData.results.slice(0, 5).map((m: Content) => ({
                 ...m,
                 media_type: 'movie' as const,
             }))
-            const trendingShows = tvData.results.slice(0, 5).map((s: any) => ({
+            const trendingShows = tvData.results.slice(0, 5).map((s: Content) => ({
                 ...s,
                 media_type: 'tv' as const,
             }))
@@ -133,8 +133,8 @@ export async function runTrendingDigest({ adminOnly }: { adminOnly: boolean }) {
     const topMovies = moviesData.results.slice(0, 3)
     const topShows = tvData.results.slice(0, 3)
     const allTrendingItems = [
-        ...topMovies.map((m: any) => ({ ...m, media_type: 'movie' })),
-        ...topShows.map((s: any) => ({ ...s, media_type: 'tv' })),
+        ...topMovies.map((m: Content) => ({ ...m, media_type: 'movie' })),
+        ...topShows.map((s: Content) => ({ ...s, media_type: 'tv' })),
     ]
 
     console.log(`🔔 [Trending] Will notify about ${allTrendingItems.length} trending items`)

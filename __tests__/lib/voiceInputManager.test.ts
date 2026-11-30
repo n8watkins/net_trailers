@@ -26,8 +26,12 @@ class FakeRecognition {
     abort() {
         this.onend?.()
     }
-    addEventListener() {}
-    removeEventListener() {}
+    addEventListener() {
+        // Not used by the manager; present so the fake matches the real API
+    }
+    removeEventListener() {
+        // Not used by the manager; present so the fake matches the real API
+    }
 }
 
 function loadManager() {

@@ -25,7 +25,6 @@ function ListSelectionModal() {
         addToList,
         removeFromList,
         isContentInList,
-        createList,
         updateList,
         deleteList,
         addToWatchlist,
@@ -34,10 +33,10 @@ function ListSelectionModal() {
     } = useUserData()
 
     // State
-    const [showCreateList, setShowCreateList] = useState(false)
-    const [newListName, setNewListName] = useState('')
-    const [selectedEmoji, setSelectedEmoji] = useState('🎬')
-    const [selectedColor, setSelectedColor] = useState('#ef4444')
+    const [, setShowCreateList] = useState(false)
+    const [, setNewListName] = useState('')
+    const [, setSelectedEmoji] = useState('🎬')
+    const [, setSelectedColor] = useState('#ef4444')
     const [editingListId, setEditingListId] = useState<string | null>(null)
     const [editingListName, setEditingListName] = useState('')
     const [editingListEmoji, setEditingListEmoji] = useState('')
@@ -46,8 +45,8 @@ function ListSelectionModal() {
     const [editingDisplayAsRow, setEditingDisplayAsRow] = useState(true)
     const [deletingList, setDeletingList] = useState<UserList | null>(null)
     const [deleteConfirmationInput, setDeleteConfirmationInput] = useState('')
-    const [showIconPicker, setShowIconPicker] = useState(false)
-    const [showColorPicker, setShowColorPicker] = useState(false)
+    const [, setShowIconPicker] = useState(false)
+    const [, setShowColorPicker] = useState(false)
     const [showEditIconPicker, setShowEditIconPicker] = useState(false)
     const [showEditColorPicker, setShowEditColorPicker] = useState(false)
     const [editorCollection, setEditorCollection] = useState<UserList | null>(null)
@@ -137,48 +136,6 @@ function ListSelectionModal() {
                 addToList(list.id, targetContent)
                 showSuccess('Added to List', `Added "${contentTitle}" to "${list.name}"`)
             }
-        }
-    }
-
-    const handleCreateList = () => {
-        // Validate with Zod schema
-        try {
-            const validatedName = listNameSchema.parse(newListName)
-
-            // Check for duplicate name
-            const existingNames = allLists.map((list) => list.name)
-            const uniqueCheck = validateListNameUnique(validatedName, existingNames)
-
-            if (!uniqueCheck.isValid) {
-                showError('Duplicate List Name', uniqueCheck.error || '')
-                return
-            }
-
-            createList({
-                name: validatedName,
-                emoji: selectedEmoji,
-                color: selectedColor,
-                collectionType: 'manual', // Required for CreateListRequest
-            })
-            setNewListName('')
-            setSelectedEmoji('🎬')
-            setSelectedColor('#ef4444')
-            setShowCreateList(false)
-        } catch (error) {
-            if (error instanceof z.ZodError) {
-                showError('Invalid List Name', error.issues[0].message)
-            }
-        }
-    }
-
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter') {
-            handleCreateList()
-        } else if (e.key === 'Escape') {
-            setShowCreateList(false)
-            setNewListName('')
-            setSelectedEmoji('🎬')
-            setSelectedColor('#ef4444')
         }
     }
 

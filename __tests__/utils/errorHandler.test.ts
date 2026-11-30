@@ -86,12 +86,13 @@ describe('ErrorHandler', () => {
         })
 
         it('should handle errors without code property', () => {
+            // A runtime error with no code, which the AuthError type does not allow
             const errorWithoutCode = {
                 message: 'Something went wrong',
-                code: undefined,
+                code: undefined as unknown as string,
             }
 
-            errorHandler.handleAuthError(errorWithoutCode as any)
+            errorHandler.handleAuthError(errorWithoutCode)
 
             expect(mockShowError).toHaveBeenCalledWith('Something went wrong', undefined)
         })

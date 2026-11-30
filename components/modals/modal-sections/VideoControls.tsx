@@ -70,7 +70,7 @@ function VideoControls({
                                 ? 'border-white bg-[#1a1a1a]'
                                 : 'border-white/30 bg-[#141414] hover:bg-[#1a1a1a] hover:border-white'
                         }`}
-                        onClick={(e) => {
+                        onClick={() => {
                             onToggleMute()
                             // Toggle volume slider on click for touch devices
                             onShowVolumeSlider(!showVolumeSlider)

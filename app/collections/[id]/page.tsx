@@ -12,7 +12,7 @@ import {
     ChevronDownIcon,
     TrashIcon,
 } from '@heroicons/react/24/solid'
-import { XMarkIcon, MicrophoneIcon } from '@heroicons/react/24/outline'
+import { XMarkIcon } from '@heroicons/react/24/outline'
 import CollectionIcon from '../../../components/collections/CollectionIcon'
 import {
     HOME_HIDDEN_LABEL,
@@ -45,7 +45,7 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
     const { id: collectionId } = resolvedParams
     const router = useRouter()
     const userData = useUserData()
-    const { user } = useAuth()
+    useAuth()
     const { getAllLists } = userData
     const { isEnabled: childSafetyMode } = useChildSafety()
 
@@ -65,12 +65,12 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
     const [showEditor, setShowEditor] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
     const [showManageDropdown, setShowManageDropdown] = useState(false)
-    const [isMounted, setIsMounted] = useState(false)
+    const [, setIsMounted] = useState(false)
     const manageDropdownRef = useRef<HTMLDivElement>(null)
     const { showError } = useToast()
 
     // Voice input
-    const { isListening, isSupported, transcript, startListening, stopListening } = useVoiceInput({
+    useVoiceInput({
         onResult: (transcript) => {
             setSearchQuery(transcript)
         },
@@ -266,7 +266,7 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
             consecutiveDuplicatesRef.current = 0
             setAdditionalContent((prev) => [...prev, ...uniqueNewContent])
             setCurrentPage((prev) => prev + 1)
-        } catch (error) {
+        } catch {
             if (retryCountRef.current < 3) {
                 retryCountRef.current += 1
                 const backoffDelay = Math.min(1000 * Math.pow(2, retryCountRef.current - 1), 5000)

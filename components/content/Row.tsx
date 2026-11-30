@@ -23,7 +23,7 @@ const SYSTEM_RECOMMENDATION_IDS: SystemRecommendationId[] = [
 ]
 
 // Helper for infinite scroll logging with emoji prefix
-const debugLog = (emoji: string, message: string, data?: any): void => {
+const debugLog = (emoji: string, message: string, data?: unknown): void => {
     uiLog(`${emoji} [Infinite Row Loading] ${message}`, data || '')
 }
 

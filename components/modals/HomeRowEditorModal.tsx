@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-    XMarkIcon,
     PlusIcon,
     FilmIcon,
     TvIcon,
@@ -20,7 +19,6 @@ import { UserList } from '../../types/collections'
 import { SystemRecommendation, DEFAULT_SYSTEM_RECOMMENDATIONS } from '../../types/recommendations'
 import CollectionEditorModal from './CollectionEditorModal'
 import SystemRecommendationEditorModal from './SystemRecommendationEditorModal'
-import { createDefaultCollectionsForUser } from '../../constants/systemCollections'
 import {
     DndContext,
     closestCenter,

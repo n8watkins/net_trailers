@@ -13,7 +13,6 @@ import {
     Content,
     isMovie,
 } from '../../typings'
-import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/solid'
 
 interface ContentMetadataProps {
     content: Content

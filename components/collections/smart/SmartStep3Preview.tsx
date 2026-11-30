@@ -3,9 +3,19 @@
 import React, { useState, useEffect } from 'react'
 import { SparklesIcon } from '@heroicons/react/24/solid'
 import type { CustomRowFormData } from '@/types/collections'
+import type { Suggestion } from '@/utils/smartRowSuggestions'
+
+/** A TMDB result as returned by the preview endpoint (fields shown in the grid) */
+interface PreviewItem {
+    id: number
+    poster_path?: string | null
+    title?: string
+    name?: string
+    vote_average: number
+}
 
 interface SmartStep3PreviewProps {
-    selectedSuggestions: any[]
+    selectedSuggestions: Suggestion[]
     selectedRowName: string
     mediaType: 'movie' | 'tv' | 'both'
     formData: CustomRowFormData
@@ -21,7 +31,7 @@ interface SmartStep3PreviewProps {
  * SmartStep3Preview - Show actual content preview before creating row
  */
 // Simple in-memory cache for preview data (persists during session)
-const previewCache = new Map<string, { content: any[]; totalResults: number }>()
+const previewCache = new Map<string, { content: PreviewItem[]; totalResults: number }>()
 
 export function SmartStep3Preview({
     selectedSuggestions,
@@ -35,7 +45,7 @@ export function SmartStep3Preview({
     isAuthenticated,
     onSignIn,
 }: SmartStep3PreviewProps) {
-    const [previewContent, setPreviewContent] = useState<any[]>([])
+    const [previewContent, setPreviewContent] = useState<PreviewItem[]>([])
     const [totalResults, setTotalResults] = useState(0)
     const [isLoadingPreview, setIsLoadingPreview] = useState(true)
     const [rowName, setRowName] = useState(selectedRowName)

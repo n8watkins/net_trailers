@@ -52,7 +52,7 @@ export function disableChildSafetyDebug() {
     }
 }
 
-export function csDebug(context: string, message: string, data?: any) {
+export function csDebug(context: string, message: string, data?: unknown) {
     if (!isChildSafetyDebugEnabled()) return
 
     const timestamp = new Date().toISOString().split('T')[1].split('.')[0]
@@ -65,7 +65,7 @@ export function csDebug(context: string, message: string, data?: any) {
     }
 }
 
-export function csDebugRequest(url: string, params: Record<string, any>) {
+export function csDebugRequest(url: string, params: Record<string, unknown>) {
     if (!isChildSafetyDebugEnabled()) return
 
     console.group('🔒 API REQUEST')
@@ -75,7 +75,17 @@ export function csDebugRequest(url: string, params: Record<string, any>) {
     console.groupEnd()
 }
 
-export function csDebugResponse(context: string, results: any[], childSafeMode: boolean) {
+/** Minimal shape of a TMDB result as read by the debug logger */
+interface DebugResult {
+    title?: string
+    name?: string
+    id?: number
+    media_type?: string
+    adult?: boolean
+    vote_average?: number
+}
+
+export function csDebugResponse(context: string, results: DebugResult[], childSafeMode: boolean) {
     if (!isChildSafetyDebugEnabled()) return
 
     console.group(`🔒 API RESPONSE - ${context}`)
@@ -85,7 +95,7 @@ export function csDebugResponse(context: string, results: any[], childSafeMode: 
     if (results.length > 0) {
         console.log(
             'Sample (first 3):',
-            results.slice(0, 3).map((r: any) => ({
+            results.slice(0, 3).map((r) => ({
                 title: r.title || r.name,
                 id: r.id,
                 media_type: r.media_type,
@@ -123,7 +133,7 @@ export function csDebugFilter(beforeCount: number, afterCount: number, filterTyp
 
 // Global debug helpers (available in browser console)
 if (typeof window !== 'undefined') {
-    ;(window as any).childSafetyDebug = {
+    ;(window as Window & { childSafetyDebug?: object }).childSafetyDebug = {
         enable: enableChildSafetyDebug,
         disable: disableChildSafetyDebug,
         isEnabled: isChildSafetyDebugEnabled,

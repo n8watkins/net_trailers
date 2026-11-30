@@ -134,7 +134,7 @@ export async function POST(request: NextRequest) {
             _meta: result.metadata, // Include router metadata
             quota,
         })
-    } catch (error: any) {
+    } catch (error) {
         apiError('[AI Suggestions] Error:', error)
         if (spentQuotaKey) await refundAiQuota(spentQuotaKey).catch(() => undefined)
         return NextResponse.json(

@@ -23,24 +23,6 @@ interface AdvancedFiltersModalProps {
     onChange: (filters: AdvancedFilters) => void
 }
 
-// Popularity scale mapping
-const POPULARITY_SCALE = [
-    { label: 'Any', value: 0 },
-    { label: 'Low', value: 10 },
-    { label: 'Medium', value: 50 },
-    { label: 'High', value: 100 },
-    { label: 'Very High', value: 200 },
-]
-
-// Vote count scale mapping
-const VOTE_COUNT_SCALE = [
-    { label: 'Any', value: 0 },
-    { label: 'Few (100+)', value: 100 },
-    { label: 'Some (1K+)', value: 1000 },
-    { label: 'Many (5K+)', value: 5000 },
-    { label: 'Tons (10K+)', value: 10000 },
-]
-
 export function AdvancedFiltersModal({
     isOpen,
     filters,
@@ -55,10 +37,10 @@ export function AdvancedFiltersModal({
     const [directorInput, setDirectorInput] = useState('')
     const [actorSearchResults, setActorSearchResults] = useState<Person[]>([])
     const [directorSearchResults, setDirectorSearchResults] = useState<Person[]>([])
-    const [isSearchingActors, setIsSearchingActors] = useState(false)
-    const [isSearchingDirector, setIsSearchingDirector] = useState(false)
-    const [selectedActorIndex, setSelectedActorIndex] = useState(0)
-    const [selectedDirectorIndex, setSelectedDirectorIndex] = useState(0)
+    const [, setIsSearchingActors] = useState(false)
+    const [, setIsSearchingDirector] = useState(false)
+    const [, setSelectedActorIndex] = useState(0)
+    const [, setSelectedDirectorIndex] = useState(0)
 
     const currentYear = new Date().getFullYear()
 
@@ -194,7 +176,7 @@ export function AdvancedFiltersModal({
         onChange(newFilters) // Auto-save
     }
 
-    const updateFilter = (key: keyof AdvancedFilters, value: any) => {
+    const updateFilter = <K extends keyof AdvancedFilters>(key: K, value: AdvancedFilters[K]) => {
         const newFilters = {
             ...localFilters,
             [key]: value,

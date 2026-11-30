@@ -201,10 +201,8 @@ function Modal() {
             // Try video container first, then modal content, then divRef
             const targetElement = videoContainer || modalContent || divRef.current
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            if (targetElement && typeof (targetElement as any).requestFullscreen === 'function') {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                ;(targetElement as any).requestFullscreen().catch((err: Error) => {
+            if (targetElement && typeof targetElement.requestFullscreen === 'function') {
+                targetElement.requestFullscreen().catch(() => {
                     // Fullscreen errors are expected and not critical - silently ignore
                 })
             }
@@ -328,7 +326,7 @@ function Modal() {
             } as Content
 
             openModal(normalizedContent, true, false)
-        } catch (error) {
+        } catch {
             // Error already shown via toast
             showError('Unable to find something to watch', 'Please try again')
         } finally {
