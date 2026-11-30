@@ -44,7 +44,7 @@ Where to read more:
   The old key was public in `docs/archive/security/SECURITY_AUDIT.md` from 2025-11-09 until it was redacted on 2026-11-01 and is still in git history, so replacing it was the fix; nothing more is needed.
   Agents have not tested the old key themselves.
 - The three crons run on the Worker (`CRONS_ENABLED` is `"true"` in `wrangler.jsonc`); Vercel only redirects.
-- Lint: 0 errors, 258 warnings, almost all `@typescript-eslint/no-explicit-any`.
+- Lint: 0 errors, 0 warnings (since #107); keep it there.
 - Checked in a real browser at 390 and 1440 pixels wide: no sideways scroll and no console errors on the home page, a title window, smart search, community, changelog and security pages.
 
 ### Open problems, highest first
@@ -57,11 +57,17 @@ Where to read more:
 2. **The public changelog for v1.7.0 reads as internal notes.**
    It lists old commit subjects such as "Add Firestore cache health monitoring system (Week 1)", from before commit subjects were written as patch notes.
    The owner will correct it himself with release-kit; agents leave `CHANGELOG.md` alone.
-3. **Code and dependency debt**, lowest priority:
-    1. Wording only: comments that still say Firebase or Firestore in `services/storageAdapter.ts`, `db/queries/*`, several API routes and hooks.
-    2. The 258 lint warnings.
-    3. `@mui/material` sits alongside Tailwind and is a candidate for removal.
-    4. CI and the deploy build on Node 22 (supported until April 2027); the owner's other projects are on Node 24.
+3. **Actor and director filters do not narrow a guest's collection.**
+   `/api/custom-rows/[id]/content` applies them only from the collection stored in the database, which exists only for signed-in users; a guest's collection lives in the browser and the seven places that build the request send genres only.
+   Checked on the live site on 2026-11-29: a guest collection saved with Tom Cruise (`withCastIds: [500]`) still lists every Action film.
+   A director without an actor is also ignored for everyone, because the cascading fetch only starts when there are actor IDs.
+   The fix is to send the IDs as query parameters from one shared request builder and let the route fall back to them; it touches the home rows, so it needs a signed-in check too, which agents cannot do (sign-in is by emailed link).
+   Fixed on 2026-11-29 (#108): the wizard preview, saving the IDs at all, and reading the current director field.
+4. **Code and dependency debt**, lowest priority:
+    1. `@mui/material` sits alongside Tailwind and is a candidate for removal.
+    2. Write-only state left after the lint cleanup (#107), for example `const [, setShowCreateList] = useState(false)` in `components/modals/ListSelectionModal.tsx` and `AdvancedFiltersModal.tsx`: the setters are still called but nothing reads the value.
+
+Done on 2026-11-29: Firebase names and wording (#106), all 258 lint warnings (#107), CI and deploy on Node 24 (#105).
 
 Finished plans, reviews and migration notes were moved to `docs/archive/` on 2026-11-29 (`docs/archive/README.md`); nothing there is current.
 
@@ -90,6 +96,6 @@ The old `TODO.md` list of keys that need new values is closed except for one ite
 ### Next steps in order
 
 1. Fix the community data once the owner has answered (problem 1).
-2. Work through the debt list (problem 3).
+2. Make actor and director filters work for guests and for a director alone (problem 3), if the owner wants it before the project is called final.
 3. A last pass through the signed-out and signed-in flows at phone and desktop widths.
 4. Let the Monday release train cut the release, then tell the portfolio session (`n8builds-bf`) that the project is final.
