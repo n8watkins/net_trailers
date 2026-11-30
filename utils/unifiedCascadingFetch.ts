@@ -141,7 +141,7 @@ async function fetchTierMetadata(
 
         const url = `${BASE_URL}/discover/${config.mediaType === 'both' ? 'movie' : config.mediaType}?${new URLSearchParams(params).toString()}`
 
-        const response = await fetch(url)
+        const response = await fetch(url, { next: { revalidate: 3600 } })
         if (!response.ok) {
             console.error(`Failed to fetch tier metadata:`, response.status)
             return null
@@ -291,7 +291,7 @@ async function fetchContentForTier(
 
     const url = `${BASE_URL}/discover/${config.mediaType === 'both' ? 'movie' : config.mediaType}?${new URLSearchParams(params).toString()}`
 
-    const response = await fetch(url)
+    const response = await fetch(url, { next: { revalidate: 3600 } })
     if (!response.ok) {
         throw new Error(`TMDB API error: ${response.status}`)
     }
@@ -365,7 +365,7 @@ async function fetchWithoutFilters(
 
     const url = `${BASE_URL}/discover/${config.mediaType === 'both' ? 'movie' : config.mediaType}?${new URLSearchParams(params).toString()}`
 
-    const response = await fetch(url)
+    const response = await fetch(url, { next: { revalidate: 3600 } })
     if (!response.ok) {
         throw new Error(`TMDB API error: ${response.status}`)
     }

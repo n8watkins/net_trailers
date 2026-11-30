@@ -475,7 +475,7 @@ describe('a single blocked title by id', () => {
 
 describe('caches keyed by the mode', () => {
     it('never serves a cached mode-off answer to a requester with the mode on', async () => {
-        // The search and content routes keep answers in memory (utils/apiCache.ts).
+        // The search and content routes share revalidated TMDB fetches, never filtered answers.
         become('guest-off')
         const offSearch = await text(await searchGET(get('/api/search?query=cachecheck')))
         expect(hiddenIn(offSearch)).not.toEqual([])

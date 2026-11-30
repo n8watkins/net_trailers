@@ -13,9 +13,6 @@ import { tmdbFailureStatus } from '@/utils/tmdbErrorResponse'
 import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { filterWhenChildSafe } from '@/utils/childSafetyFilter'
 
-// Cache this route for 30 minutes
-export const revalidate = 1800
-
 interface RouteParams {
     params: Promise<{
         id: string
