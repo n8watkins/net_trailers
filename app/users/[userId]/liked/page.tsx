@@ -15,7 +15,7 @@ import ContentGridSpacer from '../../../../components/common/ContentGridSpacer'
 import PageLoader from '../../../../components/common/PageLoader'
 import { HeartIcon, UserIcon } from '@heroicons/react/24/outline'
 import type { Movie, TVShow } from '../../../../typings'
-import type { PublicProfilePayload } from '@/lib/publicProfile'
+import { loadPublicProfile } from '@/utils/publicProfileClient'
 import Link from '@/components/common/Link'
 
 export default function UserLikedContentPage() {
@@ -39,13 +39,7 @@ export default function UserLikedContentPage() {
             try {
                 // Fetch aggregated public profile from the Turso-backed API.
                 // The payload includes likedContent when the user's visibility allows it.
-                const response = await fetch(`/api/public-profile/${userId}`)
-                if (!response.ok) {
-                    const body = await response.json().catch(() => null)
-                    throw new Error(body?.error || 'Failed to load liked content')
-                }
-
-                const payload = (await response.json()) as PublicProfilePayload
+                const { payload } = await loadPublicProfile(userId, 'Failed to load liked content')
 
                 if (!isMounted) return
 

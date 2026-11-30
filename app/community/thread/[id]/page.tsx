@@ -16,6 +16,7 @@ import { useAuthStatus } from '@/hooks/useAuthStatus'
 import useAuth from '@/hooks/useAuth'
 import { getCategoryInfo } from '@/utils/forumCategories'
 import PageLoader from '@/components/common/PageLoader'
+import ContentNotFound from '@/components/community/ContentNotFound'
 import ImageUpload, { ImageUploadHandle } from '@/components/forum/ImageUpload'
 import { formatDistanceToNow } from 'date-fns'
 import {
@@ -52,6 +53,7 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
         currentThread,
         threadReplies,
         isLoadingThreads,
+        threadsError,
         loadThreadById,
         loadThreadReplies,
         replyToThread,
@@ -150,10 +152,38 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
         }
     }
 
+    // A bad or stale link: the store reports the failure, and no thread (or a different one) is loaded.
+    const threadMissing =
+        !isLoadingThreads &&
+        Boolean(threadsError) &&
+        (!currentThread || currentThread.id !== resolvedParams.id)
+
+    if (threadMissing) {
+        const notFound = threadsError === 'Thread not found'
+        return (
+            <SubPageLayout
+                title={notFound ? 'Thread not found' : 'Thread unavailable'}
+                icon={<ChatBubbleLeftIcon className="w-8 h-8" />}
+            >
+                <ContentNotFound
+                    icon={<ChatBubbleLeftIcon className="w-10 h-10" />}
+                    title={notFound ? 'Thread not found' : 'This thread did not load'}
+                    message={
+                        notFound
+                            ? 'This thread does not exist or has been deleted.'
+                            : 'Something went wrong while loading it. Try again in a moment.'
+                    }
+                    backHref="/community/threads"
+                    backLabel="Back to threads"
+                />
+            </SubPageLayout>
+        )
+    }
+
     if (isLoadingThreads || !currentThread) {
         return (
             <SubPageLayout title="Loading..." icon={<ChatBubbleLeftIcon className="w-8 h-8" />}>
-                <PageLoader />
+                <PageLoader message="Loading thread..." />
             </SubPageLayout>
         )
     }

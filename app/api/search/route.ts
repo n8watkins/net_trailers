@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { searchCache } from '../../../utils/apiCache'
 import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { filterChildSafe } from '@/utils/childSafetyFilter'
 import { apiError } from '../../../utils/debugLogger'
-
-// Cache this route for 10 minutes
-export const revalidate = 600
 
 interface TMDBSearchResult {
     id: number
@@ -41,15 +37,6 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ message: 'API key not configured' }, { status: 500 })
         }
 
-        // Create cache key including all relevant parameters
-        const cacheKey = `search-${query.trim()}-page-${page}-childSafe-${childSafeMode}`
-
-        // Check cache first
-        const cachedData = searchCache.get(cacheKey)
-        if (cachedData) {
-            return NextResponse.json(cachedData, { status: 200 })
-        }
-
         // Build the TMDB search URL
         const searchUrl = new URL('https://api.themoviedb.org/3/search/multi')
         searchUrl.searchParams.append('api_key', apiKey)
@@ -57,6 +44,7 @@ export async function GET(request: NextRequest) {
         searchUrl.searchParams.append('page', page)
         searchUrl.searchParams.append('include_adult', 'false')
 
+        // Not stored in the data cache: every distinct phrase would add an entry that never expires.
         const response = await fetch(searchUrl.toString())
 
         if (!response.ok) {
@@ -89,9 +77,6 @@ export async function GET(request: NextRequest) {
                 hidden_count: hiddenCount,
             }
 
-            // Cache the result (10 minutes TTL from searchCache settings)
-            searchCache.set(cacheKey, childSafeResponse)
-
             return NextResponse.json(childSafeResponse, {
                 status: 200,
                 headers: {
@@ -107,9 +92,6 @@ export async function GET(request: NextRequest) {
             total_pages: data.total_pages,
             page: parseInt(page),
         }
-
-        // Cache the result (10 minutes TTL from searchCache settings)
-        searchCache.set(cacheKey, normalResponse)
 
         return NextResponse.json(normalResponse, {
             status: 200,

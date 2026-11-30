@@ -32,9 +32,16 @@ const loadGuestHistory = (guestId: string): WatchHistoryEntry[] => {
     return []
 }
 
+// Same cap as the server (db/queries/watchHistory.ts), so guest storage cannot grow without limit.
+const MAX_GUEST_HISTORY = 500
+
 const saveGuestHistory = (guestId: string, history: WatchHistoryEntry[]) => {
     try {
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}${guestId}`, JSON.stringify({ history }))
+        const capped =
+            history.length > MAX_GUEST_HISTORY
+                ? [...history].sort((a, b) => b.watchedAt - a.watchedAt).slice(0, MAX_GUEST_HISTORY)
+                : history
+        localStorage.setItem(`${STORAGE_KEY_PREFIX}${guestId}`, JSON.stringify({ history: capped }))
     } catch (error) {
         watchHistoryError('Failed to save guest watch history:', error)
     }
