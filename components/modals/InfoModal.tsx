@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
 
@@ -25,6 +26,10 @@ const InfoModal: React.FC<InfoModalProps> = ({
 }) => {
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     return (
@@ -36,9 +41,17 @@ const InfoModal: React.FC<InfoModalProps> = ({
             />
 
             {/* Modal panel */}
-            <div className="relative w-full max-w-lg p-8 overflow-hidden text-center transition-all transform bg-[#0a0a0a] border border-gray-700/50 rounded-lg shadow-2xl">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative w-full max-w-lg p-8 overflow-hidden text-center outline-none transition-all transform bg-[#0a0a0a] border border-gray-700/50 rounded-lg shadow-2xl"
+            >
                 {/* Close Button */}
-                <button aria-label="Close"
+                <button
+                    aria-label="Close"
                     onClick={onClose}
                     className="absolute top-2 right-2 sm:top-4 sm:right-4 text-gray-400 hover:text-white transition-colors duration-200 p-2 sm:p-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-white/10"
                 >
@@ -51,7 +64,9 @@ const InfoModal: React.FC<InfoModalProps> = ({
                 </div>
 
                 {/* Title */}
-                <h3 className="text-white font-bold text-2xl mb-4">{title}</h3>
+                <h3 id={titleId} className="text-white font-bold text-2xl mb-4">
+                    {title}
+                </h3>
 
                 {/* Message */}
                 <p className="text-gray-400 text-base leading-relaxed mb-6 max-w-md mx-auto">

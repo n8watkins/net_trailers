@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useEscapeKey } from '@/hooks/useEscapeKey'
 import { useModalStore } from '../../stores/modalStore'
 import useUserData from '../../hooks/useUserData'
 import { useAuthStatus } from '../../hooks/useAuthStatus'
@@ -233,6 +235,10 @@ function ListSelectionModal() {
         openCollectionBuilderModal()
     }
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    useFocusTrap(dialogRef, listModal.isOpen, { paused: deletingList !== null || showEditor })
+    useEscapeKey(listModal.isOpen, onClose)
+
     if (!listModal.isOpen) return null
 
     return (
@@ -241,7 +247,14 @@ function ListSelectionModal() {
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
             {/* Modal */}
-            <div className="relative bg-[#141414] rounded-lg shadow-2xl max-w-xl w-full mx-4 max-h-[90vh] overflow-hidden">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Your lists"
+                tabIndex={-1}
+                className="relative bg-[#141414] rounded-lg shadow-2xl max-w-xl w-full outline-none mx-4 max-h-[90vh] overflow-hidden"
+            >
                 <ListModalHeader isManagementMode={isManagementMode} onClose={onClose} />
 
                 {/* Content */}

@@ -1,4 +1,4 @@
-import React, { useCallback, useId, useState } from 'react'
+import React, { useCallback, useId, useRef, useState } from 'react'
 import {
     useSearchStore,
     SearchFilters as SearchFiltersType,
@@ -7,6 +7,7 @@ import {
 import { AdjustmentsHorizontalIcon, ChevronDownIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { FilmIcon, UserGroupIcon } from '@heroicons/react/24/solid'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 interface SearchFiltersProps {
     className?: string
@@ -161,7 +162,9 @@ function FiltersSheet({
     // Mounted only while open, so the draft starts from the applied filters each time
     const [draft, setDraft] = useState(initial)
     const titleId = useId()
+    const sheetRef = useRef<HTMLDivElement>(null)
     useEscapeKey(true, onClose)
+    useFocusTrap(sheetRef, true)
 
     const draftCount = countActiveDetailFilters(draft)
 
@@ -169,10 +172,12 @@ function FiltersSheet({
         <div className="md:hidden fixed inset-0 z-[120] flex items-end" data-testid="filters-sheet">
             <div className="absolute inset-0 bg-black/70" onClick={onClose} aria-hidden="true" />
             <div
+                ref={sheetRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className="relative w-full max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-gray-700 bg-[#0f0f10] px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+                className="relative w-full max-h-[85vh] overflow-y-auto outline-none rounded-t-2xl border-t border-gray-700 bg-[#0f0f10] px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
             >
                 <div className="flex items-center justify-between mb-4">
                     <h2 id={titleId} className="text-lg font-semibold text-white">

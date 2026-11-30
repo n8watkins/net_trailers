@@ -18,6 +18,8 @@ import { useGuestStore } from '../../stores/guestStore'
 import { UserList } from '../../types/collections'
 import { SystemRecommendation, DEFAULT_SYSTEM_RECOMMENDATIONS } from '../../types/recommendations'
 import CollectionEditorModal from './CollectionEditorModal'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import SystemRecommendationEditorModal from './SystemRecommendationEditorModal'
 import {
     DndContext,
@@ -256,20 +258,10 @@ export function HomeRowEditorModal({ isOpen, onClose, pageType }: HomeRowEditorM
         }
     }, [isOpen])
 
-    // Handle escape key to close modal
-    useEffect(() => {
-        if (!isOpen) return
-
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                e.preventDefault()
-                onClose()
-            }
-        }
-
-        document.addEventListener('keydown', handleKeyDown)
-        return () => document.removeEventListener('keydown', handleKeyDown)
-    }, [isOpen, onClose])
+    // Escape closes only the top layer, so an editor opened on top closes first
+    useEscapeKey(isOpen, onClose)
+    // Tab stays in this window, except while an editor opened on top of it has the focus
+    useFocusTrap(modalContainerRef, isOpen, { paused: !!editorCollection || !!editorSystemRec })
 
     // Handle drag end for reordering collections
     const handleDragEnd = (event: DragEndEvent) => {
@@ -599,7 +591,8 @@ export function HomeRowEditorModal({ isOpen, onClose, pageType }: HomeRowEditorM
 
                 <div
                     ref={modalContainerRef}
-                    className="relative bg-gradient-to-br from-zinc-900/95 via-black/95 to-zinc-900/95 backdrop-blur-xl rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl border border-zinc-800/50"
+                    tabIndex={-1}
+                    className="relative outline-none bg-gradient-to-br from-zinc-900/95 via-black/95 to-zinc-900/95 backdrop-blur-xl rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl border border-zinc-800/50"
                 >
                     {/* Cinematic Header */}
                     <div className="relative overflow-hidden">
