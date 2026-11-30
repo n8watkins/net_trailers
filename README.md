@@ -222,7 +222,6 @@ Live at **https://net-trailers.n8builds.dev**.
     - Keyboard shortcuts for power users (press `?` to view)
     - Dark mode optimized interface
     - Lazy-loaded content rows for optimal performance
-    - Portfolio banner (toggleable in settings)
 
 - **Smart Features**
     - Interactive tutorial for new users
@@ -561,7 +560,7 @@ net_trailers/
 │   ├── customRows/       # CustomRowWizard, SortableCustomRowCard
 │   │   └── smart/        # SmartRowBuilder, SmartInput, SmartStep3Preview
 │   ├── debug/            # DebugControls, WebVitalsHUD
-│   ├── layout/           # PortfolioBanner, Footer, Header, ClientLayout
+│   ├── layout/           # Banner, Footer, Header, ClientLayout
 │   ├── modal/            # MoreLikeThisSection
 │   ├── modals/           # InfoModal, AuthModal, CollectionEditorModal
 │   │   ├── list-selection/    # ListSelectionModal components (17 files)

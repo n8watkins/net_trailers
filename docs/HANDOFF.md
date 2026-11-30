@@ -57,6 +57,8 @@ Where to read more:
 2. **The public changelog for v1.7.0 reads as internal notes.**
    It lists old commit subjects such as "Add Firestore cache health monitoring system (Week 1)", from before commit subjects were written as patch notes.
    The owner will correct it himself with release-kit; agents leave `CHANGELOG.md` alone.
+   One line to drop from the next release's notes: "the tech list in the welcome message and banner names Turso instead of Firebase" (#106).
+   Those two components were never shown on the site (and were removed afterwards), so no visitor saw a change; the commit should have been a `refactor`.
 3. **Actor and director filters do not narrow a guest's collection.**
    `/api/custom-rows/[id]/content` applies them only from the collection stored in the database, which exists only for signed-in users; a guest's collection lives in the browser and the seven places that build the request send genres only.
    Checked on the live site on 2026-11-29: a guest collection saved with Tom Cruise (`withCastIds: [500]`) still lists every Action film.
