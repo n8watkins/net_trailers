@@ -29,6 +29,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm'
 
 import { db } from '@/db'
+import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
 import {
     polls,
     pollVotes,
@@ -47,6 +48,7 @@ import type { ThreadSummary, PollSummary, PollOptionSummary } from '@/types/foru
 
 export interface PublicProfilePayload {
     profile: {
+        userId: string
         displayName: string
         avatarUrl?: string | null
         bio?: string | null
@@ -73,6 +75,12 @@ export interface PublicProfilePayload {
     }
     watchHistoryPreview: (Movie | TVShow)[]
     visibility: ProfileVisibility
+}
+
+/** Whether the signed-in caller is the profile's owner or an admin. */
+export async function isOwnerOrAdmin(userId: string): Promise<boolean> {
+    if ((await currentUserId()) === userId) return true
+    return isCurrentUserAdmin()
 }
 
 const DEFAULT_HEADERS = {
@@ -104,7 +112,12 @@ export async function fetchUserIdForUsername(username: string): Promise<string |
  * Returns null when neither a profile row nor any rankings exist for the user.
  */
 export async function buildPublicProfilePayload(
-    userId: string
+    userId: string,
+    /**
+     * Asked only when the owner turned the public profile off: true for the
+     * owner or an admin, who still get the profile; everyone else gets null (404).
+     */
+    canViewDisabled: () => Promise<boolean> = async () => false
 ): Promise<PublicProfilePayload | null> {
     if (!userId) return null
 
@@ -138,6 +151,7 @@ export async function buildPublicProfilePayload(
         ...(rawVisibility ?? {}),
     }
     const isPublicEnabled = visibility.enablePublicProfile !== false
+    if (!isPublicEnabled && !(await canViewDisabled())) return null
 
     // ── Build profile identity ─────────────────────────────────────────────────
     const displayName = profileRow?.displayName ?? 'User'
@@ -425,7 +439,7 @@ export async function buildPublicProfilePayload(
     }
 
     return {
-        profile: { displayName, avatarUrl, bio, favoriteGenres },
+        profile: { userId, displayName, avatarUrl, bio, favoriteGenres },
         stats,
         rankings: publicRankings,
         likedContent: isPublicEnabled && visibility.showLikedContent ? likedContent : [],
