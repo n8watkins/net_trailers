@@ -1,26 +1,14 @@
 'use client'
 
 import React, { memo } from 'react'
-import { PencilIcon, Bars3Icon, BellIcon } from '@heroicons/react/24/outline'
+import { PencilIcon, Bars3Icon } from '@heroicons/react/24/outline'
 import { DisplayRow } from '../../types/collections'
 import { isWatchLater } from './collectionMeta'
 import { getUnifiedGenresByMediaType } from '../../constants/unifiedGenres'
 
-/**
- * Format timestamp to relative time (e.g., "2 hours ago")
- */
-function formatRelativeTime(timestamp: number): string {
-    const now = Date.now()
-    const diff = now - timestamp
-    const seconds = Math.floor(diff / 1000)
-    const minutes = Math.floor(seconds / 60)
-    const hours = Math.floor(minutes / 60)
-    const days = Math.floor(hours / 24)
-
-    if (days > 0) return `${days}d ago`
-    if (hours > 0) return `${hours}h ago`
-    if (minutes > 0) return `${minutes}m ago`
-    return 'Just now'
+/** Attributes and listeners from dnd-kit's useSortable, spread onto the drag handle */
+export type DragHandleProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    ref?: React.Ref<HTMLButtonElement>
 }
 
 interface CollectionCardProps {
@@ -30,7 +18,7 @@ interface CollectionCardProps {
     onTogglePublicDisplay?: (row: DisplayRow) => void
     onMoveUp?: (row: DisplayRow) => void
     onMoveDown?: (row: DisplayRow) => void
-    dragHandleProps?: any
+    dragHandleProps?: DragHandleProps
 }
 
 /**
@@ -44,7 +32,6 @@ interface CollectionCardProps {
 export const CollectionCard = memo(function CollectionCard({
     row,
     onEdit,
-    onDelete,
     onTogglePublicDisplay,
     onMoveUp,
     onMoveDown,

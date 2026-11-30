@@ -54,14 +54,8 @@ export default function TrendingActorsRow({
     }, [systemRecommendations, recommendationId])
 
     // Get update function from appropriate store
-    const authUpdateSystemRecommendation = useAuthStore((state) => state.updateSystemRecommendation)
-    const guestUpdateSystemRecommendation = useGuestStore(
-        (state) => state.updateSystemRecommendation
-    )
-    const updateSystemRecommendation =
-        sessionType === 'authenticated'
-            ? authUpdateSystemRecommendation
-            : guestUpdateSystemRecommendation
+    useAuthStore((state) => state.updateSystemRecommendation)
+    useGuestStore((state) => state.updateSystemRecommendation)
 
     // Get settings with defaults - use recommendation's mediaType and genres
     const isEnabled = recommendation?.enabled ?? true
@@ -209,7 +203,9 @@ export default function TrendingActorsRow({
                             preloadImages(nextData.results)
                         }
                     })
-                    .catch(() => {})
+                    .catch(() => {
+                        // Best-effort background refresh: keep what is already shown
+                    })
             }
         } catch (err) {
             console.error('Error fetching trending actors:', err)

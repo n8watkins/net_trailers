@@ -44,7 +44,7 @@ const AvatarDropdown: React.FC<AvatarDropdownProps> = ({
     // paint, while the store only settles after its own effects have run.
     const isLoading = authLoading && !hasOptimisticAuth
     const isAuthenticated = Boolean(user) || (authLoading && hasOptimisticAuth)
-    const userData = useUserData()
+    useUserData()
     const router = useRouter()
 
     // Load cached user data for optimistic UI (only on client side)

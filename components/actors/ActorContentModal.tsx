@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { XMarkIcon } from '@heroicons/react/24/solid'
 import Image from 'next/image'
 import { useModalStore } from '../../stores/modalStore'
-import { Content, getTitle } from '../../typings'
+import { Content } from '../../typings'
 import ContentCard from '../common/ContentCard'
 
 export default function ActorContentModal() {

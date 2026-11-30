@@ -31,9 +31,13 @@ export interface SuggestionRange {
 interface SuggestionBase {
     displayName?: string // Human-readable name for display
     confidence: number // 0-100
-    reason: string
+    /** Set on suggestions from the server; the wizard's own selections have none */
+    reason?: string
     estimatedResults?: number
-    source: 'user' | 'tmdb' | 'text_analysis' | 'gemini'
+    /** Set on suggestions from the server; the wizard's own selections have none */
+    source?: 'user' | 'tmdb' | 'text_analysis' | 'gemini'
+    /** A person who must be in the content (AND logic), set by the wizard */
+    required?: boolean
 }
 
 /** The shape of `value` depends on `type` */

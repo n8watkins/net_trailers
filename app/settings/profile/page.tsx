@@ -201,9 +201,9 @@ const ProfilePage: React.FC = () => {
         try {
             await updateUsernameInStore(userId, username)
             showSuccess('Username updated successfully!')
-        } catch (error: any) {
+        } catch (error) {
             console.error('Error updating username:', error)
-            showError(error?.message || 'Failed to update username')
+            showError((error instanceof Error && error.message) || 'Failed to update username')
         } finally {
             setIsSavingUsername(false)
         }

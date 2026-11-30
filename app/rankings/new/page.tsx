@@ -14,7 +14,7 @@ import SmartRankingCreator from '../../../components/rankings/SmartRankingCreato
 import { useAuthStatus } from '../../../hooks/useAuthStatus'
 import { GuestModeNotification } from '../../../components/auth/GuestModeNotification'
 import PageLoader from '../../../components/common/PageLoader'
-import { TrophyIcon, ArrowLeftIcon, SparklesIcon } from '@heroicons/react/24/outline'
+import { TrophyIcon, ArrowLeftIcon } from '@heroicons/react/24/outline'
 import { useToast } from '../../../hooks/useToast'
 
 export default function NewRankingPage() {

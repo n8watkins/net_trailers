@@ -82,16 +82,6 @@ export default function UserProfilePage() {
     const forumPollsCreated = profileData?.forum?.pollsCreated ?? []
     const forumPollsVoted = profileData?.forum?.pollsVoted ?? []
     const watchHistoryPreview = profileData?.watchHistoryPreview ?? []
-    const stats: PublicProfilePayload['stats'] = profileData?.stats ?? {
-        totalRankings: publicRankings.length,
-        totalLikes: publicRankings.reduce((sum, r) => sum + r.likes, 0),
-        totalViews: publicRankings.reduce((sum, r) => sum + r.views, 0),
-        totalLiked: likedContent.length,
-        totalCollections: collections.length,
-        totalThreads: forumThreads.length,
-        totalPollsCreated: forumPollsCreated.length,
-        totalPollsVoted: forumPollsVoted.length,
-    }
 
     if (isLoadingProfile) {
         return (

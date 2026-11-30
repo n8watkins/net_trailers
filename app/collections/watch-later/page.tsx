@@ -35,7 +35,7 @@ const CollectionPage = () => {
     const collectionId = 'default-watchlist'
     const router = useRouter()
     const userData = useUserData()
-    const { user } = useAuth()
+    useAuth()
     const { getAllLists } = userData
     const { isEnabled: childSafetyMode } = useChildSafety()
     const openCollectionBuilderModal = useModalStore((state) => state.openCollectionBuilderModal)
@@ -61,7 +61,7 @@ const CollectionPage = () => {
     const { showError } = useToast()
 
     // Voice input
-    const { isListening, isSupported, transcript, startListening, stopListening } = useVoiceInput({
+    const { isListening, isSupported, startListening, stopListening } = useVoiceInput({
         onResult: (transcript) => {
             setSearchQuery(transcript)
         },
@@ -261,7 +261,7 @@ const CollectionPage = () => {
             consecutiveDuplicatesRef.current = 0
             setAdditionalContent((prev) => [...prev, ...uniqueNewContent])
             setCurrentPage((prev) => prev + 1)
-        } catch (error) {
+        } catch {
             if (retryCountRef.current < 3) {
                 retryCountRef.current += 1
                 const backoffDelay = Math.min(1000 * Math.pow(2, retryCountRef.current - 1), 5000)

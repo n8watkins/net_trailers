@@ -28,12 +28,9 @@ export const SortableCollectionCard = memo(function SortableCollectionCard({
     row,
     onEdit,
     onDelete,
-    onToggle,
     onTogglePublicDisplay,
     onMoveUp,
     onMoveDown,
-    isFirst,
-    isLast,
 }: SortableCollectionCardProps) {
     const {
         attributes,

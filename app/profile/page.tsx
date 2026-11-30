@@ -255,7 +255,7 @@ export default function ProfilePage() {
     const watchHistoryPreview = watchHistory.slice(0, 6).map((entry) => entry.content)
     // Filter collections: exclude system collections and empty manual/ai-generated collections
     // TMDB genre-based collections are always shown (content is fetched dynamically)
-    const collections = (userData.userCreatedWatchlists || []).filter((c: any) => {
+    const collections = (userData.userCreatedWatchlists || []).filter((c) => {
         if (c.isSystemCollection) return false
         // TMDB genre-based collections don't store items, they fetch dynamically
         if (c.collectionType === 'tmdb-genre') return true

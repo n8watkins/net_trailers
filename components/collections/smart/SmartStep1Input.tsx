@@ -47,7 +47,13 @@ export function SmartStep1Input({ onContinue, initialData }: SmartStep1InputProp
             <SmartInput
                 value={rawText}
                 onChange={setRawText}
-                onSubmit={canContinue ? handleContinue : () => {}}
+                onSubmit={
+                    canContinue
+                        ? handleContinue
+                        : () => {
+                              // Nothing to submit until the input is valid
+                          }
+                }
                 placeholder="Try: 'dark sci-fi thrillers by Christopher Nolan' or 'wholesome 90s family movies'"
                 size="large"
                 variant="solid"
