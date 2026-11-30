@@ -92,7 +92,7 @@ async function calculateGenreTiers(
                 }
 
                 // Fetch to get total_pages
-                const response = await fetch(url)
+                const response = await fetch(url, { next: { revalidate: 3600 } })
                 if (!response.ok) {
                     console.error(
                         `Failed to fetch tier info for ${genreCount} genres:`,
@@ -272,7 +272,7 @@ async function fetchWithoutGenres(
         url += '&include_adult=false'
     }
 
-    const response = await fetch(url)
+    const response = await fetch(url, { next: { revalidate: 3600 } })
     if (!response.ok) {
         throw new Error(`TMDB API error: ${response.status}`)
     }
@@ -330,7 +330,7 @@ async function fetchWithGenres(
         url += '&include_adult=false'
     }
 
-    const response = await fetch(url)
+    const response = await fetch(url, { next: { revalidate: 3600 } })
     if (!response.ok) {
         throw new Error(`TMDB API error: ${response.status}`)
     }

@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { tmdbContentCache } from '../../../../utils/apiCache'
 import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { childSafetyBlocked, isChildSafe } from '@/utils/childSafetyFilter'
 import { apiError } from '../../../../utils/debugLogger'
-
-// Cache this route for 1 hour
-export const revalidate = 3600
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
@@ -27,19 +23,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         return NextResponse.json({ error: 'API configuration error' }, { status: 500 })
     }
 
-    // Create cache key including child safety mode since filtered data differs
-    const cacheKey = `content-${contentId}-childSafe-${childSafeMode}`
-
     try {
-        // Check cache first
-        const cachedData = tmdbContentCache.get(cacheKey)
-        if (cachedData) {
-            return NextResponse.json(cachedData, { status: 200 })
-        }
-
         // Try to fetch as a movie first
         const movieResponse = await fetch(
-            `https://api.themoviedb.org/3/movie/${contentId}?api_key=${API_KEY}&language=en-US`
+            `https://api.themoviedb.org/3/movie/${contentId}?api_key=${API_KEY}&language=en-US`,
+            { next: { revalidate: 3600 } }
         )
 
         if (movieResponse.ok) {
@@ -59,9 +47,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                 media_type: 'movie',
             }
 
-            // Cache the result (30 minutes TTL)
-            tmdbContentCache.set(cacheKey, enrichedMovieData)
-
             return NextResponse.json(enrichedMovieData, {
                 status: 200,
                 headers: {
@@ -72,7 +57,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
         // If movie fetch failed, try as a TV show
         const tvResponse = await fetch(
-            `https://api.themoviedb.org/3/tv/${contentId}?api_key=${API_KEY}&language=en-US`
+            `https://api.themoviedb.org/3/tv/${contentId}?api_key=${API_KEY}&language=en-US`,
+            { next: { revalidate: 3600 } }
         )
 
         if (tvResponse.ok) {
@@ -88,9 +74,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                 ...tvData,
                 media_type: 'tv',
             }
-
-            // Cache the result (30 minutes TTL)
-            tmdbContentCache.set(cacheKey, enrichedTvData)
 
             return NextResponse.json(enrichedTvData, {
                 status: 200,

@@ -7,9 +7,6 @@ import { CHILD_SAFE_DISCOVER_PARAMS } from '@/utils/childSafetyRule'
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
 
-// Cache for 1 hour
-export const revalidate = 3600
-
 // TMDB genre IDs for movies
 const GENRE_IDS: Record<string, number> = {
     action: 28,
@@ -72,7 +69,7 @@ export async function GET(request: NextRequest) {
                         }
                     }
 
-                    const response = await fetch(url.toString())
+                    const response = await fetch(url.toString(), { next: { revalidate: 3600 } })
                     if (!response.ok) return
 
                     const data = await response.json()
