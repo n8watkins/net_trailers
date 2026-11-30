@@ -32,12 +32,15 @@ Where to read more:
 - Dependabot opens grouped update pull requests.
   `auto-merge.yml` merges patch updates once checks pass and minor updates after they have been open 3 days.
 - Releases are cut by release-kit (`npm run release`, or the Monday release train); never edit `CHANGELOG.md`, bump versions or tag by hand.
+  An agent can run `npm run release -- --dry-run` and make the local release commit, but on 2026-11-30 its permissions denied the publishing steps (amending the release commit, deleting the local tag, pushing the `release/vX.Y.Z` branch), and it did not attempt the tag push.
+  The owner ran those with the `!` prefix; the agent watched the checks, merged the release pull request and confirmed the Release workflow.
 - Put worktrees in `~/n8builds/worktrees/net_trailers-<branch>` and remove them when the pull request merges.
 
 ### Status on 2026-11-29
 
 - The site is up; the home page answered in about 1 second.
-- The latest release is v1.7.0 (2026-11-27).
+- The latest release is v1.8.0 (2026-11-30), published by the Release workflow after the owner pushed the tag.
+  Its notes leave out the #106 line (problem 2), removed with the owner's approval before the release pull request (#118).
 - `main` is green and there are no open Dependabot alerts.
 - `/api/health/ai` reports `ok`, so the Gemini key on the Worker works.
 - The TMDB API key has been replaced: the owner confirmed on 2026-11-29 that he recently changed it.
@@ -109,6 +112,5 @@ The owner gave standing permission on 2026-11-29 to delete old branches (merged,
 
 ### Next steps in order
 
-1. Community content (problem 1): owner approves the wording, an agent writes the seed script, and it runs once against production.
-2. Owner: a look at the signed-in pages (problem 4).
-3. Let the Monday release train cut the release, then tell the portfolio session (`n8builds-bf`) that the project is final.
+The project is final as of v1.8.0, and the portfolio session (`n8builds-bf`) was told on 2026-11-30.
+One optional check remains for the owner: a look at the signed-in pages (problem 4).
