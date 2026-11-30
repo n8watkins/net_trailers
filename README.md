@@ -653,10 +653,10 @@ net_trailers/
 │   ├── images/
 │   └── ...
 │
-├── docs/                 # Documentation (55+ files)
-│   ├── features/         # Feature documentation
-│   ├── architecture/     # Architecture docs
-│   └── ...
+├── docs/                 # Documentation
+│   ├── HANDOFF.md        # Current status and open work
+│   ├── security/         # CSRF and cron secret notes
+│   └── archive/          # Finished plans and reviews, kept for history
 │
 ├── db/                   # Turso + Drizzle data layer
 │   ├── index.ts          # libSQL/Drizzle client
@@ -977,7 +977,7 @@ NetTrailers implements comprehensive security measures. See the full [Security D
 - Total component lines: 35,682
 - Total commits: 1,240+
 - Features completed: 13 major feature sets
-- Documentation pages: 55+ markdown files
+- Documentation: the guides at the root and in `docs/`, plus an archive of finished plans and reviews in `docs/archive/`
 - API routes: 49+
 - Zustand stores: 18 focused stores
 - Components created: 100+ components
@@ -992,7 +992,7 @@ NetTrailers implements comprehensive security measures. See the full [Security D
 
 ## 🔮 Future Enhancements
 
-From roadmap and TODO.md:
+Ideas not built yet:
 
 - [ ] User-facing email digests (admin email system already shipped via Cloudflare Email Service)
 - [ ] PWA implementation (offline support)
