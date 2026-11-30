@@ -8,7 +8,6 @@ import { useAuthStatus } from '@/hooks/useAuthStatus'
 import { useVoiceInput } from '@/hooks/useVoiceInput'
 import { useToast } from '@/hooks/useToast'
 import PageLoader from '@/components/common/PageLoader'
-import SearchBar from '@/components/common/SearchBar'
 import { FORUM_CATEGORIES } from '@/utils/forumCategories'
 import { PollCard } from '@/components/forum/PollCard'
 import { CreatePollModal } from '@/components/forum/CreatePollModal'
@@ -166,8 +165,7 @@ export default function PollsContent() {
                 : true
         )
         .sort((a, b) => {
-            const toDate = (ts: any) => (ts?.toDate ? ts.toDate() : new Date(ts))
-            return toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime()
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         })
 
     return (

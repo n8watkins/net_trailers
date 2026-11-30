@@ -34,8 +34,8 @@ type CreationMode = 'traditional' | 'smart'
 function CollectionBuilderModal() {
     const router = useRouter()
     const { collectionBuilderModal, closeCollectionBuilderModal, openAuthModal } = useModalStore()
-    const getUserId = useSessionStore((state: any) => state.getUserId)
-    const sessionType = useSessionStore((state: any) => state.sessionType)
+    const getUserId = useSessionStore((state) => state.getUserId)
+    const sessionType = useSessionStore((state) => state.sessionType)
     const { showSuccess, showError } = useToast()
     const { createList } = useUserData()
 
@@ -120,7 +120,7 @@ function CollectionBuilderModal() {
             })
 
             // Handle both sync and async returns
-            const listId = typeof newListResult === 'string' ? newListResult : await newListResult
+            await newListResult
 
             const itemCount = formData.previewContent?.length || 0
             showSuccess(

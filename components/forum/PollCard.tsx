@@ -8,7 +8,7 @@
 
 'use client'
 
-import { memo, useCallback } from 'react'
+import { memo } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Poll, PollSummary } from '@/types/forum'

@@ -10,7 +10,6 @@
  */
 
 import Link from '@/components/common/Link'
-import Image from 'next/image'
 import {
     TrophyIcon,
     HeartIcon,

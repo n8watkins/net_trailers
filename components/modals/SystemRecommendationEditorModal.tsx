@@ -73,7 +73,7 @@ export default function SystemRecommendationEditorModal({
     const [showGenreModal, setShowGenreModal] = useState(false)
     const [mounted, setMounted] = useState(false)
     const [highlightMediaType, setHighlightMediaType] = useState(false)
-    const [isSaving, setIsSaving] = useState(false)
+    const [, setIsSaving] = useState(false)
 
     // Media type enabled states (independent toggles)
     const [isMovieEnabled, setIsMovieEnabled] = useState(true)

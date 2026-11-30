@@ -5,7 +5,7 @@ import type { Content, TrendingPerson } from '../typings'
 import { getTitle } from '../typings'
 import { useChildSafety } from './useChildSafety'
 import { useDebounce } from '../utils/debounce'
-import { useSearchFilters, applyFilters } from './search/useSearchFilters'
+import { useSearchFilters } from './search/useSearchFilters'
 import { useSearchPagination } from './search/useSearchPagination'
 import { filterDislikedContent } from '../utils/contentFilter'
 import { useSessionData } from './useSessionData'
@@ -73,7 +73,7 @@ export function useSearch() {
     // Get actions separately
     const setSearch = useSearchStore((state) => state.setSearch)
     const addToSearchHistory = useSearchStore((state) => state.addToSearchHistory)
-    const setPeopleResults = useSearchStore((state) => state.setPeopleResults)
+    useSearchStore((state) => state.setPeopleResults)
 
     const { isEnabled: childSafetyEnabled } = useChildSafety()
     const { hiddenMovies } = useSessionData()
@@ -115,7 +115,7 @@ export function useSearch() {
     )
 
     // Use pagination hook for bulk loading
-    const { loadQuickSearchResults, loadAllResults, cancelRequests } = useSearchPagination({
+    const { loadQuickSearchResults, loadAllResults } = useSearchPagination({
         query,
         childSafetyEnabled,
         currentResults: results,

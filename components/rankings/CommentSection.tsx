@@ -20,7 +20,6 @@ import {
     TrashIcon,
     PaperAirplaneIcon,
 } from '@heroicons/react/24/outline'
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid'
 
 interface CommentSectionProps {
     rankingId: string
@@ -38,7 +37,7 @@ export function CommentSection({
     const getUserId = useSessionStore((state) => state.getUserId)
     const userId = getUserId()
     const { user } = useAuth()
-    const { createComment, deleteComment, likeComment, unlikeComment } = useRankingStore()
+    const { createComment, deleteComment, likeComment } = useRankingStore()
 
     const [newCommentText, setNewCommentText] = useState('')
     const [replyingTo, setReplyingTo] = useState<string | null>(null)

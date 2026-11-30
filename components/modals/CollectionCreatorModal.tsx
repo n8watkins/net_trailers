@@ -345,8 +345,6 @@ export default function CollectionCreatorModal() {
 
     const hasMediaTypeEnabled = isMovieEnabled || isTVEnabled
 
-    const selectedGenreNames = selectedGenres.map((id) => GENRE_LOOKUP.get(id) || `Genre ${id}`)
-
     const handleClose = () => {
         closeCollectionCreatorModal()
         setSelectedEmoji('📺')
@@ -431,7 +429,7 @@ export default function CollectionCreatorModal() {
             })
 
             // Handle both sync and async returns
-            const listId = typeof newListResult === 'string' ? newListResult : await newListResult
+            await newListResult
 
             showSuccess(
                 'Collection saved!',
@@ -442,9 +440,12 @@ export default function CollectionCreatorModal() {
 
             // Navigate to collections page
             router.push('/collections')
-        } catch (error: any) {
+        } catch (error) {
             // Error already shown to user via toast
-            showError('Failed to create collection', error.message)
+            showError(
+                'Failed to create collection',
+                error instanceof Error ? error.message : undefined
+            )
         } finally {
             setIsCreating(false)
         }
@@ -491,7 +492,7 @@ export default function CollectionCreatorModal() {
 
             if (!response.ok) {
                 // Try to get error details from response
-                let errorData: any = {}
+                let errorData: { error?: string; message?: string } = {}
                 try {
                     errorData = await response.json()
                 } catch {
@@ -558,7 +559,7 @@ export default function CollectionCreatorModal() {
             )
 
             // Filter out duplicates from new results
-            const uniqueNewResults = data.results.filter((newItem: any) => {
+            const uniqueNewResults = data.results.filter((newItem: Content) => {
                 const title = getTitle(newItem).toLowerCase().trim()
                 const year = getYear(newItem).trim()
                 const key = `${title}::${year}`
@@ -653,14 +654,6 @@ export default function CollectionCreatorModal() {
             }
         } finally {
             setIsLoadingMore(false)
-        }
-    }
-
-    const handleKeyPress = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && collectionCreatorModal.name.trim()) {
-            handleCreate()
-        } else if (e.key === 'Escape') {
-            handleClose()
         }
     }
 

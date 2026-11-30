@@ -68,7 +68,7 @@ function ProfileDropdown() {
         setIsOpen(false)
     }
 
-    const handleProfileClick = (e: React.MouseEvent) => {
+    const handleProfileClick = () => {
         // Navigate to profile on click
         router.push('/profile')
     }

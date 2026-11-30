@@ -200,9 +200,25 @@ const getContentYear = (content: Content): string => {
     return date?.split('-')[0] || 'N/A'
 }
 
+/** A movie in the /api/generate-ranking-content response */
+interface GeneratedMovie {
+    tmdbId: number
+    title: string
+    year?: number
+    posterPath: string | null
+    rating: number
+    reason?: string
+}
+
+interface GenerateRankingResponse {
+    movies: GeneratedMovie[]
+    mediaType?: string
+    rowName?: string
+}
+
 export default function SmartRankingCreator({ onSwitchToTraditional }: SmartRankingCreatorProps) {
     const router = useRouter()
-    const { sessionType, activeSessionId } = useSessionStore()
+    const { sessionType } = useSessionStore()
     const getUserId = useSessionStore((state) => state.getUserId)
     const userId = getUserId()
     const { user } = useAuth()
@@ -251,7 +267,7 @@ export default function SmartRankingCreator({ onSwitchToTraditional }: SmartRank
 
     // Track content IDs for filtering duplicates/removed items
     const [originalContentIds, setOriginalContentIds] = useState<Set<number>>(new Set())
-    const [manuallyAddedIds, setManuallyAddedIds] = useState<Set<number>>(new Set())
+    const [, setManuallyAddedIds] = useState<Set<number>>(new Set())
     const [removedContentIds, setRemovedContentIds] = useState<Set<number>>(new Set())
 
     // Smart search using Gemini
@@ -272,18 +288,21 @@ export default function SmartRankingCreator({ onSwitchToTraditional }: SmartRank
                 throw new Error(errorData.error || 'Failed to generate content')
             }
 
-            const data = await response.json()
+            const data: GenerateRankingResponse = await response.json()
 
             // Convert to Content format
-            const content: Content[] = data.movies.map((movie: any) => ({
-                id: movie.tmdbId,
-                title: movie.title,
-                release_date: movie.year ? `${movie.year}-01-01` : '',
-                poster_path: sanitizePosterPath(movie.posterPath),
-                vote_average: movie.rating,
-                media_type: data.mediaType === 'tv' ? 'tv' : 'movie',
-                overview: movie.reason || '',
-            }))
+            const content: Content[] = data.movies.map(
+                (movie) =>
+                    ({
+                        id: movie.tmdbId,
+                        title: movie.title,
+                        release_date: movie.year ? `${movie.year}-01-01` : '',
+                        poster_path: sanitizePosterPath(movie.posterPath),
+                        vote_average: movie.rating,
+                        media_type: data.mediaType === 'tv' ? 'tv' : 'movie',
+                        overview: movie.reason || '',
+                    }) as Content
+            )
 
             // Filter out hidden content from AI suggestions
             const filteredContent = filterDislikedContent(content, hiddenMovies)
@@ -377,7 +396,7 @@ export default function SmartRankingCreator({ onSwitchToTraditional }: SmartRank
                     )
                     const data = await response.json()
                     setSearchResults(data.results || [])
-                } catch (error) {
+                } catch {
                     showError('Search failed')
                 } finally {
                     setIsSearching(false)
@@ -423,19 +442,22 @@ export default function SmartRankingCreator({ onSwitchToTraditional }: SmartRank
                 throw new Error(errorData.error || 'Failed to generate more suggestions')
             }
 
-            const data = await response.json()
+            const data: GenerateRankingResponse = await response.json()
 
             // Convert to Content format
             const newContent: Content[] = data.movies
-                .map((movie: any) => ({
-                    id: movie.tmdbId,
-                    title: movie.title,
-                    release_date: movie.year ? `${movie.year}-01-01` : '',
-                    poster_path: sanitizePosterPath(movie.posterPath),
-                    vote_average: movie.rating,
-                    media_type: data.mediaType === 'tv' ? 'tv' : 'movie',
-                    overview: movie.reason || '',
-                }))
+                .map(
+                    (movie) =>
+                        ({
+                            id: movie.tmdbId,
+                            title: movie.title,
+                            release_date: movie.year ? `${movie.year}-01-01` : '',
+                            poster_path: sanitizePosterPath(movie.posterPath),
+                            vote_average: movie.rating,
+                            media_type: data.mediaType === 'tv' ? 'tv' : 'movie',
+                            overview: movie.reason || '',
+                        }) as Content
+                )
                 // Filter out duplicates and removed items on client side as well
                 .filter((item: Content) => !excludeIds.has(item.id))
 
@@ -649,7 +671,7 @@ export default function SmartRankingCreator({ onSwitchToTraditional }: SmartRank
                 showSuccess('Ranking created!')
                 router.push(`/rankings/${rankingId}`)
             }
-        } catch (error) {
+        } catch {
             showError('Failed to create ranking')
         } finally {
             setIsLoading(false)

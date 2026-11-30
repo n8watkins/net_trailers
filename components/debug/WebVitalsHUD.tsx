@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import type { Metric } from 'web-vitals'
 import { useDebugSettings } from '../debug/DebugControls'
 
 interface WebVital {
@@ -76,7 +77,7 @@ export default function WebVitalsHUD() {
             }))
         }
 
-        window.addEventListener('web-vital' as any, handleWebVital)
+        window.addEventListener('web-vital', handleWebVital as EventListener)
 
         // DIRECT INTEGRATION: Import and use web-vitals library directly
         // This ensures metrics are captured even if Next.js reportWebVitals isn't called
@@ -84,7 +85,7 @@ export default function WebVitalsHUD() {
             try {
                 const { onCLS, onFCP, onINP, onLCP, onTTFB } = await import('web-vitals')
 
-                const handleMetric = (metric: any) => {
+                const handleMetric = (metric: Metric) => {
                     const rating = getRating(metric.name, metric.value)
                     setVitals((prev) => ({
                         ...prev,
@@ -111,7 +112,7 @@ export default function WebVitalsHUD() {
 
         return () => {
             window.removeEventListener('keydown', handleKeyDown)
-            window.removeEventListener('web-vital' as any, handleWebVital)
+            window.removeEventListener('web-vital', handleWebVital as EventListener)
         }
     }, [isDev])
 

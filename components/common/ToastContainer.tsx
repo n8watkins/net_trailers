@@ -55,7 +55,6 @@ const ToastContainer: React.FC<ToastContainerProps> = memo(
                     }
 
                     const isThirdOrMore = index >= 2
-                    const isSecond = index === 1
 
                     return (
                         <div

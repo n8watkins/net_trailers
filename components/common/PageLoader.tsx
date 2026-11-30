@@ -30,12 +30,9 @@ const PageLoader: React.FC<Props> = ({
     slowCounter = false,
     progress,
 }) => {
-    const [loadingCounter, setLoadingCounter] = useState(0)
+    const [, setLoadingCounter] = useState(0)
     const [loadingMessage, setLoadingMessage] = useState('')
     const [isClient, setIsClient] = useState(false)
-
-    // Use actual progress if provided, otherwise use fake counter
-    const displayProgress = progress !== undefined ? progress : loadingCounter
 
     // Prevent scrolling while loading (only in full-page mode)
     useEffect(() => {

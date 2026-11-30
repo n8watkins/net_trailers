@@ -3,7 +3,6 @@ import Link from '@/components/common/Link'
 import { usePathname } from 'next/navigation'
 import {
     ChevronDownIcon,
-    EyeIcon,
     HandThumbUpIcon,
     RectangleStackIcon,
     TrophyIcon,

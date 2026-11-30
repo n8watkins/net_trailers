@@ -52,13 +52,7 @@ const REPORT_REASONS: { value: ReportReason; label: string; description: string 
     },
 ]
 
-export function ReportModal({
-    isOpen,
-    onClose,
-    contentId,
-    contentType,
-    onReport,
-}: ReportModalProps) {
+export function ReportModal({ isOpen, onClose, contentType, onReport }: ReportModalProps) {
     const [selectedReason, setSelectedReason] = useState<ReportReason | null>(null)
     const [details, setDetails] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
