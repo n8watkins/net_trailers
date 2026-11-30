@@ -12,14 +12,16 @@
  *     the body "List-Unsubscribe=One-Click" with the token in the query and no
  *     Origin; proxy.ts exempts exactly that request, since the token is the proof.
  *
- * Token lookup: tokens live in `userPreferences.data.unsubscribeToken` (stored
+ * Token lookup (one indexed-free SQL json_extract query, limited per visitor): tokens live in `userPreferences.data.unsubscribeToken` (stored
  * there by lib/email/unsubscribe-token.ts - no schema column needed).
  */
 
+import { eq, sql } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { db } from '@/db'
 import { userPreferences } from '@/db/schema'
+import { rateLimitRequest } from '@/lib/requestIdentity'
 import type { UserPreferences } from '@/types/shared'
 import { apiError, apiLog } from '@/utils/debugLogger'
 
@@ -53,23 +55,21 @@ async function readToken(request: NextRequest): Promise<unknown> {
 /** POST: Perform actual unsubscribe. */
 export async function POST(request: NextRequest) {
     try {
+        const limited = await rateLimitRequest(request, 'unsubscribe', 20, 60 * 60 * 1000)
+        if (limited) return limited
+
         const token = await readToken(request)
 
         if (typeof token !== 'string' || !token) {
             return NextResponse.json({ error: 'Missing unsubscribe token' }, { status: 400 })
         }
 
-        // Scan userPreferences.data JSON blobs for the matching token.
-        // SQLite doesn't support WHERE on JSON fields without a generated column,
-        // so we fetch all rows and find the match in JS.  The table is small
-        // (one row per user) so this is acceptable.
-        const rows = await db
+        // Look the token up in SQL (json_extract), never by scanning every row.
+        const [match] = await db
             .select({ userId: userPreferences.userId, data: userPreferences.data })
             .from(userPreferences)
-
-        const match = rows.find(
-            (r) => (r.data as PreferencesBlob | undefined)?.unsubscribeToken === token
-        )
+            .where(sql`json_extract(${userPreferences.data}, '$.unsubscribeToken') = ${token}`)
+            .limit(1)
 
         if (!match) {
             return NextResponse.json(
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
         await db
             .update(userPreferences)
             .set({ data: updatedData as UserPreferences, updatedAt: now })
-            .where((await import('drizzle-orm')).eq(userPreferences.userId, userId))
+            .where(eq(userPreferences.userId, userId))
 
         apiLog(`[Unsubscribe] User ${userId} unsubscribed from email notifications`)
 
