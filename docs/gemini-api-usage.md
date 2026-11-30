@@ -818,5 +818,5 @@ See `__tests__/app/api/` directory for comprehensive API tests:
 **Related Docs**:
 
 - `CLAUDE.md` - Architecture overview
-- `docs/hidden-content-filtering-plan.md` - Content filtering implementation
+- `docs/archive/docs/hidden-content-filtering-plan.md` - Content filtering implementation (archived plan)
 - `lib/geminiRateLimiter.ts` - Rate limiting implementation

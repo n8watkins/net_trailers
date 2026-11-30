@@ -51,32 +51,45 @@ Where to read more:
 
 1. **The community pages show placeholder demo data.**
    The only public ranking, the threads and the poll belong to `demo-seed-user`, with text such as "Seeded demo thread" and, in the ranking, poster paths that do not exist (`/poster1.jpg`), so its cards show grey tiles instead of posters.
-   `scripts/fix-demo-ranking-posters.ts` repairs the posters but was never run against production; it needs the production Turso address and token, which agents do not have by name (see "Blocked on the owner").
-   The better fix is to replace the seed (`scripts/seed.ts`) with content worth showing and run it once against production.
+   `scripts/fix-demo-ranking-posters.ts` repairs the posters but was never run against production.
+   Three ways forward were put to the owner on 2026-11-29 and none is chosen yet: repair the posters only, replace the seed (`scripts/seed.ts`) with starter content from a clearly named house account, or remove the demo data and show an empty state.
+   Running anything against production also waits on the owner (see "Blocked on the owner").
 2. **The public changelog for v1.7.0 reads as internal notes.**
    It lists old commit subjects such as "Add Firestore cache health monitoring system (Week 1)", from before commit subjects were written as patch notes.
-   release-kit generates the file, so the correction has to go through release-kit, not a hand edit; the owner decides how.
+   The owner will correct it himself with release-kit; agents leave `CHANGELOG.md` alone.
 3. **Code and dependency debt**, lowest priority:
     1. Wording only: comments that still say Firebase or Firestore in `services/storageAdapter.ts`, `db/queries/*`, several API routes and hooks.
-    2. Dead docs: 33 Markdown files at the root and 117 under `docs/`, most of them finished plans, reviews and migration notes (`TODO.md`, `MIGRATION_*.md`, `RANKING_*.md`, `docs/*CODE_REVIEW*.md`, `docs/current/current-priorities.md`).
-       Move them to `docs/archive/` or delete them, keeping `README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `DEPLOYMENT.md`, `RELEASING.md`, `CHANGELOG.md` and this file.
-       `TODO.md` still holds the one list of keys that need new values; move that list before removing the file.
-    3. The 258 lint warnings.
-    4. `@mui/material` sits alongside Tailwind and is a candidate for removal.
-    5. CI and the deploy build on Node 22 (supported until April 2027); the owner's other projects are on Node 24.
+    2. The 258 lint warnings.
+    3. `@mui/material` sits alongside Tailwind and is a candidate for removal.
+    4. CI and the deploy build on Node 22 (supported until April 2027); the owner's other projects are on Node 24.
+
+Finished plans, reviews and migration notes were moved to `docs/archive/` on 2026-11-29 (`docs/archive/README.md`); nothing there is current.
+
+### Keys
+
+The old `TODO.md` list of keys that need new values is closed except for one item:
+
+- `TURSO_AUTH_TOKEN`: the Worker still uses the token that the retired Vercel copy also held, so it should be replaced.
+  Agents can do it (the `turso` CLI on the owner's PC is signed in and can mint a token, which goes to the Worker with `pass-env pipe`), but the old tokens only stop working when they are invalidated, and that takes the site's database connection down until the new token is live, so it needs the owner's go-ahead.
+- Closed: `TMDB_API_KEY` (replaced by the owner), `GEMINI_API_KEY` (set; `/api/health/ai` reports `ok`), `AUTH_SECRET` and `CRON_SECRET` (set on the Worker).
+- No longer needed: `AUTH_GITHUB_SECRET` (sign-in is by emailed link only), `BREVO_API_KEY` and `RESEND_API_KEY` (email goes through the Worker's Cloudflare email binding, which has no key).
 
 ### Blocked on the owner
 
-- **A new `TURSO_AUTH_TOKEN`**, now that the Vercel copy is gone (`TODO.md`, "keys that need new values").
-- **Production database access for agents**, if the owner wants agents to run one-off data fixes: a `.env.pass` naming the pass entries for `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
-  Without it, problem 1 above waits for the owner.
+- **Running scripts against the production database.**
+  A token for the `net-trailers` database, valid until 2026-12-06, is in the owner's pass store as `net-trailers/TURSO_AUTH_TOKEN`, and the address is `libsql://net-trailers-n8watkins.aws-us-east-2.turso.io`.
+  A dry run of the poster repair with it was denied by a permission rule on 2026-11-29, so agents wait for the owner to say how production scripts should be run; the suggestion made was a `.env.pass` in the repo (names only) and plain `pass-env run -- npx tsx scripts/...`.
+- **The choice for the community content** (problem 1).
+- **Replacing the Turso token** (see "Keys").
 - **Secret scanning** is off on this public repo; it is free to turn on in the repository settings.
 - Three branches whose pull requests were closed without merging are still on GitHub: `feat/gemini-3.5-flash-lite` (#5), `chore/cloudflare-cutover` (#18), `feat/cloudflare-cutover` (#21).
   Delete them when they are no longer wanted.
+- **A slimmer phone header.**
+  The header is 108 pixels tall on phones and about 32 pages are spaced around it, so changing it is a sweeping layout change that needs the owner to approve a preview first.
 
 ### Next steps in order
 
-1. Owner: regenerate the Turso token.
-2. Replace the demo community data (problem 1).
-3. Decide how to correct the v1.7.0 changelog (problem 2).
-4. Work through the debt list (problem 3).
+1. Fix the community data once the owner has answered (problem 1).
+2. Work through the debt list (problem 3).
+3. A last pass through the signed-out and signed-in flows at phone and desktop widths.
+4. Let the Monday release train cut the release, then tell the portfolio session (`n8builds-bf`) that the project is final.
