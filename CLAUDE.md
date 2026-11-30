@@ -544,7 +544,6 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 
 - **Child Safety Mode**: Enable/disable via settings, requires PIN to disable
 - **Improve Recommendations**: Privacy control for interaction tracking
-- **Portfolio Banner**: Toggleable in settings
 
 ## API Security
 
