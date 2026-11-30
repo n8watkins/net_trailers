@@ -83,8 +83,10 @@ export async function isOwnerOrAdmin(userId: string): Promise<boolean> {
     return isCurrentUserAdmin()
 }
 
+// Never shared-cacheable: the answer depends on who asks (the owner and admins still get a
+// profile that is switched off), and switching a profile off must take effect at once.
 const DEFAULT_HEADERS = {
-    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+    'Cache-Control': 'private, no-store',
 } as const
 
 export function getPublicProfileCacheHeaders() {
