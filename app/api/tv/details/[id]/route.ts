@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { isNumericId } from '@/lib/numericId'
 import {
     TMDBApiClient,
     setCacheHeaders as _setCacheHeaders,
@@ -19,6 +20,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     if (!id) {
         return NextResponse.json({ message: 'TV show ID is required' }, { status: 400 })
+    }
+    if (!isNumericId(id)) {
+        return NextResponse.json({ message: 'ID must be numeric' }, { status: 400 })
     }
 
     try {

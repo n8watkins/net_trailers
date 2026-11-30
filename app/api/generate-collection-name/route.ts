@@ -37,10 +37,17 @@ async function handleGenerateRowName(request: NextRequest, userId: string): Prom
         }
 
         const body = await request.json()
-        const { genres, genreLogic, mediaType } = body
+        const { genreLogic, mediaType } = body
+        // At most 20 genres, each a short string or number (they end up in the prompt).
+        const genres: Array<string | number> = Array.isArray(body.genres)
+            ? body.genres
+                  .filter((g: unknown) => typeof g === 'string' || typeof g === 'number')
+                  .slice(0, 20)
+                  .map((g: string | number) => (typeof g === 'string' ? g.slice(0, 50) : g))
+            : []
 
         // Validate input
-        if (!genres || !Array.isArray(genres) || genres.length === 0) {
+        if (genres.length === 0) {
             return NextResponse.json(
                 { error: 'Bad request', message: 'genres array is required' },
                 { status: 400 }
@@ -102,7 +109,7 @@ async function handleGenerateRowName(request: NextRequest, userId: string): Prom
             10768: 'War & Politics',
         }
 
-        const genreNames = genres.map((id) => genreMap[id] || `Genre ${id}`).join(', ')
+        const genreNames = genres.map((id) => genreMap[id as number] || `Genre ${id}`).join(', ')
 
         // Build prompt for Gemini
         const logicText = genreLogic === 'AND' ? 'that are ALL of' : 'that are ANY of'

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { isNumericId } from '@/lib/numericId'
 import { apiError } from '../../../../../utils/debugLogger'
 import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { filterWhenChildSafe } from '@/utils/childSafetyFilter'
@@ -18,6 +19,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     if (!personId) {
         return NextResponse.json({ message: 'Person ID is required' }, { status: 400 })
+    }
+    if (!isNumericId(personId)) {
+        return NextResponse.json({ message: 'Person ID must be numeric' }, { status: 400 })
     }
 
     try {

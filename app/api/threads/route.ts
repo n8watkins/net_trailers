@@ -10,9 +10,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { getAuthorIdentity } from '@/db/queries/profiles'
+import { cleanTags } from '@/lib/forumInput'
 import { ownUploads } from '@/lib/uploads'
 import { FORUM_CATEGORIES } from '@/utils/forumCategories'
 
+import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
 import { withAuth } from '@/lib/auth-middleware'
 import { currentUserId } from '@/db/queries/_helpers'
 import { createThread, getLikedThreadIds, listThreads } from '@/db/queries/threads'
@@ -78,6 +80,11 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
         return NextResponse.json({ success: false, error: 'category is invalid' }, { status: 400 })
     }
 
+    const limited = await consumeLimits([
+        { key: `create-thread:${userId}`, limit: 10, window: { ms: 60 * 60 * 1000 } },
+    ])
+    if (!limited.allowed) return tooManyRequests(limited)
+
     // Name and avatar come from the author's profile, never from the request.
     const author = await getAuthorIdentity(userId)
 
@@ -88,9 +95,7 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
         userId,
         userName: author.name,
         userAvatar: author.avatar,
-        tags: Array.isArray(tags)
-            ? tags.filter((t): t is string => typeof t === 'string').slice(0, 5)
-            : [],
+        tags: cleanTags(tags),
         images: ownUploads(images, userId),
     })
 

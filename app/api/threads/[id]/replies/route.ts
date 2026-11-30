@@ -17,6 +17,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthorIdentity } from '@/db/queries/profiles'
 import { createReply, getReplyById, getThreadById, listReplies } from '@/db/queries/threads'
 import { withAuth } from '@/lib/auth-middleware'
+import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
 import { notifyReply } from '@/lib/email/forumReply'
 import { requestOrigin } from '@/lib/requestOrigin'
 import { ownUploads } from '@/lib/uploads'
@@ -43,6 +44,11 @@ export async function GET(_request: NextRequest, context: RouteContext): Promise
 export const POST = withAuth(
     async (request: NextRequest, userId: string, context?: RouteContext) => {
         const { id: threadId } = await context!.params
+
+        const limited = await consumeLimits([
+            { key: `create-reply:${userId}`, limit: 30, window: { ms: 60 * 60 * 1000 } },
+        ])
+        if (!limited.allowed) return tooManyRequests(limited)
 
         let body: unknown
         try {
