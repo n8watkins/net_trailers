@@ -76,7 +76,7 @@ export const SECURITY_SECTIONS: SecuritySection[] = [
             {
                 text: 'You can edit or delete a ranking or a forum thread only if you wrote it. Admins can also moderate them.',
                 evidence:
-                    'db/queries/rankings.ts (updateRanking), app/api/rankings/[id]/delete/route.ts, db/queries/threads.ts',
+                    'db/queries/rankings.ts (updateRanking), app/api/rankings/[id]/route.ts, db/queries/threads.ts',
             },
             {
                 text: 'Uploaded images must be JPEG, PNG, WebP, GIF or AVIF and under 5 MB. They are stored under your own user folder, and SVG is refused.',

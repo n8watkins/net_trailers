@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Header from '../layout/Header'
 import Banner from '../layout/Banner'
@@ -14,8 +14,6 @@ import TrendingActorsRow from '../actors/TrendingActorsRow'
 import { HomeRowDedupeProvider } from '../home/HomeRowDedupe'
 import { useAuthStore } from '../../stores/authStore'
 import { useGuestStore } from '../../stores/guestStore'
-import { useCacheStore } from '../../stores/cacheStore'
-import { processTrendingUpdates } from '../../utils/trendingNotifications'
 import { Cog6ToothIcon, PlusIcon } from '@heroicons/react/24/solid'
 
 interface HomeClientProps {
@@ -28,11 +26,7 @@ export default function HomeClient({ data }: HomeClientProps) {
     const showModal = modal.isOpen
     const openHomeRowEditorModal = useModalStore((state) => state.openHomeRowEditorModal)
     const openCollectionBuilderModal = useModalStore((state) => state.openCollectionBuilderModal)
-    const getUserId = useSessionStore((state) => state.getUserId)
     const sessionType = useSessionStore((state) => state.sessionType)
-    const isInitialized = useSessionStore((state) => state.isInitialized)
-    const userId = getUserId()
-    const isGuest = sessionType === 'guest'
 
     // Handle modal query parameters from email links
     useEffect(() => {
@@ -95,78 +89,6 @@ export default function HomeClient({ data }: HomeClientProps) {
     }, [systemRecommendations])
 
     const { trending } = data
-    const trendingSignature = useMemo(
-        () => trending.map((item) => `${item.id}-${item.media_type ?? ''}`).join('|'),
-        [trending]
-    )
-
-    // Get cached trending data and notification preferences
-    const mainPageData = useCacheStore((state) => state.mainPageData)
-    const authNotificationPreferences = useAuthStore((state) => state.notifications)
-    const guestNotificationPreferences = useGuestStore((state) => state.notifications)
-    const notificationPreferences =
-        sessionType === 'authenticated' ? authNotificationPreferences : guestNotificationPreferences
-
-    // Use ref to track if we've already processed this trending data
-    const hasProcessedRef = useRef(false)
-
-    // Reset processing flag when relevant inputs change
-    useEffect(() => {
-        hasProcessedRef.current = false
-    }, [
-        trendingSignature,
-        userId,
-        sessionType,
-        notificationPreferences?.inApp,
-        notificationPreferences?.types?.trending_update,
-    ])
-
-    // Check for trending changes and create notifications
-    useEffect(() => {
-        // Only process for authenticated users who are initialized and haven't processed this data yet
-        if (
-            !userId ||
-            !isInitialized ||
-            isGuest ||
-            sessionType !== 'authenticated' ||
-            hasProcessedRef.current
-        ) {
-            return
-        }
-
-        // Check if user has trending notifications enabled
-        const trendingNotificationsEnabled =
-            notificationPreferences?.inApp && notificationPreferences?.types?.trending_update
-
-        // Process trending updates
-        const checkTrendingUpdates = async () => {
-            try {
-                const oldTrending = mainPageData?.trending || null
-
-                await processTrendingUpdates(
-                    userId,
-                    oldTrending,
-                    trending,
-                    trendingNotificationsEnabled || false
-                )
-
-                // Mark as processed
-                hasProcessedRef.current = true
-            } catch (_error) {
-                // Silently fail - trending updates are non-critical
-            }
-        }
-
-        checkTrendingUpdates()
-    }, [
-        userId,
-        isInitialized,
-        isGuest,
-        sessionType,
-        trending,
-        mainPageData,
-        notificationPreferences,
-    ])
 
     // Get all collections - now unified (all collections including defaults are in userCreatedWatchlists)
     const allCollections = useMemo(() => {
