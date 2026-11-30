@@ -192,6 +192,39 @@
 }
 
 @layer components {
+    /* Top padding of a sub page (SubPageLayout), sized to the fixed header above it.
+       Below 1024px the header bar is 60px tall; pages under /profile, /collections,
+       /settings and the like get a second row of tabs (marked data-subnav in Header.tsx),
+       which needs more room. From 1024px up the padding is the same either way. */
+    .subpage-main {
+        padding-top: 3.25rem;
+    }
+    body:has(header [data-subnav]) .subpage-main {
+        padding-top: 6rem;
+    }
+    @media (min-width: 640px) {
+        .subpage-main {
+            padding-top: 4rem;
+        }
+        body:has(header [data-subnav]) .subpage-main {
+            padding-top: 7rem;
+        }
+    }
+    @media (min-width: 768px) {
+        .subpage-main {
+            padding-top: 5rem;
+        }
+        body:has(header [data-subnav]) .subpage-main {
+            padding-top: 8rem;
+        }
+    }
+    @media (min-width: 1024px) {
+        .subpage-main,
+        body:has(header [data-subnav]) .subpage-main {
+            padding-top: 11rem;
+        }
+    }
+
     .headerLink {
         color: rgb(255 255 255 / 0.9);
         cursor: pointer;

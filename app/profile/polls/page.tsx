@@ -251,7 +251,7 @@ export default function UserPollsPage() {
             </div>
 
             {/* Content Container */}
-            <div className="relative z-10 pt-28 sm:pt-36 md:pt-44">
+            <div className="relative z-10 pt-16 sm:pt-24 md:pt-32 lg:pt-44">
                 {/* Cinematic Hero Header */}
                 <div className="relative overflow-hidden">
                     {/* Animated Background Gradients */}

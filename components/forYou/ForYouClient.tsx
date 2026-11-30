@@ -52,7 +52,7 @@ export default function ForYouPage() {
     return (
         <div className="relative min-h-screen overflow-x-clip bg-gradient-to-b from-black to-gray-900">
             <Header />
-            <main className="relative px-4 pb-24 pt-28 sm:px-6 sm:pt-32 md:px-8 lg:px-16">
+            <main className="relative px-4 pb-24 pt-20 sm:px-6 sm:pt-24 md:px-8 lg:px-16 lg:pt-32">
                 <div className="mx-auto max-w-[1800px]">
                     <ForYouClient />
                 </div>

@@ -63,8 +63,9 @@ export default function SubPageLayout({
         >
             <Header />
 
-            {/* Main content with top padding to account for taller fixed header (includes sub-nav) */}
-            <main className="relative pb-24 px-4 sm:px-6 md:px-8 lg:px-16 pt-36 sm:pt-40 md:pt-44">
+            {/* Main content; `subpage-main` (styles/globals.css) sets the top padding for the
+                fixed header, with or without its row of tabs */}
+            <main className="subpage-main relative pb-24 px-4 sm:px-6 md:px-8 lg:px-16">
                 <div className="max-w-[1800px] mx-auto flex flex-col space-y-6 py-8">
                     {/* Page Header */}
                     {!hideHeader && (title || icon || headerActions || titleActions) && (

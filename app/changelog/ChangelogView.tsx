@@ -102,7 +102,7 @@ export default function ChangelogView({ changelog, stats }: ChangelogViewProps) 
                             <article
                                 key={entry.anchor}
                                 id={entry.anchor}
-                                className="scroll-mt-40 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6"
+                                className="scroll-mt-24 lg:scroll-mt-40 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6"
                             >
                                 {/* A div, not a header: styles/globals.css pins every
                                     header element to the top of the window. */}
@@ -141,7 +141,7 @@ export default function ChangelogView({ changelog, stats }: ChangelogViewProps) 
                                     key={`${entry.anchor}-${index}`}
                                     id={entry.anchor}
                                     open={releases.length === 0 && index === 0}
-                                    className="group scroll-mt-40 rounded-2xl border border-zinc-800 bg-zinc-900/40"
+                                    className="group scroll-mt-24 lg:scroll-mt-40 rounded-2xl border border-zinc-800 bg-zinc-900/40"
                                 >
                                     <summary
                                         className={`flex cursor-pointer list-none items-start gap-3 rounded-2xl p-4 sm:p-5 [&::-webkit-details-marker]:hidden ${focusRing}`}
