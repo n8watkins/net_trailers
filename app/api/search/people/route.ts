@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { searchCache } from '../../../../utils/apiCache'
 import { apiError } from '../../../../utils/debugLogger'
 import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { filterChildSafePeople } from '@/utils/childSafetyFilter'
-
-// Cache this route for 10 minutes
-export const revalidate = 600
 
 interface TMDBPersonSearchResult {
     id: number
@@ -55,15 +51,6 @@ export async function GET(request: NextRequest) {
         // The server decides (lib/childSafetyServer.ts); the parameter can only add filtering.
         const childSafeMode = await childSafetyForRequest(request)
 
-        // Create cache key including all relevant parameters
-        const cacheKey = `search-people-${query.trim()}-page-${page}-dept-${department || 'all'}-childSafe-${childSafeMode}`
-
-        // Check cache first
-        const cachedData = searchCache.get(cacheKey)
-        if (cachedData) {
-            return NextResponse.json(cachedData, { status: 200 })
-        }
-
         // Build the TMDB search URL
         const searchUrl = new URL('https://api.themoviedb.org/3/search/person')
         searchUrl.searchParams.append('api_key', apiKey)
@@ -71,7 +58,7 @@ export async function GET(request: NextRequest) {
         searchUrl.searchParams.append('page', page)
         searchUrl.searchParams.append('include_adult', 'false')
 
-        const response = await fetch(searchUrl.toString())
+        const response = await fetch(searchUrl.toString(), { next: { revalidate: 600 } })
 
         if (!response.ok) {
             throw new Error(`TMDB API error: ${response.status} ${response.statusText}`)
@@ -119,9 +106,6 @@ export async function GET(request: NextRequest) {
             page: parseInt(page),
             filtered_count: data.results.length - filteredResults.length,
         }
-
-        // Cache the result
-        searchCache.set(cacheKey, responseData)
 
         return NextResponse.json(responseData, {
             status: 200,

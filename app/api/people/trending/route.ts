@@ -7,9 +7,6 @@ import { isEstablishedPerson } from '@/utils/establishedPeople'
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
 
-// Cache this route for 1 hour
-export const revalidate = 3600
-
 interface TrendingPerson {
     id: number
     name: string
@@ -70,7 +67,7 @@ export async function GET(request: NextRequest) {
             if (page <= 500) {
                 const url = `${BASE_URL}/trending/person/${validTimeWindow}?api_key=${API_KEY}&language=en-US&page=${page}`
                 fetchPromises.push(
-                    fetch(url).then((res) => {
+                    fetch(url, { next: { revalidate: 3600 } }).then((res) => {
                         if (!res.ok) {
                             throw new Error(
                                 `TMDB trending fetch failed (page ${page}): ${res.status}`
