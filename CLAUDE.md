@@ -538,7 +538,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 
 - **ListSelectionModal**: Split from 1000-line monolith to 357 lines + 17 sub-components
 - **Store migration**: All components migrated from useAppStore to focused stores
-- **Component splitting**: Phase 1-7 refactoring documented in docs/
+- **Component splitting**: Phase 1-7 refactoring documented in `docs/archive/`
 
 ## Feature Flags & Toggles
 
@@ -664,7 +664,7 @@ export async function myAction() {
 - **Codebase size**: 35,682 lines (components), ~50,000+ total (estimated)
 - **Total commits**: 380+
 - **Features completed**: 13 major feature sets (including admin email system)
-- **Documentation**: 55+ markdown files
+- **Documentation**: guides at the root and in `docs/`; finished plans and reviews are in `docs/archive/` (history only, do not treat as current)
 - **API routes**: 49+ (including 5 admin email routes)
 - **Zustand stores**: 18 focused stores
 - **Components**: 100+ React components
