@@ -73,7 +73,6 @@ export function useSearch() {
     // Get actions separately
     const setSearch = useSearchStore((state) => state.setSearch)
     const addToSearchHistory = useSearchStore((state) => state.addToSearchHistory)
-    useSearchStore((state) => state.setPeopleResults)
 
     const { isEnabled: childSafetyEnabled } = useChildSafety()
     const { hiddenMovies } = useSessionData()

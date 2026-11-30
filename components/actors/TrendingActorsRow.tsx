@@ -53,10 +53,6 @@ export default function TrendingActorsRow({
         return systemRecommendations.find((r) => r.id === recommendationId)
     }, [systemRecommendations, recommendationId])
 
-    // Get update function from appropriate store
-    useAuthStore((state) => state.updateSystemRecommendation)
-    useGuestStore((state) => state.updateSystemRecommendation)
-
     // Get settings with defaults - use recommendation's mediaType and genres
     const isEnabled = recommendation?.enabled ?? true
     const effectiveMediaType = recommendation?.mediaType || 'both'
