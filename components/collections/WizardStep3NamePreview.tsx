@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react'
 import { SparklesIcon, PencilIcon, ArrowPathIcon, XMarkIcon } from '@heroicons/react/24/outline'
 import { CustomRowFormData, CUSTOM_ROW_CONSTRAINTS } from '../../types/collections'
 import { getUnifiedGenresByMediaType } from '../../constants/unifiedGenres'
+import { toTMDBGenreParam } from '../../utils/genreMapping'
 import { Content, getTitle } from '../../typings'
 import Image from 'next/image'
 import { useToast } from '@/hooks/useToast'
@@ -148,14 +149,17 @@ export function WizardStep3NamePreview({
             const params = new URLSearchParams()
 
             // Media type
-            params.append(
-                'media_type',
-                formData.mediaType === 'both' ? 'movie' : formData.mediaType
-            )
+            const previewMediaType = formData.mediaType === 'both' ? 'movie' : formData.mediaType
+            params.append('media_type', previewMediaType)
 
-            // Genres
-            if (formData.genres.length > 0) {
-                params.append('with_genres', formData.genres.join(','))
+            // Genres: the form holds unified genre IDs ("action"); TMDB wants its own numbers
+            const genreParam = toTMDBGenreParam(
+                formData.genres,
+                previewMediaType,
+                formData.genreLogic
+            )
+            if (genreParam) {
+                params.append('with_genres', genreParam)
             }
 
             // Page

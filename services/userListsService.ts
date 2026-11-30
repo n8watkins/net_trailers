@@ -6,6 +6,7 @@ import {
     RemoveFromListRequest,
 } from '../types/collections'
 import { StateWithLists } from '../types/storeInterfaces'
+import { getDirectorId } from '../utils/peopleFilters'
 
 // NEW SCHEMA - No more UserListsState or defaultListIds
 // All methods now work with userCreatedWatchlists directly
@@ -374,7 +375,7 @@ export class UserListsService {
         const hasActorFilters =
             collection.advancedFilters?.withCastIds &&
             collection.advancedFilters.withCastIds.length > 0
-        const hasDirectorFilter = !!collection.advancedFilters?.withDirectorId
+        const hasDirectorFilter = !!getDirectorId(collection.advancedFilters)
 
         if (!hasActorFilters && !hasDirectorFilter) {
             return null
@@ -397,7 +398,7 @@ export class UserListsService {
             const cachedIds = await buildInitialCache(
                 {
                     actorIds: collection.advancedFilters?.withCastIds || [],
-                    directorId: collection.advancedFilters?.withDirectorId,
+                    directorId: getDirectorId(collection.advancedFilters),
                     genres: collection.genres || [],
                     mediaType: collection.mediaType || 'both',
                     genreLogic: collection.genreLogic,

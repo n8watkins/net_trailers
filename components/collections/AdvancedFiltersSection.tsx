@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
 import Image from 'next/image'
 import { AdvancedFilters } from '../../types/collections'
+import { peopleToFilters } from '../../utils/peopleFilters'
 
 interface Person {
     id: number
@@ -57,11 +58,7 @@ export function AdvancedFiltersSection({ filters, onChange }: AdvancedFiltersSec
         }
     }
 
-    // `string` is allowed on top of the field types: withDirector is set from a single name
-    const updateFilter = (
-        key: keyof AdvancedFilters,
-        value: AdvancedFilters[keyof AdvancedFilters] | string
-    ) => {
+    const updateFilter = <K extends keyof AdvancedFilters>(key: K, value: AdvancedFilters[K]) => {
         onChange({
             ...filters,
             [key]: value,
@@ -123,12 +120,9 @@ export function AdvancedFiltersSection({ filters, onChange }: AdvancedFiltersSec
         const newPeople = [...selectedPeople, person]
         setSelectedPeople(newPeople)
 
-        // Separate actors and directors
-        const actors = newPeople.filter((p) => p.known_for_department === 'Acting')
-        const directors = newPeople.filter((p) => p.known_for_department === 'Directing')
-
-        updateFilter('withCast', actors.length > 0 ? actors.map((p) => p.name) : undefined)
-        updateFilter('withDirector', directors.length > 0 ? directors[0].name : undefined)
+        // One update for names and IDs: two updates in a row would each start from
+        // the same old filters, and the second would undo the first
+        onChange({ ...filters, ...peopleToFilters(newPeople) })
 
         setPeopleInput('')
         setPeopleSearchResults([])
@@ -139,12 +133,7 @@ export function AdvancedFiltersSection({ filters, onChange }: AdvancedFiltersSec
         const newPeople = selectedPeople.filter((p) => p.id !== personId)
         setSelectedPeople(newPeople)
 
-        // Separate actors and directors
-        const actors = newPeople.filter((p) => p.known_for_department === 'Acting')
-        const directors = newPeople.filter((p) => p.known_for_department === 'Directing')
-
-        updateFilter('withCast', actors.length > 0 ? actors.map((p) => p.name) : undefined)
-        updateFilter('withDirector', directors.length > 0 ? directors[0].name : undefined)
+        onChange({ ...filters, ...peopleToFilters(newPeople) })
     }
 
     return (
