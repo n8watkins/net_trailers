@@ -44,11 +44,28 @@ import {
     users,
 } from '../db/schema'
 import type { ForumCategory } from '../types/forum'
+import type { ProfileVisibility } from '../types/profile'
 import type { RankedItem } from '../types/rankings'
 import { defaultAuthSession } from '../types/shared'
 import type { Content } from '../typings'
 
 const LEGACY_DEMO_USER_ID = 'demo-seed-user'
+
+/**
+ * The house account shows everything it posts. This is saved on its profile row, so it does
+ * not depend on what a new account's default is.
+ */
+const HOUSE_VISIBILITY: ProfileVisibility = {
+    enablePublicProfile: true,
+    showLikedContent: true,
+    showWatchHistory: true,
+    showRankings: true,
+    showCollections: true,
+    showThreads: true,
+    showThreadsVoted: true,
+    showPollsCreated: true,
+    showPollsVoted: true,
+}
 
 interface StarterCommunity {
     account: { id: string; displayName: string; username: string; description: string }
@@ -185,6 +202,7 @@ async function insertStarterContent(tx: Tx) {
         description: account.description,
         rankingsCount: data.rankings.length,
         isPublic: true,
+        visibility: HOUSE_VISIBILITY,
         createdAt: now,
         updatedAt: now,
     })
@@ -285,12 +303,28 @@ async function seed() {
     if (replace && hasRows(existing)) backup[account.id] = existing
     const removes = Object.keys(backup)
 
+    // A house account seeded before its visibility was saved explicitly: save it now. This
+    // touches one column of its profile row and nothing visitors have added.
+    const saved = existing.profiles[0]?.visibility
+    const saveVisibility =
+        alreadySeeded &&
+        !replace &&
+        JSON.stringify(saved ?? null) !== JSON.stringify(HOUSE_VISIBILITY)
+    if (saveVisibility) console.log('To update: the house profile, so every section is public.')
+
     if (dryRun) {
         console.log(`Dry run: nothing written. Would remove: ${removes.join(', ') || 'nothing'}.`)
         return
     }
+    if (saveVisibility) {
+        await db
+            .update(profiles)
+            .set({ visibility: HOUSE_VISIBILITY, updatedAt: Date.now() })
+            .where(eq(profiles.userId, account.id))
+        console.log('Updated the house profile.')
+    }
     if (!insert && removes.length === 0) {
-        console.log('Nothing to do.')
+        if (!saveVisibility) console.log('Nothing to do.')
         return
     }
     if (removes.length) console.log(`Removed rows copied to ${writeBackup(backup)}`)
