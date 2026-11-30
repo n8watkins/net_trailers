@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { isNumericId } from '@/lib/numericId'
 import { TMDBApiClient } from '@/utils/tmdbApi'
 import { readLimit } from '@/lib/durableLimit'
 import { rateLimitRequest } from '@/lib/requestIdentity'
@@ -57,7 +58,12 @@ export async function POST(request: NextRequest) {
             // Directly fetch the specific content IDs recommended by Gemini
             // Use parallel fetching for better performance
             const tmdb = TMDBApiClient.getInstance()
-            const idsToFetch = contentListSuggestion.value.slice(0, 20) // Limit to 20 items for preview
+            const rawIds: unknown = contentListSuggestion.value
+            // Every id must be plain digits before it can reach a TMDB URL.
+            if (!Array.isArray(rawIds) || !rawIds.every((id) => isNumericId(String(id)))) {
+                return NextResponse.json({ error: 'Content ids must be numeric' }, { status: 400 })
+            }
+            const idsToFetch = (rawIds as number[]).slice(0, 20) // Limit to 20 items for preview
 
             const fetchPromises = idsToFetch.map(async (tmdbId: number) => {
                 try {

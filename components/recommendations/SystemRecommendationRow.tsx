@@ -7,7 +7,7 @@
 
 'use client'
 
-import { useEffect, useState, useMemo, useCallback } from 'react'
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import { Content } from '../../typings'
 import Row from '../content/Row'
 import { useHomeRowDedupe } from '../home/HomeRowDedupe'
@@ -109,8 +109,13 @@ export default function SystemRecommendationRow({
         [mediaType, genres, childSafetyMode]
     )
 
+    // Counts fetch runs, so an answer that arrives after a newer run started is ignored
+    const latestFetch = useRef(0)
+
     // Fetch content based on settings
     const fetchContent = useCallback(async () => {
+        const myRun = ++latestFetch.current
+        const isStale = () => myRun !== latestFetch.current
         if (!isEnabled) {
             setContent([])
             setIsLoading(false)
@@ -193,14 +198,18 @@ export default function SystemRecommendationRow({
                 deduped.sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
             }
 
+            // A newer fetch has started (settings changed): drop this older answer
+            if (isStale()) return
+
             // Limit to 40 items for initial display (increased to ensure infinite scroll triggers reliably)
             setContent(deduped.slice(0, 40))
         } catch (err) {
+            if (isStale()) return
             console.error(`Error fetching ${recommendationId}:`, err)
             setError(`Failed to load ${displayName}`)
             setContent([])
         } finally {
-            setIsLoading(false)
+            if (!isStale()) setIsLoading(false)
         }
     }, [
         isEnabled,
@@ -216,6 +225,10 @@ export default function SystemRecommendationRow({
     // Fetch content when settings change
     useEffect(() => {
         fetchContent()
+        return () => {
+            // A newer run (or unmount) makes the answer of this one stale
+            latestFetch.current += 1
+        }
     }, [fetchContent, settingsSignature])
 
     // Notify parent when loading completes

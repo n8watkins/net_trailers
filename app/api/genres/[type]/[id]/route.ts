@@ -5,9 +5,6 @@ import { CHILD_SAFE_DISCOVER_PARAMS } from '@/utils/childSafetyRule'
 import { csDebugTMDB, csDebugResponse, csDebugFilter } from '../../../../../utils/childSafetyDebug'
 import { apiError } from '../../../../../utils/debugLogger'
 
-// Cache this route for 1 hour
-export const revalidate = 3600
-
 export async function GET(
     request: NextRequest,
     { params }: { params: Promise<{ type: string; id: string }> }

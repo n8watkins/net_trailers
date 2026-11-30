@@ -7,9 +7,6 @@ import { CHILD_SAFE_DISCOVER_QUERY } from '@/utils/childSafetyRule'
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
 
-// Cache this route for 1 hour
-export const revalidate = 3600
-
 export async function GET(request: NextRequest) {
     if (!API_KEY) {
         return NextResponse.json({ message: 'TMDB API key not configured' }, { status: 500 })
@@ -44,7 +41,7 @@ export async function GET(request: NextRequest) {
         if (mediaType === 'movie' || mediaType === 'both') {
             const movieUrl = `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=en-US&page=${pageNumber}&with_people=${actorId}&sort_by=${sortBy}${movieFilter}`
 
-            const movieResponse = await fetch(movieUrl)
+            const movieResponse = await fetch(movieUrl, { next: { revalidate: 3600 } })
             if (movieResponse.ok) {
                 const movieData = await movieResponse.json()
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,7 +58,7 @@ export async function GET(request: NextRequest) {
         if (mediaType === 'tv' || mediaType === 'both') {
             const tvUrl = `${BASE_URL}/discover/tv?api_key=${API_KEY}&language=en-US&page=${pageNumber}&with_people=${actorId}&sort_by=${sortBy}&include_adult=false`
 
-            const tvResponse = await fetch(tvUrl)
+            const tvResponse = await fetch(tvUrl, { next: { revalidate: 3600 } })
             if (tvResponse.ok) {
                 const tvData = await tvResponse.json()
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any

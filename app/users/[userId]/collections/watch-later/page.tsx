@@ -17,7 +17,7 @@ import ContentGridSpacer from '../../../../../components/common/ContentGridSpace
 import PageLoader from '../../../../../components/common/PageLoader'
 import { ClockIcon, UserIcon } from '@heroicons/react/24/outline'
 import type { Movie, TVShow } from '../../../../../typings'
-import type { PublicProfilePayload } from '@/lib/publicProfile'
+import { loadPublicProfile } from '@/utils/publicProfileClient'
 import Link from '@/components/common/Link'
 
 export default function UserWatchLaterPage() {
@@ -42,13 +42,7 @@ export default function UserWatchLaterPage() {
             try {
                 // Fetch display name from the Turso-backed public profile API.
                 // Watch later content is private and not included in the public profile.
-                const response = await fetch(`/api/public-profile/${userId}`)
-                if (!response.ok) {
-                    const body = await response.json().catch(() => null)
-                    throw new Error(body?.error || 'Failed to load profile')
-                }
-
-                const payload = (await response.json()) as PublicProfilePayload
+                const { payload } = await loadPublicProfile(userId)
 
                 if (isMounted) {
                     setDisplayName(payload.profile.displayName)

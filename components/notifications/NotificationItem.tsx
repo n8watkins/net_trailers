@@ -63,7 +63,7 @@ export default function NotificationItem({ notification }: NotificationItemProps
             notification.rankingId
         ) {
             closePanel()
-            router.push(`/community/ranking/${notification.rankingId}`)
+            router.push(`/rankings/${notification.rankingId}`)
             return
         }
 
