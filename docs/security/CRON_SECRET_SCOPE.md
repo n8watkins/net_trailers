@@ -1,12 +1,17 @@
 # CRON Secret Scope Audit
 
-## Status: ✅ FIXED (2025-11-29)
+## Status: fixed on 2025-11-29, still true on 2026-11-30
 
-The CRON_SECRET bypass has been removed from `applyCsrfProtection()`. CRON_SECRET now only works for `/api/cron/*` routes via `proxy.ts`.
+The CRON_SECRET bypass was removed from `applyCsrfProtection()`.
+Today CRON_SECRET is accepted only for `/api/cron/*` and `/api/internal/*` (the service-to-service route used by `worker/adminStats.ts`), checked in `proxy.ts` with `hasCronSecret` from `lib/cronAuth.ts` (a constant-time comparison).
+The cron routes also check it themselves, and an admin session is never enough to start them.
+The three crons are now Cloudflare Cron Triggers (`worker/crons.ts`) that call the routes with the secret.
+
+Everything below is the history of the 2025 fix.
 
 ---
 
-## Original Problem
+## Original problem (2025)
 
 `docs/archive/security/CSRF_REVIEW.md` marked the CRON_SECRET bypass as fixed by limiting the check to `/api/cron/*` inside `proxy.ts`. However, the legacy bypass still lived in `applyCsrfProtection()` (`lib/csrfProtection.ts`), so any API route that used the proxy still skipped CSRF whenever the `Authorization` header contained the secret.
 
@@ -14,12 +19,12 @@ The CRON_SECRET bypass has been removed from `applyCsrfProtection()`. CRON_SECRE
 
 ```javascript
 // Attacker uses leaked CRON_SECRET on non-cron endpoint
-fetch('https://nettrailers.app/api/auth/reset-password', {
+fetch('https://example.com/api/some-mutation', {
     method: 'POST',
     headers: { Authorization: `Bearer ${LEAKED_CRON_SECRET}` },
     body: JSON.stringify({ email: 'victim@example.com' }),
 })
-// CSRF bypassed on password reset!
+// CSRF bypassed on a state-changing route!
 ```
 
 ---
@@ -35,7 +40,7 @@ fetch('https://nettrailers.app/api/auth/reset-password', {
 **Before (vulnerable):**
 
 ```
-Request to /api/auth/reset-password with CRON_SECRET
+Request to a non-cron route with CRON_SECRET
     → proxy.ts: not a cron route, calls applyCsrfProtection()
     → applyCsrfProtection(): sees CRON_SECRET, bypasses CSRF ❌
 ```
@@ -43,7 +48,7 @@ Request to /api/auth/reset-password with CRON_SECRET
 **After (fixed):**
 
 ```
-Request to /api/auth/reset-password with CRON_SECRET
+Request to a non-cron route with CRON_SECRET
     → proxy.ts: not a cron route, calls applyCsrfProtection()
     → applyCsrfProtection(): ignores CRON_SECRET, validates Origin/Referer ✅
 ```
@@ -78,8 +83,8 @@ grep -n "CRON_SECRET" lib/csrfProtection.ts
 grep -n "hasCronSecret\|isCronRoute" proxy.ts
 # Expected: Both present for cron route handling
 
-# Build passes
-npm run build
+# The tests pass
+npm test -- --testPathPatterns="csrf|proxy"
 # Expected: Success
 ```
 
@@ -87,8 +92,8 @@ npm run build
 
 ## Action Items
 
-| Task                                                              | Owner    | Status  |
-| ----------------------------------------------------------------- | -------- | ------- |
-| Drop `isServerToServerCall()` bypass from `applyCsrfProtection()` | Security | ✅ DONE |
-| Confirm cron routes continue to work via `proxy.ts` secret check  | Platform | ✅ DONE |
-| Add Jest tests for CSRF helpers and proxy behavior                | QA       | ⏳ Open |
+| Task                                                              | Owner    | Status                                                                      |
+| ----------------------------------------------------------------- | -------- | --------------------------------------------------------------------------- |
+| Drop `isServerToServerCall()` bypass from `applyCsrfProtection()` | Security | ✅ DONE                                                                     |
+| Confirm cron routes continue to work via `proxy.ts` secret check  | Platform | ✅ DONE                                                                     |
+| Add Jest tests for CSRF helpers and proxy behavior                | QA       | ✅ DONE (`__tests__/lib/csrfProtection.test.ts`, `__tests__/proxy.test.ts`) |

@@ -149,12 +149,11 @@ Development and debugging overlays (production: hidden or minimal).
 
 | Constant      | Value | Components                              |
 | ------------- | ----- | --------------------------------------- |
-| `DEBUG_BADGE` | 9998  | FirebaseCallTracker badge               |
+| `DEBUG_BADGE` | 9998  | (no component uses it today)            |
 | `DEBUG_PANEL` | 9999  | DebugControls, WebVitalsHUD, PageLoader |
 
 **Files:**
 
-- `components/debug/FirebaseCallTracker.tsx`
 - `components/debug/DebugControls.tsx`
 - `components/debug/WebVitalsHUD.tsx`
 - `components/common/PageLoader.tsx`
@@ -201,15 +200,14 @@ Most application modals for viewing information.
 
 List and collection selection workflows.
 
-| Constant               | Value | Components                                                                 |
-| ---------------------- | ----- | -------------------------------------------------------------------------- |
-| `MODAL_LIST_SELECTION` | 55000 | ListSelectionModal, CollectionCreatorModal base, FirebaseCallTracker panel |
+| Constant               | Value | Components                                      |
+| ---------------------- | ----- | ----------------------------------------------- |
+| `MODAL_LIST_SELECTION` | 55000 | ListSelectionModal, CollectionCreatorModal base |
 
 **Files:**
 
 - `components/modals/ListSelectionModal.tsx`
 - `components/modals/CollectionCreatorModal.tsx`
-- `components/debug/FirebaseCallTracker.tsx` (expanded panel)
 
 ---
 
