@@ -66,7 +66,7 @@ Where to read more:
 2. **The public changelog for v1.7.0 reads as internal notes.**
    It lists old commit subjects such as "Add Firestore cache health monitoring system (Week 1)", from before commit subjects were written as patch notes.
    The owner will correct it himself with release-kit; agents leave `CHANGELOG.md` alone.
-   One line to drop from the next release's notes: "the tech list in the welcome message and banner names Turso instead of Firebase" (#106).
+   One line was dropped from the v1.8.0 notes: "the tech list in the welcome message and banner names Turso instead of Firebase" (#106).
    Those two components were never shown on the site (and were removed afterwards), so no visitor saw a change; the commit should have been a `refactor`.
 3. **A director filter matches any crew credit, not only directing.**
    The cascading fetch (`utils/unifiedCascadingFetch.ts`) sends the director as TMDB's `with_crew`, so a Christopher Nolan filter also returns films he produced.
