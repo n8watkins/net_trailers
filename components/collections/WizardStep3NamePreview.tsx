@@ -236,6 +236,8 @@ export function WizardStep3NamePreview({
     // Count active advanced filters
     const activeFilterCount = formData.advancedFilters
         ? Object.keys(formData.advancedFilters).filter((key) => {
+              // The ID lists travel with the name lists; count each people filter once
+              if (key === 'withCastIds' || key === 'withDirectorIds') return false
               const value = formData.advancedFilters![key as keyof typeof formData.advancedFilters]
               // Check if value is defined and not empty (works for arrays, numbers, and strings)
               if (value === undefined || value === null) return false
