@@ -23,7 +23,7 @@ import type { ForumCategory, ForumSortBy } from '@/types/forum'
 
 /**
  * Plain-object representation of a thread row returned by this module.
- * Timestamps are epoch-millisecond numbers (not Firestore Timestamps).
+ * Timestamps are epoch-millisecond numbers (not the old Firestore Timestamps).
  */
 export interface ThreadRow {
     id: string

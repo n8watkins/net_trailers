@@ -38,7 +38,7 @@ import type { InteractionType } from '@/types/interactions'
 /**
  * Maps a recommendation FeedbackAction to the closest InteractionType so that
  * feedback signals flow through the same weighted-score pipeline as all other
- * user interactions, avoiding a separate Firestore collection.
+ * user interactions, avoiding a separate old Firestore-style collection.
  */
 function feedbackActionToInteractionType(action: FeedbackAction): InteractionType {
     switch (action) {

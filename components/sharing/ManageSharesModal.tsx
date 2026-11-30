@@ -24,7 +24,7 @@ interface ManageSharesModalProps {
  * options. Opens ShareModal for per-share management.
  *
  * Auth is handled via the Auth.js session cookie (authenticatedFetch);
- * no Firebase bearer token is required.
+ * no bearer token is required.
  */
 export default function ManageSharesModal({ isOpen, onClose }: ManageSharesModalProps) {
     const [shares, setShares] = useState<ShareableLink[]>([])

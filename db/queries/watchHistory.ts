@@ -28,7 +28,7 @@ import type { Content } from '@/typings'
  *
  * If a row with the same (userId, contentId, mediaType) already exists it is
  * updated in-place (watchedAt refreshed, content snapshot refreshed). This
- * mirrors the Firestore transaction behaviour in the old watchHistory utility.
+ * mirrors the old Firestore transaction behaviour in the old watchHistory utility.
  *
  * SQLite does not support multi-column conflict targets in `onConflictDoUpdate`
  * via Drizzle unless a unique index exists. The table has a plain PK (`id`), so

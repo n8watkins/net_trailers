@@ -9,7 +9,7 @@ export interface SaveResult {
 /**
  * Storage adapter interface for user data persistence
  *
- * This interface abstracts the storage backend (Firebase vs localStorage)
+ * This interface abstracts the storage backend (server vs localStorage)
  * to enable a unified store implementation that works for both
  * authenticated and guest users.
  */

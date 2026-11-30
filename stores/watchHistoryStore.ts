@@ -183,9 +183,9 @@ export const useWatchHistoryStore = create<WatchHistoryStore>()((set, get) => ({
         set({ isLoading: loading })
     },
 
-    loadFromFirestore: async (userId: string) => {
+    loadFromServer: async (userId: string) => {
         // Renamed semantically but kept signature stable for callers.
-        // Now loads from /api/watch-history (Turso) instead of Firestore.
+        // Now loads from /api/watch-history (Turso) instead of the old Firestore.
         if (!userId) return
 
         watchHistoryLog('[Watch History Store] Loading from API for user:', userId)
@@ -213,9 +213,9 @@ export const useWatchHistoryStore = create<WatchHistoryStore>()((set, get) => ({
         }
     },
 
-    syncWithFirestore: async (userId) => {
+    syncWithServer: async (userId) => {
         // Kept for interface compatibility. Pushes local history up to the API
-        // (Turso) rather than Firestore.
+        // (Turso) rather than the old Firestore.
         if (!userId) return
 
         try {
@@ -311,7 +311,7 @@ export const useWatchHistoryStore = create<WatchHistoryStore>()((set, get) => ({
         try {
             if (sessionType === 'authenticated') {
                 // Load from API (Turso) for authenticated users
-                await get().loadFromFirestore(sessionId)
+                await get().loadFromServer(sessionId)
             } else {
                 // Load guest data from localStorage manually
                 get().loadGuestSession(sessionId)

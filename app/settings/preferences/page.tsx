@@ -66,7 +66,7 @@ const PreferencesPage: React.FC = () => {
     const lastLoadedPrefsRef = React.useRef(currentPreferences)
 
     // Load preferences from store after mount (hydration-safe)
-    // React to store changes (from hydration, Firestore sync, or other tabs)
+    // React to store changes (from hydration, server sync, or other tabs)
     React.useEffect(() => {
         // Wait until session is initialized and we have real data
         if (userData.isInitializing) {

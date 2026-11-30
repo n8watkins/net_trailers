@@ -1,7 +1,7 @@
 /**
  * Notification Store (Zustand)
  *
- * Manages notification state with real-time Firestore sync
+ * Manages notification state with polling sync with the server
  */
 
 import { notificationLog, notificationWarn } from '../utils/debugLogger'
@@ -342,7 +342,7 @@ export const useNotificationStore = create<NotificationState>()(
                         unreadCount: 0,
                     })
 
-                    // Delete from Firestore
+                    // Delete from the server
                     await deleteAllNotifications(userId)
 
                     // Re-subscribe after deletion completes

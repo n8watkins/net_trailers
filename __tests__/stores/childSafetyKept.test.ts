@@ -34,7 +34,7 @@ function storeAnswering(result: SaveResult) {
         logger,
         idField: 'userId',
         trackingContext: 'TestStore',
-        enableFirebaseSync: false,
+        enableServerSync: false,
         enableGuestFeatures: false,
     })
     store.setState({ userId: 'u1', childSafetyMode: true } as never)

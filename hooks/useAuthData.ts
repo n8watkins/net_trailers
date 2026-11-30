@@ -79,23 +79,25 @@ export function useAuthData(userId: string) {
         console.log(`[useAuthData] Cleared ${historyCountBefore} watch history entries from store`)
 
         // Restore session ID after clearing (clearHistory sets it to null)
-        // Set lastSyncedAt to now so it doesn't try to reload from Firestore
+        // Set lastSyncedAt to now so it doesn't try to reload from the server
         useWatchHistoryStore.setState({
             currentSessionId: userId,
             lastSyncedAt: Date.now(),
             syncError: null,
         })
 
-        // Clear notifications from store and Firestore
+        // Clear notifications from store and the server
         const { useNotificationStore } = await import('../stores/notificationStore')
         if (userId) {
             console.log('[useAuthData] 🗑️ Clearing notifications...')
             const notifCountBefore = useNotificationStore.getState().notifications.length
             await useNotificationStore.getState().deleteAllNotifications(userId)
-            console.log(`[useAuthData] ✅ Cleared ${notifCountBefore} notifications from Firestore`)
+            console.log(
+                `[useAuthData] ✅ Cleared ${notifCountBefore} notifications from the server`
+            )
         }
 
-        // Clear rankings from store and Firestore
+        // Clear rankings from store and the server
         const { useRankingStore } = await import('../stores/rankingStore')
         if (userId) {
             console.log('[useAuthData] 🗑️ Clearing rankings...')
@@ -104,7 +106,7 @@ export function useAuthData(userId: string) {
             for (const ranking of userRankings) {
                 await useRankingStore.getState().deleteRanking(userId, ranking.id)
             }
-            console.log(`[useAuthData] ✅ Cleared ${userRankings.length} rankings from Firestore`)
+            console.log(`[useAuthData] ✅ Cleared ${userRankings.length} rankings from the server`)
         }
 
         // Clear forum threads and polls
@@ -122,7 +124,7 @@ export function useAuthData(userId: string) {
                 await useForumStore.getState().deletePoll(userId, poll.id)
             }
             console.log(
-                `[useAuthData] ✅ Cleared ${userThreads.length} threads and ${userPolls.length} polls from Firestore`
+                `[useAuthData] ✅ Cleared ${userThreads.length} threads and ${userPolls.length} polls from the server`
             )
         }
 

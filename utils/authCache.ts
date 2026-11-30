@@ -3,12 +3,12 @@
  *
  * This provides a fast, synchronous check for auth state based on:
  * 1. Previous successful auth (cached in memory + localStorage)
- * 2. Firebase's own persistence (indexedDB)
+ * 2. The Auth.js session cookie (validated server-side)
  *
  * Security notes:
  * - This is only used for UI optimization (showing loading vs initial state)
- * - Firebase Auth still performs full validation on every page load
- * - We never skip the Firebase auth check, just optimize the UX while it happens
+ * - Auth.js still performs full validation on every page load
+ * - We never skip the session check, just optimize the UX while it happens
  * - Cache is cleared on explicit logout
  * - Cache expires after 7 days of inactivity
  */
@@ -113,7 +113,7 @@ export function getCachedUserData(): AuthCache | null {
 
 /**
  * Cache successful authentication
- * Called when Firebase confirms user is authenticated
+ * Called when the session check confirms user is authenticated
  */
 export function cacheAuthState(
     userId: string,

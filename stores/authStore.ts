@@ -8,9 +8,11 @@ export interface AuthState extends Omit<UserState, 'guestId'> {
     syncStatus: 'synced' | 'syncing' | 'offline'
 }
 
-export interface AuthActions
-    extends Omit<UserActions, 'syncWithStorage' | 'syncFromLocalStorage' | 'clearAllData'> {
-    syncWithFirebase: (userId: string) => Promise<void>
+export interface AuthActions extends Omit<
+    UserActions,
+    'syncWithStorage' | 'syncFromLocalStorage' | 'clearAllData'
+> {
+    syncWithServer: (userId: string) => Promise<void>
 }
 
 export type AuthStore = AuthState & AuthActions
@@ -32,6 +34,6 @@ export const useAuthStore = createUserStore({
     },
     idField: 'userId',
     trackingContext: 'AuthStore',
-    enableFirebaseSync: true,
+    enableServerSync: true,
     enableGuestFeatures: false,
 })

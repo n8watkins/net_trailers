@@ -62,7 +62,7 @@ export default function RecommendedForYouRow({ onLoadComplete }: RecommendedForY
     const userId = getUserId()
     const sessionData = useSessionData()
 
-    // Check if data is still syncing from Firebase
+    // Check if data is still syncing from the server
     const syncStatus = useAuthStore((state) => state.syncStatus)
     const isDataSyncing = sessionType === 'authenticated' && syncStatus === 'syncing'
 
@@ -403,7 +403,7 @@ export default function RecommendedForYouRow({ onLoadComplete }: RecommendedForY
         return map
     }, [sessionData.likedMovies, sessionData.defaultWatchlist, collectionItems])
 
-    // Track initial Firebase hydration (not routine mutations)
+    // Track initial server hydration (not routine mutations)
     useEffect(() => {
         // For guest users, mark as hydrated immediately
         if (sessionType !== 'authenticated') {
@@ -441,7 +441,7 @@ export default function RecommendedForYouRow({ onLoadComplete }: RecommendedForY
             }
 
             // Guard: Don't fetch until initial hydration is complete
-            // This prevents fetching with empty arrays before Firebase data loads
+            // This prevents fetching with empty arrays before server data loads
             // Only blocks the initial fetch - routine mutations don't trigger this guard
             if (sessionType === 'authenticated' && !initialHydrationComplete) {
                 // Keep isLoading true until initial hydration completes
@@ -454,7 +454,7 @@ export default function RecommendedForYouRow({ onLoadComplete }: RecommendedForY
             try {
                 // V2: Generate or fetch cached interaction summary (Phase 1b - Caching)
                 // Interactions are now fetched from the Drizzle-backed /api/interactions
-                // endpoint instead of Firestore, using the session cookie for auth.
+                // endpoint instead of the old Firestore, using the session cookie for auth.
                 let interactionSummary: InteractionSummary | undefined
                 try {
                     // Load the server-side interaction summary (24h refresh cadence)
@@ -575,13 +575,13 @@ export default function RecommendedForYouRow({ onLoadComplete }: RecommendedForY
 
         fetchRecommendations()
         // Note: We use initialHydrationComplete flag to trigger fetch after initial
-        // Firebase sync completes. Unlike routine mutations (addToWatchlist, rateContent)
+        // server sync completes. Unlike routine mutations (addToWatchlist, rateContent)
         // that flip syncStatus 'syncing' -> 'synced', this flag only changes once:
         // from false (before first sync) to true (after initial sync or offline).
         // Once true, it stays true even during routine mutations, preventing jarring
         // re-renders from likes/watchlist changes.
         // Recommendations refresh on:
-        // - Initial Firebase hydration completion (initialHydrationComplete false -> true)
+        // - Initial server hydration completion (initialHydrationComplete false -> true)
         // - myRatings data becomes available (length changes from undefined/0 to N)
         // - Session changes (userId, sessionType)
         // - Explicit preference changes (genre quiz, title quiz via prefsSignature)
@@ -688,9 +688,9 @@ export default function RecommendedForYouRow({ onLoadComplete }: RecommendedForY
         return null
     }
 
-    // Don't render if data is still syncing from Firebase
+    // Don't render if data is still syncing from the server
     if (isDataSyncing) {
-        console.log('[Recommended For You] Hidden: Data still syncing from Firebase')
+        console.log('[Recommended For You] Hidden: Data still syncing from the server')
         return null
     }
 
@@ -700,7 +700,7 @@ export default function RecommendedForYouRow({ onLoadComplete }: RecommendedForY
         return null
     }
 
-    // Don't render for guest users (recommendations require Firestore for interaction tracking)
+    // Don't render for guest users (recommendations require the server for interaction tracking)
     if (!userId || sessionType !== 'authenticated') {
         console.log('[Recommended For You] Hidden: Guest user or not authenticated')
         return null

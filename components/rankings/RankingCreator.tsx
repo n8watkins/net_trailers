@@ -243,7 +243,7 @@ export function RankingCreator({ existingRanking, onComplete, onCancel }: Rankin
                     isPublic,
                 }
 
-                // Only add optional fields if they have values (Firestore doesn't accept undefined)
+                // Only add optional fields if they have values (the API payload must not contain undefined)
                 if (description.trim()) {
                     createRequest.description = description.trim()
                 }

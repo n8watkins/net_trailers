@@ -8,7 +8,7 @@ import { getCachedUserId } from '../../utils/authCache'
 import { authLog, authError } from '../../utils/debugLogger'
 
 /**
- * Centralized session sync manager - ensures Firebase sync happens only ONCE
+ * Centralized session sync manager - ensures server sync happens only ONCE
  * This component should be mounted once at the app root level
  */
 export function SessionSyncManager() {
@@ -30,7 +30,7 @@ export function SessionSyncManager() {
     // CRITICAL: Check cache directly (synchronous) to avoid guest mode flicker
     // This runs immediately on mount, before any async state updates
     // ONLY initialize auth optimistically if we have a cached user ID
-    // DO NOT initialize guest mode until Firebase confirms no user
+    // DO NOT initialize guest mode until the session check confirms no user
     useEffect(() => {
         if (!isInitialized && authLoading) {
             // Check cache DIRECTLY (not through state which updates async)
@@ -43,27 +43,29 @@ export function SessionSyncManager() {
                 initializeAuthSession(cachedUserId)
             } else {
                 authLog(
-                    '⏸️ [SessionSyncManager] No cached user - waiting for Firebase to confirm guest mode'
+                    '⏸️ [SessionSyncManager] No cached user - waiting for the session check to confirm guest mode'
                 )
-                // DO NOT initialize guest session here - wait for Firebase confirmation
+                // DO NOT initialize guest session here - wait for the session check
             }
         }
     }, [isInitialized, authLoading, initializeAuthSession])
 
-    // Initialize session based on Firebase auth result
+    // Initialize session based on the Auth.js session result
     useEffect(() => {
         // If still loading, wait (unless we already initialized optimistically above)
         if (authLoading) {
             // Check if we already initialized optimistically
             if (isInitialized) {
                 authLog(
-                    '⏳ [SessionSyncManager] Already initialized, waiting for Firebase confirmation...'
+                    '⏳ [SessionSyncManager] Already initialized, waiting for session confirmation...'
                 )
             } else {
                 // Check cache again to avoid initializing guest mode prematurely
                 const cachedUserId = getCachedUserId()
                 if (cachedUserId) {
-                    authLog('⏳ [SessionSyncManager] Cached auth detected, waiting for Firebase...')
+                    authLog(
+                        '⏳ [SessionSyncManager] Cached auth detected, waiting for the session check...'
+                    )
                 } else {
                     authLog('⏳ [SessionSyncManager] No cache, waiting for auth check...')
                 }
@@ -76,11 +78,11 @@ export function SessionSyncManager() {
         if (!isInitialized) {
             authLog('🚀 [SessionSyncManager] Auth check complete, initializing session...')
             if (user) {
-                authLog('🔐 [SessionSyncManager] Firebase confirmed: User authenticated')
+                authLog('🔐 [SessionSyncManager] Session check confirmed: User authenticated')
                 initializeAuthSession(user.uid)
             } else {
                 authLog(
-                    '👤 [SessionSyncManager] Firebase confirmed: No user found, safe to initialize guest mode'
+                    '👤 [SessionSyncManager] Session check confirmed: No user found, safe to initialize guest mode'
                 )
                 initializeGuestSession()
             }
@@ -94,11 +96,11 @@ export function SessionSyncManager() {
         const shouldBeAuth = !!user
         const currentlyAuth = sessionType === 'authenticated'
 
-        // CRITICAL: Don't switch away from optimistic auth session if Firebase is still confirming
-        // This prevents flickering when we've optimistically initialized auth but Firebase hasn't responded yet
+        // CRITICAL: Don't switch away from optimistic auth session if the session check is still confirming
+        // This prevents flickering when we've optimistically initialized auth but the session check hasn't responded yet
         if (currentlyAuth && !shouldBeAuth && authLoading) {
             authLog(
-                '⏸️ [SessionSyncManager] Skipping guest switch - waiting for Firebase auth confirmation',
+                '⏸️ [SessionSyncManager] Skipping guest switch - waiting for session confirmation',
                 {
                     currentlyAuth,
                     shouldBeAuth,
@@ -169,7 +171,7 @@ export function SessionSyncManager() {
         }
 
         if (sessionType === 'authenticated' && user) {
-            // Check if we need to sync with Firebase (mirrors guest sync logic)
+            // Check if we need to sync with the server (mirrors guest sync logic)
             const needsSync =
                 !authStore.userId || // Not initialized yet (initial page load)
                 authStore.userId !== user.uid // User changed (switched accounts)
@@ -184,11 +186,11 @@ export function SessionSyncManager() {
 
             if (needsSync) {
                 authLog('📥 [SessionSyncManager] Syncing auth data for:', user.uid)
-                authStore.syncWithFirebase!(user.uid)
+                authStore.syncWithServer!(user.uid)
 
-                // Also load watch history from Firestore
-                authLog('📥 [SessionSyncManager] Loading watch history from Firestore:', user.uid)
-                watchHistoryStore.loadFromFirestore(user.uid).catch((error) => {
+                // Also load watch history from the server
+                authLog('📥 [SessionSyncManager] Loading watch history from the server:', user.uid)
+                watchHistoryStore.loadFromServer(user.uid).catch((error) => {
                     authError('[SessionSyncManager] Failed to load watch history:', error)
                 })
             } else {
@@ -199,7 +201,7 @@ export function SessionSyncManager() {
                     authLog(
                         '📥 [SessionSyncManager] Auth synced but watch history not loaded, loading now'
                     )
-                    watchHistoryStore.loadFromFirestore(user.uid).catch((error) => {
+                    watchHistoryStore.loadFromServer(user.uid).catch((error) => {
                         authError('[SessionSyncManager] Failed to load watch history:', error)
                     })
                 }

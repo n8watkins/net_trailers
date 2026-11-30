@@ -2,7 +2,7 @@
  * Drizzle database client (Turso / libSQL).
  *
  * Server-only. All database access must go through API routes / server code -
- * unlike Firestore, the client cannot talk to Turso directly.
+ * unlike the former Firestore, the client cannot talk to Turso directly.
  *
  * The client is created lazily on first use, so importing this module (for
  * example while `next build` collects route configuration) does not require

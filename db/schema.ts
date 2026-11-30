@@ -5,7 +5,7 @@
  *  - Auth.js adapter tables (`user`, `account`, `session`, `verificationToken`)
  *  - Application tables (migrated 1:1 from the former Firestore collections)
  *
- * Nested arrays / objects that Firestore stored inside a document
+ * Nested arrays / objects that the old Firestore stored inside a document
  * (e.g. `Content[]`, `rankedItems`, poll `options`, `advancedFilters`) are
  * stored as JSON text columns (`{ mode: 'json' }`). Epoch-millisecond numbers
  * are stored as plain integers to match the existing `number` timestamps used

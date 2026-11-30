@@ -21,7 +21,7 @@ interface AuthProviderProps {
 
 /**
  * Compatibility user shape. Mirrors the fields the app previously read off the
- * Firebase `User` object (notably `uid`) so consuming components keep working.
+ * old Firebase `User` object (notably `uid`) so consuming components keep working.
  */
 export interface AuthUser {
     uid: string

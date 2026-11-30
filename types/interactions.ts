@@ -23,7 +23,7 @@ export type InteractionType =
  */
 export interface UserInteraction {
     id: string // Interaction ID
-    userId: string // Firebase Auth UID or Guest ID
+    userId: string // User ID or Guest ID
     contentId: number // TMDB content ID
     mediaType: 'movie' | 'tv' // Content type
     interactionType: InteractionType

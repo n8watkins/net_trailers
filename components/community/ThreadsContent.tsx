@@ -102,7 +102,7 @@ export default function ThreadsContent() {
                 : true
         )
         .sort((a, b) => {
-            // Handles both epoch-ms numbers (Turso) and Firestore Timestamp objects
+            // Handles both epoch-ms numbers (Turso) and old Firestore Timestamp objects
             const toMs = (ts: unknown): number => {
                 if (!ts) return 0
                 if (typeof ts === 'number') return ts

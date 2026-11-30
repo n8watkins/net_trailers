@@ -258,7 +258,7 @@ export type SystemCollectionConfig = BaseCollectionConfig
  * User-created collections with full CRUD operations
  */
 export interface UserCollection extends BaseCollectionConfig {
-    userId: string // Firebase Auth UID or Guest ID
+    userId: string // User ID or Guest ID
     enabled: boolean // Toggle visibility without deletion
     createdAt: number // Unix timestamp
     updatedAt: number // Unix timestamp
@@ -287,7 +287,7 @@ export interface DisplayCollection extends BaseCollectionConfig {
 
 /**
  * User preferences for system collection visibility and order
- * Stored per user in Firestore
+ * Stored per user in the database
  */
 export interface SystemCollectionPreference {
     enabled: boolean // Whether the collection is enabled

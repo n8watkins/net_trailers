@@ -2,7 +2,7 @@
  * A short per-user cache for the notification poll, answered before Next.
  *
  * Every signed-in tab asks GET /api/notifications?limit=50&offset=0 when it
- * opens and then every few minutes (utils/firestore/notifications.ts). Each
+ * opens and then every few minutes (utils/notifications.ts). Each
  * answer starts Next.js, Auth.js and two database reads, about 250 ms of CPU
  * on a cold isolate. A page load, a second tab or a reload within a minute
  * gets the same list from the Cache API instead, for no CPU.

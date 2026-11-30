@@ -416,11 +416,11 @@ export function createUsernameFromName(name: string): string {
 }
 
 /**
- * Check if username is available in Firestore
+ * Check if username is available in the database
  * (This will be implemented in the profile service)
  */
 export async function isUsernameAvailable(username: string): Promise<boolean> {
-    // This will be implemented with Firestore query
+    // This will be implemented with a database query
     // For now, just validate format and content
     const validation = validateUsername(username)
     return validation.isValid

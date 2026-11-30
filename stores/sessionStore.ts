@@ -68,10 +68,10 @@ export const useSessionStore = create<SessionStore>((set) => ({
     /**
      * Initialize an authenticated session
      *
-     * Sets up session state for a logged-in user with the given Firebase user ID.
-     * Called when Firebase authentication state changes to authenticated.
+     * Sets up session state for a logged-in user with the given user ID.
+     * Called when the auth state changes to authenticated.
      *
-     * @param userId - Firebase user ID
+     * @param userId - User ID
      *
      * @example
      * ```tsx
@@ -158,7 +158,7 @@ export const useSessionStore = create<SessionStore>((set) => ({
      * Get the current user ID (auth user ID or guest ID)
      *
      * Returns the active session ID which represents either:
-     * - Firebase user ID for authenticated users
+     * - User ID for authenticated users
      * - Guest ID from localStorage for guest users
      * - null if session is not initialized
      *

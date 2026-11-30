@@ -340,7 +340,7 @@ export default function useUserData() {
                     sessionData.defaultWatchlist.length === 0 &&
                     sessionData.likedMovies.length === 0 &&
                     sessionData.hiddenMovies.length === 0,
-                accountCreated: new Date(), // This would come from Firebase auth
+                accountCreated: new Date(), // This would come from the auth session
             }),
             clearAccountData: async () => {
                 const { useSessionStore } = await import('../stores/sessionStore')

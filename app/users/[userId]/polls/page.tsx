@@ -16,7 +16,7 @@ import type { Poll } from '../../../../types/forum'
 import type { PublicProfilePayload } from '@/lib/publicProfile'
 import Link from '@/components/common/Link'
 
-// PollRow from the API uses epoch-ms numbers, not Firestore Timestamps
+// PollRow from the API uses epoch-ms numbers, not the old Firestore Timestamps
 type ApiBacked = Omit<Poll, 'createdAt' | 'expiresAt' | 'votedAt'> & {
     createdAt: number
     expiresAt: number | null

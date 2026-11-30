@@ -34,7 +34,7 @@ import type { PollSummary, ThreadSummary } from '../../types/forum'
 import { authenticatedFetch } from '@/lib/authenticatedFetch'
 import type { PollRowWithVote } from '@/db/queries/polls'
 
-// Helper to coerce epoch-ms numbers (API) or legacy Firestore-style objects to number | null
+// Helper to coerce epoch-ms numbers (API) or old Firestore-style objects to number | null
 const timestampToNumber = (ts: unknown): number | null => {
     if (!ts) return null
     if (typeof ts === 'number') return ts

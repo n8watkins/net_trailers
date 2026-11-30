@@ -6,7 +6,7 @@
  */
 
 /**
- * PIN data stored in Firestore or localStorage
+ * PIN data stored on the server or in localStorage
  * - Authenticated users: /users/{userId}/settings/childSafety
  * - Guest users: localStorage key: nettrailer_guest_child_safety_pin_{guestId}
  */

@@ -41,7 +41,7 @@ export const DEFAULT_PROFILE_VISIBILITY: ProfileVisibility = {
  */
 export interface UserProfile {
     id: string // Same as userId
-    userId: string // Firebase auth ID
+    userId: string // user ID
     email: string // Private (not shown publicly)
 
     // Identity
