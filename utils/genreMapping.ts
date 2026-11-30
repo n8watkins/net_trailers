@@ -43,6 +43,22 @@ export function translateToTMDBGenres(
 }
 
 /**
+ * Build the value of TMDB's `with_genres` parameter from unified genre IDs.
+ * TMDB reads a comma as AND and a pipe as OR.
+ *
+ * @example
+ * toTMDBGenreParam(['action', 'comedy'], 'movie', 'AND') // "28,35"
+ * toTMDBGenreParam(['action', 'comedy'], 'movie', 'OR')  // "28|35"
+ */
+export function toTMDBGenreParam(
+    unifiedGenreIds: string[],
+    mediaType: 'movie' | 'tv',
+    logic: 'AND' | 'OR' = 'OR'
+): string {
+    return translateToTMDBGenres(unifiedGenreIds, mediaType).join(logic === 'AND' ? ',' : '|')
+}
+
+/**
  * Translate unified genre IDs for 'both' media type
  * Returns separate arrays for movies and TV
  *

@@ -18,6 +18,7 @@ import { loadUserPreferences, saveUserPreferences } from '@/db/queries/userPrefe
 import { userPreferences } from '@/db/schema'
 import type { CacheMetadata, UserList } from '@/types/collections'
 import { apiError, apiWarn } from '@/utils/debugLogger'
+import { getDirectorId } from '@/utils/peopleFilters'
 import { buildInitialCache, type CascadingConfig } from '@/utils/unifiedCascadingFetch'
 
 import { deleteOldPageViews } from './retention'
@@ -63,9 +64,7 @@ export async function runCollectionCacheRefresh({ adminOnly }: { adminOnly: bool
             const hasActorFilters =
                 collection.advancedFilters?.withCastIds &&
                 collection.advancedFilters.withCastIds.length > 0
-            const hasDirectorFilter =
-                !!collection.advancedFilters?.withDirectorId ||
-                !!collection.advancedFilters?.withDirectorIds?.length
+            const hasDirectorFilter = !!getDirectorId(collection.advancedFilters)
 
             if (!hasActorFilters && !hasDirectorFilter) {
                 continue
@@ -89,7 +88,7 @@ export async function runCollectionCacheRefresh({ adminOnly }: { adminOnly: bool
                 // Build config for cascading fetch
                 const config: CascadingConfig = {
                     actorIds: collection.advancedFilters?.withCastIds || [],
-                    directorId: collection.advancedFilters?.withDirectorId,
+                    directorId: getDirectorId(collection.advancedFilters),
                     genres: collection.genres || [],
                     mediaType: collection.mediaType || 'both',
                     genreLogic: collection.genreLogic,

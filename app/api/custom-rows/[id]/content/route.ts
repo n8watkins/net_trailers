@@ -41,6 +41,7 @@ import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { apiError, apiWarn } from '@/utils/debugLogger'
 import { fetchWithPrioritizedGenres } from '@/utils/prioritizedGenreFetch'
 import { fetchWithUnifiedCascading } from '@/utils/unifiedCascadingFetch'
+import { getDirectorId } from '@/utils/peopleFilters'
 import { verifyAuthentication } from '@/lib/auth-middleware'
 import { loadUserPreferences } from '@/db/queries/userPreferences'
 import type { UserList } from '@/types/collections'
@@ -132,7 +133,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         // ----------------------------------------------------------------
         const hasActorOrDirectorFilters =
             (collection?.advancedFilters?.withCastIds?.length ?? 0) > 0 ||
-            !!collection?.advancedFilters?.withDirectorId
+            !!getDirectorId(collection?.advancedFilters)
         const hasCache = (collection?.cachedContentIds?.length ?? 0) > 0
         const isWithinCacheRange = pageNumber <= 3
 
@@ -371,7 +372,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                 const data = await fetchWithUnifiedCascading(
                     {
                         actorIds: collection!.advancedFilters!.withCastIds || [],
-                        directorId: collection!.advancedFilters!.withDirectorId,
+                        directorId: getDirectorId(collection!.advancedFilters),
                         genres: unifiedGenreIds,
                         mediaType: 'both',
                         genreLogic,
@@ -428,7 +429,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                 const data = await fetchWithUnifiedCascading(
                     {
                         actorIds: collection!.advancedFilters!.withCastIds || [],
-                        directorId: collection!.advancedFilters!.withDirectorId,
+                        directorId: getDirectorId(collection!.advancedFilters),
                         genres: unifiedGenreIds,
                         mediaType,
                         genreLogic,
