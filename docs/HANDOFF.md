@@ -51,10 +51,13 @@ Where to read more:
 
 1. **The community pages show placeholder demo data.**
    The only public ranking, the threads and the poll belong to `demo-seed-user`, with text such as "Seeded demo thread" and, in the ranking, poster paths that do not exist (`/poster1.jpg`), so its cards show grey tiles instead of posters.
-   `scripts/fix-demo-ranking-posters.ts` repairs the posters but was never run against production.
-   The owner chose on 2026-11-29 to replace it with starter content from a clearly named house account, "NetTrailers Picks": two rankings with notes, three threads and one poll, with no invented users, votes or likes.
-   The proposed content is in a preview the owner is reviewing (https://claude.ai/artifact/Kazy3cKHXiCV3b49phuhD7, private to the owner); nothing is in the database yet.
-   Still to do once the owner approves the wording: a seed script that copies the affected rows first, removes the `demo-seed-user` rows and inserts the new content, then one run against production (see "Blocked on the owner").
+   The owner chose on 2026-11-29 to replace it with starter content from a clearly named house account, "NetTrailers Picks" (user id `nettrailers-picks`, profile at `/users/picks`, no email address so nobody can sign in to it), with no invented users, votes or likes.
+   On 2026-11-30 he approved the first set (two rankings, three threads, one poll) and asked for about five times more.
+   The full set is in `scripts/data/starter-community.json`: 10 rankings (71 titles, each checked against TMDB), 15 threads and 5 polls.
+   The added pieces are in a second preview he has not yet answered (https://claude.ai/artifact/8y8EK7PdnAqNKKtbYr6fXx, private to the owner); edit the JSON file to match what he says before the production run.
+   `scripts/seed.ts` (`npm run db:seed`) inserts it and removes the `demo-seed-user` rows, copying every removed row to `.seed-backups/` first; `--dry-run` only reports, and a second run changes nothing unless `--replace` is passed.
+   It was run on a local database on 2026-11-30 and the rankings, threads, polls and profile pages were checked in a browser at desktop and phone width.
+   Nothing is in the production database yet: that takes one run there (see "Blocked on the owner").
 2. **The public changelog for v1.7.0 reads as internal notes.**
    It lists old commit subjects such as "Add Firestore cache health monitoring system (Week 1)", from before commit subjects were written as patch notes.
    The owner will correct it himself with release-kit; agents leave `CHANGELOG.md` alone.
@@ -91,7 +94,9 @@ The old `TODO.md` list of keys that need new values is closed except for one ite
   A token for the `net-trailers` database, valid until 2026-12-06, is in the owner's pass store as `net-trailers/TURSO_AUTH_TOKEN`, and the address is `libsql://net-trailers-n8watkins.aws-us-east-2.turso.io`.
   The owner wants agents to have this access, but on 2026-11-29 an agent's dry run of the poster repair was denied twice: first by the deny rule `Bash(pass-env run *-- env*)` in `~/.claude/settings.json` (the command passed the address through `env`), then, with the address set before `pass-env` instead, by the auto mode classifier.
   Agents do not retry it; either the owner runs the command himself with the `!` prefix, or he adds an allow rule such as `Bash(pass-env run * -- npx tsx scripts/*)`.
-- **Approval of the starter community content** (problem 1).
+  The command, run from the project folder (add `--dry-run` first to see what it would do): `TURSO_DATABASE_URL=libsql://net-trailers-n8watkins.aws-us-east-2.turso.io pass-env run -e TURSO_AUTH_TOKEN=net-trailers/TURSO_AUTH_TOKEN -- npx tsx scripts/seed.ts`.
+  Only this script copy of the token has an end date; the Worker's own token is a different one.
+- **A word on the added starter content** (problem 1), then the production run.
 - **Secret scanning** is off on this public repo; it is free to turn on in the repository settings.
 
 The owner gave standing permission on 2026-11-29 to delete old branches (merged, or from pull requests closed without merging); the three that were waiting are gone.
