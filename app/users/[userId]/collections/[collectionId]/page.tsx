@@ -14,7 +14,7 @@ import ContentGridSpacer from '../../../../../components/common/ContentGridSpace
 import PageLoader from '../../../../../components/common/PageLoader'
 import { RectangleStackIcon, UserIcon } from '@heroicons/react/24/outline'
 import type { UserList } from '../../../../../types/collections'
-import type { PublicProfilePayload } from '@/lib/publicProfile'
+import { loadPublicProfile } from '@/utils/publicProfileClient'
 import Link from '@/components/common/Link'
 
 interface CollectionDetailPageProps {
@@ -45,13 +45,7 @@ export default function CollectionDetailPage({ params }: CollectionDetailPagePro
             try {
                 // Fetch aggregated public profile from the Turso-backed API.
                 // Collections are already filtered to showOnPublicProfile === true.
-                const response = await fetch(`/api/public-profile/${userId}`)
-                if (!response.ok) {
-                    const body = await response.json().catch(() => null)
-                    throw new Error(body?.error || 'Failed to load collection')
-                }
-
-                const payload = (await response.json()) as PublicProfilePayload
+                const { payload } = await loadPublicProfile(userId, 'Failed to load collection')
 
                 if (!isMounted) return
 
