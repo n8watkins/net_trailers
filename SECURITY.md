@@ -66,14 +66,14 @@ GitHub private vulnerability reporting is not turned on for this repository.
   Styles still allow `unsafe-inline`.
 - Other headers, set in `next.config.js`:
 
-| Header                      | Value                                                              |
-| --------------------------- | ------------------------------------------------------------------ |
-| `X-Frame-Options`           | `DENY`                                                             |
-| `X-Content-Type-Options`    | `nosniff`                                                          |
-| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                  |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                              |
-| `Permissions-Policy`        | `camera=(), microphone=(self), geolocation=()`                      |
-| `X-XSS-Protection`          | `1; mode=block` (legacy)                                           |
+| Header                      | Value                                          |
+| --------------------------- | ---------------------------------------------- |
+| `X-Frame-Options`           | `DENY`                                         |
+| `X-Content-Type-Options`    | `nosniff`                                      |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`              |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`          |
+| `Permissions-Policy`        | `camera=(), microphone=(self), geolocation=()` |
+| `X-XSS-Protection`          | `1; mode=block` (legacy)                       |
 
 - Images may be loaded from any HTTPS host under the CSP (`img-src`), while the image optimizer accepts only the hosts listed in `next.config.js`.
 

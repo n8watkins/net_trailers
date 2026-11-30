@@ -594,8 +594,8 @@ export async function myAction() {
 
 ## User Assets
 
-- **Screenshots**: the owner's screenshots are in `/mnt/c/Users/natha/OneDrive/Pictures/Screenshots` (see the global instructions)
-- When the user mentions screenshots, read the most recent file there
+- **Screenshots**: large screenshots are kept outside the repo; do not add them here
+- When the user mentions screenshots, look in the screenshots folder named in their global instructions and read the most recent file
 - Screenshots may contain setup instructions, error messages, or UI mockups relevant to development tasks
 
 ## Admin Email System
