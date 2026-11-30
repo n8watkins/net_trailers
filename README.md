@@ -84,7 +84,7 @@ Live at **https://net-trailers.n8builds.dev**.
     - Revocable share links (toggle active/inactive)
     - Manage all share links in one interface
     - **Link-only sharing**: Collections are private by default and shared with an explicit link
-    - A collection also appears on your public profile unless you switch that section off in settings
+    - A collection also appears on your public profile when that section is switched on in settings
     - No public collection browsing or discovery
 
 ### 🏆 Rankings & Community
