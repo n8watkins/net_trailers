@@ -256,7 +256,7 @@ export default function SmartSearchClient() {
         <div className="relative min-h-screen bg-gradient-to-b from-black via-gray-900 to-black">
             <Header />
 
-            <main className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+            <main className="pt-20 lg:pt-32 pb-20 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-[1600px] mx-auto">
                     {/* Header Section */}
                     <div className="mb-12">

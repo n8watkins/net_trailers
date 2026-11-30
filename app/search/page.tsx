@@ -180,7 +180,7 @@ function SearchPageContent() {
                     </div>
                 )}
 
-                <div className="mx-auto max-w-7xl pt-24 sm:pt-28 lg:pt-32">
+                <div className="mx-auto max-w-7xl pt-20 sm:pt-24 lg:pt-32">
                     {/* Search box: phones have no search bar in the header (only an icon that
                         opens one), so the page carries its own. From lg up the header has it.
                         It sits above the loading overlay so typing is never interrupted. */}

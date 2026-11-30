@@ -312,7 +312,7 @@ function PersonPageContent() {
         return (
             <div className="relative min-h-screen bg-gradient-to-b">
                 <Header />
-                <main className="relative px-4 pt-28 pb-16 lg:px-16">
+                <main className="relative px-4 pt-20 lg:pt-28 pb-16 lg:px-16">
                     <div className="flex items-center justify-center h-96">
                         <div className="text-center">
                             <div className="text-6xl mb-4">😵</div>
@@ -375,7 +375,7 @@ function PersonPageContent() {
 
             <main className="relative px-4 md:px-8 lg:px-16 pb-8 sm:pb-12 md:pb-16">
                 {/* Top padding clears the fixed header (components/layout/Header.tsx) */}
-                <div className="flex flex-col space-y-4 sm:space-y-6 md:space-y-8 pt-28 sm:pt-32 md:pt-36 pb-8 sm:pb-12 md:pb-16 lg:pb-20">
+                <div className="flex flex-col space-y-4 sm:space-y-6 md:space-y-8 pt-20 sm:pt-24 md:pt-28 lg:pt-36 pb-8 sm:pb-12 md:pb-16 lg:pb-20">
                     {/* Header Section with Person Info */}
                     <div className="flex items-end gap-4 sm:gap-6">
                         {/* Person Image */}

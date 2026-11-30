@@ -85,11 +85,17 @@ export function computeTourLayout(params: {
     if (!target || position === 'center') return { spotlight: null, card: null }
 
     const pad = params.spotlightPadding ?? DEFAULT_SPOTLIGHT_PADDING
+    // The padded box stays inside the screen: a target near an edge (a button in
+    // the 60px phone header sits 8px from the top) gets less padding on that side
+    const spotTopEdge = Math.max(0, target.top - pad)
+    const spotLeftEdge = Math.max(0, target.left - pad)
+    const spotBottomEdge = Math.min(viewport.height, target.top + target.height + pad)
+    const spotRightEdge = Math.min(viewport.width, target.left + target.width + pad)
     const spotlight: Box = {
-        top: target.top - pad,
-        left: target.left - pad,
-        width: target.width + pad * 2,
-        height: target.height + pad * 2,
+        top: spotTopEdge,
+        left: spotLeftEdge,
+        width: spotRightEdge - spotLeftEdge,
+        height: spotBottomEdge - spotTopEdge,
     }
     const spotTop = spotlight.top
     const spotBottom = spotlight.top + spotlight.height

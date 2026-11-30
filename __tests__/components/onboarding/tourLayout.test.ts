@@ -119,6 +119,19 @@ describe('computeTourLayout', () => {
         })
         within(card!, 250, { width: 700, height: 800 })
     })
+
+    it('keeps the spotlight on screen for a target near the edges (phone header button)', () => {
+        const { spotlight } = computeTourLayout({
+            target: { top: 4, left: 342, width: 44, height: 44 },
+            cardHeight: 200,
+            viewport: PHONE,
+            position: 'bottom',
+        })
+        expect(spotlight!.top).toBe(0)
+        expect(spotlight!.top + spotlight!.height).toBe(56)
+        expect(spotlight!.left).toBe(334)
+        expect(spotlight!.left + spotlight!.width).toBe(PHONE.width)
+    })
 })
 
 describe('sameLayout', () => {
