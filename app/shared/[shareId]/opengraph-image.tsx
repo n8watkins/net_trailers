@@ -47,99 +47,97 @@ export default async function Image({ params }: Props) {
     }
 
     return new ImageResponse(
-        (
+        <div
+            style={{
+                background: 'linear-gradient(to bottom, #1a1a1a, #000000)',
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '40px',
+            }}
+        >
+            {/* Logo/Icon */}
             <div
                 style={{
-                    background: 'linear-gradient(to bottom, #1a1a1a, #000000)',
-                    width: '100%',
-                    height: '100%',
                     display: 'flex',
-                    flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    padding: '40px',
+                    marginBottom: '30px',
                 }}
             >
-                {/* Logo/Icon */}
                 <div
                     style={{
+                        background: 'rgba(37, 99, 235, 0.2)',
+                        borderRadius: '50%',
+                        padding: '20px',
                         display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginBottom: '30px',
                     }}
                 >
-                    <div
-                        style={{
-                            background: 'rgba(37, 99, 235, 0.2)',
-                            borderRadius: '50%',
-                            padding: '20px',
-                            display: 'flex',
-                        }}
+                    <svg
+                        width="60"
+                        height="60"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#3b82f6"
+                        strokeWidth="2"
                     >
-                        <svg
-                            width="60"
-                            height="60"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="#3b82f6"
-                            strokeWidth="2"
-                        >
-                            <path d="M13.544 10.456a4.368 4.368 0 0 0-6.176 0l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177L12 18.177" />
-                            <path d="M10.456 13.544a4.368 4.368 0 0 0 6.176 0l3.089-3.088a4.367 4.367 0 1 0-6.177-6.177L12 5.823" />
-                        </svg>
-                    </div>
-                </div>
-
-                {/* Collection Name */}
-                <div
-                    style={{
-                        fontSize: '56px',
-                        fontWeight: 'bold',
-                        color: 'white',
-                        textAlign: 'center',
-                        marginBottom: '20px',
-                        maxWidth: '900px',
-                        lineHeight: 1.2,
-                    }}
-                >
-                    {collectionName}
-                </div>
-
-                {/* Metadata */}
-                <div
-                    style={{
-                        display: 'flex',
-                        gap: '30px',
-                        fontSize: '24px',
-                        color: '#9ca3af',
-                        marginBottom: '20px',
-                    }}
-                >
-                    {ownerName && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span>👤</span>
-                            <span>{ownerName}</span>
-                        </div>
-                    )}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span>🎬</span>
-                        <span>{itemCount} items</span>
-                    </div>
-                </div>
-
-                {/* NetTrailers branding */}
-                <div
-                    style={{
-                        fontSize: '20px',
-                        color: '#3b82f6',
-                        marginTop: '30px',
-                    }}
-                >
-                    Shared via NetTrailers
+                        <path d="M13.544 10.456a4.368 4.368 0 0 0-6.176 0l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177L12 18.177" />
+                        <path d="M10.456 13.544a4.368 4.368 0 0 0 6.176 0l3.089-3.088a4.367 4.367 0 1 0-6.177-6.177L12 5.823" />
+                    </svg>
                 </div>
             </div>
-        ),
+
+            {/* Collection Name */}
+            <div
+                style={{
+                    fontSize: '56px',
+                    fontWeight: 'bold',
+                    color: 'white',
+                    textAlign: 'center',
+                    marginBottom: '20px',
+                    maxWidth: '900px',
+                    lineHeight: 1.2,
+                }}
+            >
+                {collectionName}
+            </div>
+
+            {/* Metadata */}
+            <div
+                style={{
+                    display: 'flex',
+                    gap: '30px',
+                    fontSize: '24px',
+                    color: '#9ca3af',
+                    marginBottom: '20px',
+                }}
+            >
+                {ownerName && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span>👤</span>
+                        <span>{ownerName}</span>
+                    </div>
+                )}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>🎬</span>
+                    <span>{itemCount} items</span>
+                </div>
+            </div>
+
+            {/* NetTrailers branding */}
+            <div
+                style={{
+                    fontSize: '20px',
+                    color: '#3b82f6',
+                    marginTop: '30px',
+                }}
+            >
+                Shared via NetTrailers
+            </div>
+        </div>,
         {
             ...size,
         }

@@ -153,6 +153,8 @@ function SearchPageContent() {
             <Header />
 
             <main className="relative px-4 pb-32 sm:px-6 md:px-8 lg:px-16">
+                {/* The page's visible heading is the result count; this names the page for screen readers. */}
+                <h1 className="sr-only">Search</h1>
                 {showFancyLoading && (
                     <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
                         <div className="text-center max-w-md px-6">
