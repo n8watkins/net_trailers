@@ -21,7 +21,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     try {
-        const searchParams = request.nextUrl.searchParams
         // The server decides (lib/childSafetyServer.ts); the parameter can only add filtering.
         const childSafetyMode = await childSafetyForRequest(request)
 

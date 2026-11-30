@@ -14,7 +14,6 @@ export const revalidate = 21600
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params
-    const searchParams = request.nextUrl.searchParams
     // The server decides (lib/childSafetyServer.ts); the parameter can only add filtering.
     const childSafeMode = await childSafetyForRequest(request)
 

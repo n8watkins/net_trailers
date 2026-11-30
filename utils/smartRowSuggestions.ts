@@ -41,7 +41,8 @@ export type Suggestion = SuggestionBase &
     (
         | { type: 'genre'; value: Array<number | string> | number | string }
         | { type: 'rating' | 'year_range'; value: SuggestionRange }
-        | { type: 'studio' | 'actor' | 'director'; value: number | string }
+        | { type: 'studio'; value: number | string }
+        | { type: 'actor' | 'director'; value: number | number[] }
         | { type: 'certification'; value: string[] }
         | { type: 'content_list'; value: number[] }
     )
@@ -82,7 +83,7 @@ export async function generateSmartSuggestions(
             const isDirector = entity.subtitle?.toLowerCase().includes('direct')
             suggestions.push({
                 type: isDirector ? 'director' : 'actor',
-                value: entity.id,
+                value: entity.id as number,
                 displayName: entity.name,
                 confidence: 100,
                 reason: 'Your selection',

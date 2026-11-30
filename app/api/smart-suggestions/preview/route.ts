@@ -5,6 +5,22 @@ import { rateLimitRequest } from '@/lib/requestIdentity'
 import { apiWarn, apiError } from '@/utils/debugLogger'
 import { resolveChildSafety } from '@/lib/childSafetyServer'
 import { filterWhenChildSafe } from '@/utils/childSafetyFilter'
+import type { Suggestion } from '@/utils/smartRowSuggestions'
+import type { Content } from '@/typings'
+
+/** A suggestion as the client sends it back; `required` marks a person that must be present */
+type PreviewSuggestion = Suggestion & { required?: boolean }
+type ContentListSuggestion = Extract<PreviewSuggestion, { type: 'content_list' }>
+
+interface DiscoverResponse {
+    results?: Content[]
+    total_results?: number
+}
+
+interface CreditsResponse {
+    cast?: Array<{ id: number }>
+    crew?: Array<{ id: number }>
+}
 
 /**
  * Preview endpoint - fetch sample content based on selected suggestions
@@ -34,7 +50,9 @@ export async function POST(request: NextRequest) {
         // Check if we have a content_list suggestion (Gemini-curated specific content)
         // For hybrid queries (e.g., "dark scifi thriller"), this takes priority in preview
         // Genres are still stored and used as fallback when row needs more content
-        const contentListSuggestion = suggestions.find((s: any) => s.type === 'content_list')
+        const contentListSuggestion = suggestions.find(
+            (s: PreviewSuggestion): s is ContentListSuggestion => s.type === 'content_list'
+        )
         if (contentListSuggestion) {
             // Directly fetch the specific content IDs recommended by Gemini
             // Use parallel fetching for better performance
@@ -48,7 +66,7 @@ export async function POST(request: NextRequest) {
                             ? `/tv/${tmdbId}`
                             : `/movie/${tmdbId}`
 
-                    const item = await tmdb.fetch(endpoint, {})
+                    const item = await tmdb.fetch<Content>(endpoint, {})
                     return item
                 } catch (error) {
                     apiWarn(`Failed to fetch content ${tmdbId}:`, error)
@@ -71,7 +89,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Build query parameters from suggestions
-        const discoverParams: any = {
+        const discoverParams: Record<string, string | number> = {
             sort_by: 'popularity.desc',
             'vote_count.gte': 10,
             page: 1,
@@ -81,7 +99,7 @@ export async function POST(request: NextRequest) {
         const requiredPeopleIds: number[] = []
         const optionalPeopleIds: number[] = []
 
-        for (const suggestion of suggestions) {
+        for (const suggestion of suggestions as PreviewSuggestion[]) {
             switch (suggestion.type) {
                 case 'genre':
                     if (Array.isArray(suggestion.value)) {
@@ -146,13 +164,13 @@ export async function POST(request: NextRequest) {
         }
 
         // Fetch content based on media type
-        let content: any[] = []
+        let content: Content[] = []
         let totalResults = 0
 
         if (mediaType === 'movie' || mediaType === 'both') {
             const movieParams = { ...discoverParams }
             delete movieParams.first_air_date
-            const movies = (await tmdb.fetch('/discover/movie', movieParams)) as any
+            const movies = await tmdb.fetch<DiscoverResponse>('/discover/movie', movieParams)
             if (movies && Array.isArray(movies.results)) {
                 content.push(...movies.results.slice(0, 10))
                 totalResults += movies.total_results || 0
@@ -162,7 +180,7 @@ export async function POST(request: NextRequest) {
         if (mediaType === 'tv' || mediaType === 'both') {
             const tvParams = { ...discoverParams }
             delete tvParams.primary_release_date
-            const shows = (await tmdb.fetch('/discover/tv', tvParams)) as any
+            const shows = await tmdb.fetch<DiscoverResponse>('/discover/tv', tvParams)
             if (shows && Array.isArray(shows.results)) {
                 content.push(...shows.results.slice(0, 10))
                 totalResults += shows.total_results || 0
@@ -182,11 +200,11 @@ export async function POST(request: NextRequest) {
                             ? `/movie/${item.id}/credits`
                             : `/tv/${item.id}/credits`
 
-                    const credits = (await tmdb.fetch(creditsEndpoint, {})) as any
+                    const credits = await tmdb.fetch<CreditsResponse>(creditsEndpoint, {})
 
                     // Get all person IDs in this content (cast + crew)
-                    const castIds = credits?.cast?.map((c: any) => c.id) || []
-                    const crewIds = credits?.crew?.map((c: any) => c.id) || []
+                    const castIds = credits?.cast?.map((c) => c.id) || []
+                    const crewIds = credits?.crew?.map((c) => c.id) || []
                     const allPersonIds = new Set([...castIds, ...crewIds])
 
                     // Check if ALL required people are present

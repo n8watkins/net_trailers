@@ -43,7 +43,9 @@ function call(id: string, query = 'mediaType=movie&limit=12') {
 describe('GET /api/recommendations/similar/[id]', () => {
     beforeEach(() => {
         mockFetch.mockReset()
-        jest.spyOn(console, 'error').mockImplementation(() => {})
+        jest.spyOn(console, 'error').mockImplementation(() => {
+            // Silence expected error logs
+        })
     })
     afterEach(() => jest.restoreAllMocks())
 

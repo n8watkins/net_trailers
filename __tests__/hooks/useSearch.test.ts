@@ -8,7 +8,7 @@
  * - useEffect behaviors (debounce, child safety, navigation)
  */
 
-import { renderHook, act, waitFor } from '@testing-library/react'
+import { renderHook, act } from '@testing-library/react'
 import { useSearch } from '../../hooks/useSearch'
 import { useRouter, usePathname } from 'next/navigation'
 import { useSearchStore } from '../../stores/searchStore'
@@ -92,43 +92,6 @@ const mockMovies: Content[] = [
         popularity: 20,
         video: false,
         vote_count: 100,
-    },
-]
-
-const mockTVShows: Content[] = [
-    {
-        id: 4,
-        name: 'Great TV Show',
-        media_type: 'tv',
-        vote_average: 8.8,
-        first_air_date: '2022-09-01',
-        poster_path: '/poster4.jpg',
-        overview: 'A great show',
-        genre_ids: [18, 10765],
-        adult: false,
-        backdrop_path: '/backdrop4.jpg',
-        original_language: 'en',
-        original_name: 'Great TV Show',
-        origin_country: ['US'],
-        popularity: 150,
-        vote_count: 2000,
-    },
-    {
-        id: 5,
-        name: 'Decent TV Show',
-        media_type: 'tv',
-        vote_average: 7.2,
-        first_air_date: '2015-04-12',
-        poster_path: '/poster5.jpg',
-        overview: 'A decent show',
-        genre_ids: [35],
-        adult: false,
-        backdrop_path: '/backdrop5.jpg',
-        original_language: 'en',
-        original_name: 'Decent TV Show',
-        origin_country: ['US'],
-        popularity: 90,
-        vote_count: 800,
     },
 ]
 
