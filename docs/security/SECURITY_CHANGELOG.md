@@ -1,10 +1,12 @@
 # Security Changelog
 
 This document tracks the evolution of security improvements in NetTrailers.
+It is history: the entries are dated and describe the app as it was then, including Firebase-era code that no longer exists.
+For what protects the app today, read `SECURITY.md` in the repository root.
 
 ---
 
-## November 30, 2025 - Admin Credential Security Enhancement
+## November 30, 2025 - Admin Credential Security Enhancement (history; the app now uses `ADMIN_EMAILS`, see `SECURITY.md`)
 
 ### Security Improvements
 
@@ -120,7 +122,7 @@ Routes → Per-route CSRF via applyCsrfProtection()
          Admin credentials server-side
 ```
 
-### After November 29 (Current)
+### After November 29, 2025
 
 ```
 Routes → Global CSRF via proxy.ts
@@ -132,33 +134,15 @@ Routes → Global CSRF via proxy.ts
 
 ---
 
-## Known Remaining Items
+## What happened to the November 2025 open items
 
-### Medium Priority (Not CSRF-related)
+The "known remaining items" listed on 2025-11-30 are all closed or no longer apply:
 
-1. **Email Token Exposure** - Verification tokens readable by client
-    - Recommendation: Hash tokens before storing
-
-2. **Child Safety Client Control** - Query param can bypass filtering
-    - Recommendation: Server-side enforcement from user profile
-
-3. **Recommendation Feedback SDK** - Uses client SDK on server
-    - Recommendation: Switch to Admin SDK
-
-4. **In-Memory Rate Limiting** - Resets on cold start
-    - Recommendation: Use Vercel KV or Redis
-
----
-
-## Test Coverage
-
-| Test File                  | Tests  | Purpose                  |
-| -------------------------- | ------ | ------------------------ |
-| `csrfProtection.test.ts`   | 23     | Origin validation        |
-| `proxy.test.ts`            | 29     | Proxy middleware         |
-| `serverActionCsrf.test.ts` | 8      | Server action lint guard |
-| `routeHandlerCsrf.test.ts` | 3      | Route location guard     |
-| **Total**                  | **63** |                          |
+1. **Email token exposure:** the Firebase-era verification tokens and the routes that handled them are gone.
+   Sign-in is an emailed Auth.js link that works once; the token row is deleted when it is used (`SECURITY.md`).
+2. **Child safety client control:** the server now decides whether titles are filtered, and a request can only ask for more filtering, never less (`lib/childSafetyServer.ts`).
+3. **Recommendation feedback SDK:** the Firebase client SDK is gone with Firebase.
+4. **In-memory rate limiting:** the app's limits are now durable counters in Turso (`lib/durableLimit.ts`), so they survive cold starts and deploys.
 
 ---
 
