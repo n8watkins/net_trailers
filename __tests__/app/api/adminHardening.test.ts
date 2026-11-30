@@ -34,7 +34,6 @@ import { POST as previewPOST } from '@/app/api/admin/email/preview/route'
 import { POST as recipientsPOST } from '@/app/api/admin/email/recipients/route'
 import { POST as sendPOST } from '@/app/api/admin/email/send/route'
 import { GET as usageGET } from '@/app/api/admin/email/usage/route'
-import { POST as initStatsPOST } from '@/app/api/admin/init-stats/route'
 import { POST as jobPOST } from '@/app/api/admin/jobs/[name]/route'
 import { GET as jobsGET } from '@/app/api/admin/jobs/route'
 import { GET as filteredGET } from '@/app/api/admin/users/filtered/route'
@@ -267,7 +266,6 @@ describe('non-admins and signed-out visitors', () => {
         ],
         ['send', () => sendPOST(post('/api/admin/email/send', { mode: 'test', ...announcement }))],
         ['usage', () => usageGET()],
-        ['init-stats', () => initStatsPOST()],
         ['jobs', () => jobsGET()],
         [
             'jobs/run',
@@ -378,10 +376,6 @@ describe('admin data', () => {
         const fresh = list.find((u) => u.uid === 'fresh')!
         expect(Date.parse(fresh.createdAt!)).toBeGreaterThanOrEqual(before)
         expect(Date.parse(fresh.lastSignInAt!)).toBeGreaterThanOrEqual(before)
-
-        const stats = await (await initStatsPOST()).json()
-        expect(stats.signupsToday).toBeGreaterThanOrEqual(1)
-        expect(stats.lastSignup).toBeGreaterThanOrEqual(before)
     })
 
     it('an account without dates shows null, never 1969', async () => {

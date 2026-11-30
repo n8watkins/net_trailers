@@ -233,14 +233,12 @@ beforeAll(async () => {
     routes.movieGenre = await import('../../app/api/movies/genre/[genre]/route')
     routes.genres = await import('../../app/api/genres/[type]/[id]/route')
     routes.discover = await import('../../app/api/discover/route')
-    routes.byActor = await import('../../app/api/discover/by-actor/route')
     routes.search = await import('../../app/api/search/route')
     routes.random = await import('../../app/api/random-content/route')
     routes.similar = await import('../../app/api/recommendations/similar/[id]/route')
     routes.customRows = await import('../../app/api/custom-rows/[id]/content/route')
     routes.movieDetails = await import('../../app/api/movies/details/[id]/route')
     routes.tvDetails = await import('../../app/api/tv/details/[id]/route')
-    routes.content = await import('../../app/api/content/[id]/route')
 })
 
 afterAll(() => {
@@ -329,10 +327,6 @@ const LIST_CALLS: [string, () => Promise<{ body: Record<string, unknown> }>, Kin
         'movie',
     ],
     ['discover (TV)', () => call(routes.discover.GET, '/api/discover?media_type=tv'), 'tv'],
-    [
-        'discover by actor',
-        () => call(routes.byActor.GET, '/api/discover/by-actor?actorId=31&mediaType=both'),
-    ],
     ['search', () => call(routes.search.GET, '/api/search?query=fixture')],
     [
         'random content (movies)',
@@ -414,8 +408,7 @@ async function singleTitleStatuses(title: Title): Promise<number[]> {
         title.media_type === 'movie'
             ? call(routes.movieDetails.GET, `/api/movies/details/${id}?media_type=movie`, { id })
             : call(routes.tvDetails.GET, `/api/tv/details/${id}`, { id })
-    const content = call(routes.content.GET, `/api/content/${id}`, { id })
-    return (await Promise.all([details, content])).map((r) => r.status)
+    return [(await details).status]
 }
 
 const catalogueTitles: Title[] = [
@@ -446,7 +439,7 @@ describe('Child Safety Mode applies one rule on every route', () => {
                     ? movies.get(title.id)!.shown
                     : shows.get(title.id)!.shown
             const statuses = await singleTitleStatuses(title)
-            expect(statuses).toEqual(expected ? [200, 200] : [403, 403])
+            expect(statuses).toEqual(expected ? [200] : [403])
         }
     )
 

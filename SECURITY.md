@@ -35,7 +35,7 @@ GitHub private vulnerability reporting is not turned on for this repository.
   The Turso client (`db/index.ts`) is server-only; every read and write goes through a route handler or server code.
 - Routes that change account data take the user from the session with `withAuth` (`lib/auth-middleware.ts`), never from the request body or query.
   Examples: `app/api/watch-history/route.ts`, `app/api/child-safety/pin/route.ts`, `app/api/notifications/[id]/route.ts`, `app/api/collections/duplicate/route.ts`, `app/api/upload/route.ts`.
-- Rankings and forum threads can be edited or deleted only by their author, or by an admin (`db/queries/rankings.ts`, `db/queries/threads.ts`, `app/api/rankings/[id]/delete/route.ts`).
+- Rankings and forum threads can be edited or deleted only by their author, or by an admin (`db/queries/rankings.ts`, `db/queries/threads.ts`, `app/api/rankings/[id]/route.ts`).
 - Public reads honour profile visibility: a public watch history is returned only when the owner turned it on (`app/api/watch-history/route.ts`).
 - Uploaded images go to a Cloudflare R2 bucket under `uploads/<userId>/`.
   Only JPEG, PNG, WebP, GIF and AVIF are accepted, up to 5 MB, and SVG is refused because it could carry script.
