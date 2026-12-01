@@ -505,7 +505,7 @@ export default function DebugControls() {
         method: string = 'POST'
     ) => {
         if (!user?.email) {
-            showError('No email address - sign in to test emails')
+            showError('Sign in to run this job')
             return
         }
 
@@ -550,7 +550,7 @@ export default function DebugControls() {
         } catch (error) {
             console.error(`Email test error (${emailType}):`, error)
             if (error instanceof AuthRequiredError) {
-                showError('Sign in again to send emails')
+                showError('Sign in again to run this job')
             } else {
                 showError(error instanceof Error ? error.message : `Failed: ${emailType}`)
             }

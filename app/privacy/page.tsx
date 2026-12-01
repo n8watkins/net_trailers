@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  * code changes what is stored or who receives it, update this page and the
  * date below (a literal, never the render date).
  */
-const LAST_UPDATED = 'November 30, 2026'
+const LAST_UPDATED = 'December 1, 2026'
 
 const ISSUES_URL = 'https://github.com/n8watkins/net_trailers/issues'
 
@@ -78,8 +78,16 @@ export default function PrivacyPage() {
                                 primary email address GitHub has verified.
                             </li>
                             <li>
-                                <strong>Account records:</strong> when the account was made and when
-                                you last signed in.
+                                <strong>Account records:</strong> when the account was made, and
+                                each time you sign in (the time and whether it was by email or
+                                GitHub).
+                            </li>
+                            <li>
+                                <strong>Page views while signed in:</strong> which pages of the site
+                                you open, with the time and your browser&apos;s user agent (its name
+                                and version). I use this to see how the site is used and to look
+                                into abuse. Page views are deleted after 90 days. Guests&apos; page
+                                views are not stored this way.
                             </li>
                             <li>
                                 <strong>What you do in the app:</strong> your collections and lists,
@@ -299,10 +307,10 @@ export default function PrivacyPage() {
                                 titles as a CSV file from Settings.
                             </li>
                             <li>
-                                <strong>Delete your account:</strong> in Settings, Account. This
-                                deletes your account and everything listed in section 2.2 straight
-                                away, including the images you uploaded. If the images cannot be
-                                deleted, the account is kept, so you can try again.
+                                <strong>Delete your account:</strong> in Settings, Data Management.
+                                This deletes your account and everything listed in section 2.2
+                                straight away, including the images you uploaded. If the images
+                                cannot be deleted, the account is kept, so you can try again.
                             </li>
                             <li>
                                 <strong>Emails:</strong> sign-in emails are sent only when you ask
