@@ -1,4 +1,4 @@
-import { count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, sql } from 'drizzle-orm'
 
 import { ContentTables, type RankingRow, type ReportRow } from '@/components/admin/ContentTables'
 import { AdminPageHeader } from '@/components/admin/shell/AdminPageHeader'
@@ -17,12 +17,20 @@ import {
 // Read on the server: app/admin/layout.tsx has already checked the admin.
 export const dynamic = 'force-dynamic'
 
-/** Where a reported item lives on the site. */
-function reportHref(type: string, id: string): string | null {
+/** Where a reported item lives on the site (a reply lives on its thread). */
+function reportHref(type: string, id: string, replyThreadId: string | null): string | null {
     if (type === 'ranking') return `/rankings/${id}`
     if (type === 'thread') return `/community/thread/${id}`
     if (type === 'poll') return `/community/polls/${id}`
+    if (type === 'reply' && replyThreadId) return `/community/thread/${replyThreadId}`
     return null
+}
+
+const SHORT_EXCERPT = 80
+function excerpt(text: string | null): string | null {
+    if (!text) return null
+    const flat = text.replace(/\s+/g, ' ').trim()
+    return flat.length > SHORT_EXCERPT ? `${flat.slice(0, SHORT_EXCERPT - 1)}...` : flat
 }
 
 export default async function ContentPage() {
@@ -74,10 +82,35 @@ export default async function ContentPage() {
                 contentType: contentReports.contentType,
                 reason: contentReports.reason,
                 details: contentReports.details,
+                reporterName: contentReports.reporterName,
                 status: contentReports.status,
                 createdAt: contentReports.createdAt,
+                reviewedAt: contentReports.reviewedAt,
+                // What the reported item says, and (for a reply) where it lives; null once deleted.
+                itemText: sql<
+                    string | null
+                >`coalesce(${threads.title}, ${polls.question}, ${threadReplies.content})`,
+                replyThreadId: threadReplies.threadId,
             })
             .from(contentReports)
+            .leftJoin(
+                threads,
+                and(
+                    eq(contentReports.contentType, 'thread'),
+                    eq(threads.id, contentReports.contentId)
+                )
+            )
+            .leftJoin(
+                polls,
+                and(eq(contentReports.contentType, 'poll'), eq(polls.id, contentReports.contentId))
+            )
+            .leftJoin(
+                threadReplies,
+                and(
+                    eq(contentReports.contentType, 'reply'),
+                    eq(threadReplies.id, contentReports.contentId)
+                )
+            )
             .orderBy(desc(contentReports.createdAt))
             .limit(200),
     ])
@@ -94,10 +127,16 @@ export default async function ContentPage() {
         ...r,
         owner: r.owner ?? r.ownerName ?? 'Unknown',
     }))
-    const reportRows: ReportRow[] = reports.map((r) => ({
-        ...r,
-        href: reportHref(r.contentType, r.contentId),
-    }))
+    const reportRows: ReportRow[] = reports.map(({ itemText, replyThreadId, ...r }) => {
+        const gone = itemText === null
+        return {
+            ...r,
+            reporterName: r.reporterName ?? null,
+            itemExcerpt: excerpt(itemText),
+            itemGone: gone,
+            href: gone ? null : reportHref(r.contentType, r.contentId, replyThreadId),
+        }
+    })
 
     return (
         <>

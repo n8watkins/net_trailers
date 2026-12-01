@@ -16,6 +16,7 @@ import { useAuthStatus } from '@/hooks/useAuthStatus'
 import { getCategoryInfo } from '@/utils/forumCategories'
 import PageLoader from '@/components/common/PageLoader'
 import ContentNotFound from '@/components/community/ContentNotFound'
+import { ReportButton } from '@/components/forum/ReportButton'
 import { formatDistanceToNow } from 'date-fns'
 import {
     ChartBarIcon,
@@ -395,6 +396,12 @@ export default function PollDetailPage({ params }: PollDetailPageProps) {
                                         </button>
                                     </div>
                                 )}
+
+                                <ReportButton
+                                    contentId={currentPoll.id}
+                                    contentType="poll"
+                                    ownerId={currentPoll.userId}
+                                />
                             </div>
                         </div>
                     </div>

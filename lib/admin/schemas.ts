@@ -58,3 +58,6 @@ export const activityQuery = z.object({
 export const recipientFilter = z
     .enum(['all', 'trending', 'social', 'recent', 'inactive'])
     .default('all')
+
+/** The [id] of /api/admin/reports/[id]/dismiss and /remove */
+export const reportIdParam = z.string().trim().min(1).max(100)

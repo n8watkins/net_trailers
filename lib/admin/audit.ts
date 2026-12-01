@@ -13,6 +13,9 @@ import type { AdminActor } from './guard'
 
 export type AdminAction = 'email.send' | 'email.test' | 'job.run'
 
+/** Moderation of reported content (/api/admin/reports). */
+export type ReportAuditAction = 'report.dismiss' | 'report.remove'
+
 export type AuditDetails = Record<string, string | number | boolean | null>
 
 export type AuditEntry = {
@@ -26,7 +29,7 @@ export type AuditEntry = {
 /** Record one admin action. A failed write is thrown: an unrecorded action is a bug. */
 export async function writeAdminAudit(
     actor: AdminActor,
-    action: AdminAction,
+    action: AdminAction | ReportAuditAction,
     details: AuditDetails = {},
     now: number = Date.now()
 ): Promise<void> {

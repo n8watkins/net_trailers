@@ -1,20 +1,22 @@
 /**
  * Report Modal Component
  *
- * Allows users to report inappropriate content (threads, replies, polls)
+ * Allows signed-in users to report inappropriate content (threads, replies, polls).
+ * The caller supplies `onReport`, which sends the report (see ReportButton).
  */
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { XMarkIcon, FlagIcon } from '@heroicons/react/24/outline'
 import { ReportReason, ReportContentType } from '@/types/forum'
-import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useEscapeKey } from '@/hooks/useEscapeKey'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useToast } from '@/hooks/useToast'
 
 interface ReportModalProps {
     isOpen: boolean
     onClose: () => void
-    contentId: string
     contentType: ReportContentType
     onReport: (reason: ReportReason, details: string) => Promise<void>
 }
@@ -57,80 +59,109 @@ export function ReportModal({ isOpen, onClose, contentType, onReport }: ReportMo
     const [details, setDetails] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submitted, setSubmitted] = useState(false)
+    const { showError } = useToast()
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!selectedReason) return
-
-        setIsSubmitting(true)
-        try {
-            await onReport(selectedReason, details)
-            setSubmitted(true)
-            setTimeout(() => {
-                handleClose()
-            }, 2000)
-        } catch (error) {
-            console.error('Failed to submit report:', error)
-            alert('Failed to submit report. Please try again.')
-        } finally {
-            setIsSubmitting(false)
-        }
-    }
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const titleId = useId()
+    const reasonLegendId = useId()
+    const detailsId = useId()
 
     const handleClose = () => {
+        if (closeTimer.current) clearTimeout(closeTimer.current)
         setSelectedReason(null)
         setDetails('')
         setSubmitted(false)
         onClose()
     }
 
-    useEscapeKey(isOpen, onClose)
+    useEffect(
+        () => () => {
+            if (closeTimer.current) clearTimeout(closeTimer.current)
+        },
+        []
+    )
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!selectedReason || isSubmitting) return
+
+        setIsSubmitting(true)
+        try {
+            await onReport(selectedReason, details)
+            setSubmitted(true)
+            closeTimer.current = setTimeout(handleClose, 2000)
+        } catch (error) {
+            console.error('Failed to submit report:', error)
+            showError(
+                'Could not send your report',
+                error instanceof Error ? error.message : 'Please try again.'
+            )
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    useEscapeKey(isOpen, handleClose)
+    useFocusTrap(dialogRef, isOpen)
 
     if (!isOpen) return null
 
-    const contentTypeLabel =
-        contentType === 'thread' ? 'thread' : contentType === 'reply' ? 'reply' : 'poll'
-
     return (
         <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <div className="relative bg-zinc-900 rounded-xl border border-zinc-800 shadow-2xl w-full max-w-lg">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative bg-zinc-900 rounded-xl border border-zinc-800 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto outline-none"
+            >
                 {/* Header */}
                 <div className="flex items-center justify-between p-6 border-b border-zinc-800">
                     <div className="flex items-center gap-3">
-                        <FlagIcon className="w-6 h-6 text-red-500" />
-                        <h2 className="text-xl font-bold text-white">Report {contentTypeLabel}</h2>
+                        <FlagIcon aria-hidden className="w-6 h-6 text-red-500" />
+                        <h2 id={titleId} className="text-xl font-bold text-white">
+                            Report {contentType}
+                        </h2>
                     </div>
                     <button
+                        type="button"
+                        aria-label="Close"
                         onClick={handleClose}
                         className="p-2 hover:bg-zinc-800 rounded-lg transition-colors"
                     >
-                        <XMarkIcon className="w-6 h-6 text-gray-400" />
+                        <XMarkIcon aria-hidden className="w-6 h-6 text-gray-400" />
                     </button>
                 </div>
 
                 {submitted ? (
-                    <div className="p-8 text-center">
+                    <div role="status" className="p-8 text-center">
                         <div className="w-16 h-16 mx-auto mb-4 bg-green-500/10 rounded-full flex items-center justify-center">
-                            <FlagIcon className="w-8 h-8 text-green-500" />
+                            <FlagIcon aria-hidden className="w-8 h-8 text-green-500" />
                         </div>
                         <h3 className="text-lg font-semibold text-white mb-2">Report Submitted</h3>
                         <p className="text-gray-400">
-                            Thank you for helping keep our community safe. We'll review your report
-                            shortly.
+                            Thank you for helping keep our community safe. We&apos;ll review your
+                            report shortly.
                         </p>
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="p-6 space-y-6">
                         {/* Reason selection */}
-                        <div>
-                            <label className="block text-sm font-semibold text-white mb-3">
-                                Why are you reporting this {contentTypeLabel}? *
-                            </label>
+                        <fieldset aria-labelledby={reasonLegendId}>
+                            <legend
+                                id={reasonLegendId}
+                                className="block text-sm font-semibold text-white mb-3"
+                            >
+                                Why are you reporting this {contentType}? *
+                            </legend>
                             <div className="space-y-2">
                                 {REPORT_REASONS.map((reason) => (
                                     <button
                                         key={reason.value}
                                         type="button"
+                                        aria-pressed={selectedReason === reason.value}
                                         onClick={() => setSelectedReason(reason.value)}
                                         className={`w-full p-4 rounded-lg border-2 text-left transition-all ${
                                             selectedReason === reason.value
@@ -147,14 +178,18 @@ export function ReportModal({ isOpen, onClose, contentType, onReport }: ReportMo
                                     </button>
                                 ))}
                             </div>
-                        </div>
+                        </fieldset>
 
                         {/* Additional details */}
                         <div>
-                            <label className="block text-sm font-semibold text-white mb-2">
+                            <label
+                                htmlFor={detailsId}
+                                className="block text-sm font-semibold text-white mb-2"
+                            >
                                 Additional details (optional)
                             </label>
                             <textarea
+                                id={detailsId}
                                 value={details}
                                 onChange={(e) => setDetails(e.target.value)}
                                 placeholder="Provide any additional context that might help us understand the issue..."

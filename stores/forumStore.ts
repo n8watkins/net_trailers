@@ -155,8 +155,6 @@ interface ForumState {
 
     // Actions - Reports
     reportContent: (
-        userId: string,
-        userName: string,
         contentId: string,
         contentType: ReportContentType,
         reason: ReportReason,
@@ -759,13 +757,13 @@ export const useForumStore = create<ForumState>((set, get) => ({
         }
     },
 
-    // Report content - writes to Turso via /api/reports (withAuth)
-    reportContent: async (userId, userName, contentId, contentType, reason, details) => {
-        void userId // userId is derived server-side from the Auth.js session
+    // Report content - the one client path to POST /api/reports (withAuth).
+    // The reporter is derived server-side from the Auth.js session.
+    reportContent: async (contentId, contentType, reason, details) => {
         const res = await authenticatedFetch('/api/reports', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contentId, contentType, reason, details, userName }),
+            body: JSON.stringify({ contentId, contentType, reason, details }),
         })
 
         if (!res.ok) {
