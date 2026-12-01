@@ -15,7 +15,7 @@ import { NextRequest } from 'next/server'
 
 import { auth } from '@/auth'
 import { db } from '@/db'
-import { users } from '@/db/schema'
+import { threadReplies, threads, users } from '@/db/schema'
 import type { UploadBucket } from '@/lib/uploads'
 
 import { DELETE } from '@/app/api/user/delete-account/route'
@@ -163,6 +163,49 @@ describe('DELETE /api/user/delete-account', () => {
         expect((await DELETE(request())).status).toBe(200)
         expect(bucket!.keys.size).toBe(0)
         expect(await userExists('al')).toBe(false)
+    })
+
+    it("deletes other users' reply images on the deleted account's threads, only their own and not shared ones", async () => {
+        const base = { content: 'c', createdAt: 1, updatedAt: 1 }
+        await db.insert(threads).values([
+            { id: 'ta', title: 't', category: 'general', userId: 'alice', ...base },
+            { id: 'tb', title: 't', category: 'general', userId: 'bob', ...base },
+        ])
+        await db.insert(threadReplies).values([
+            {
+                id: 'ra1',
+                threadId: 'ta',
+                userId: 'bob',
+                content: 'r',
+                createdAt: 1,
+                // a file only this reply shows, one bob's other post still shows, and
+                // another user's file named in the URL
+                images: [
+                    '/uploads/bob/gone.png',
+                    '/uploads/bob/shared.png',
+                    '/uploads/al/not-bobs.png',
+                ],
+            },
+            {
+                id: 'rb1',
+                threadId: 'tb',
+                userId: 'bob',
+                content: 'r',
+                createdAt: 1,
+                images: ['/uploads/bob/shared.png'],
+            },
+        ])
+        for (const k of ['bob/gone', 'bob/shared', 'al/not-bobs', 'alice/own']) {
+            bucket!.keys.add(`uploads/${k}.png`)
+        }
+        signInAs('alice')
+
+        expect((await DELETE(request())).status).toBe(200)
+
+        expect([...bucket!.keys].sort()).toEqual([
+            'uploads/al/not-bobs.png',
+            'uploads/bob/shared.png',
+        ])
     })
 
     it('deletes the account off Workers, where no upload can exist', async () => {
