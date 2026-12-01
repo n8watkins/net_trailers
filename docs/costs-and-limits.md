@@ -21,18 +21,16 @@ The costs that grow with accounts are guarded another way:
 
 ## Limits in code
 
-| Limit                              | Default                                       | Environment variable                                    | Where                                        |
-| ---------------------------------- | --------------------------------------------- | ------------------------------------------------------- | -------------------------------------------- |
-| Live AI calls per visitor per day  | 10                                            | `AI_DAILY_LIMIT_PER_VISITOR`                            | `lib/aiQuota.ts`                             |
-| Live AI calls site-wide per day    | 300                                           | `AI_DAILY_LIMIT_GLOBAL`                                 | `lib/aiQuota.ts`                             |
-| Emails site-wide per day           | 200                                           | `EMAIL_DAILY_CAP`                                       | `lib/email/gate.ts`                          |
-| Emails site-wide per month         | 2,000                                         | `EMAIL_MONTHLY_CAP`                                     | `lib/email/gate.ts`                          |
-| Sign-in links per address per day  | 5                                             | `EMAIL_SIGNIN_PER_ADDRESS_DAILY`                        | `lib/email/signInLimits.ts`                  |
-| Sign-in links per IP per day       | 20                                            | `EMAIL_SIGNIN_PER_IP_DAILY`                             | `lib/email/signInLimits.ts`                  |
-| Admin emails per admin per hour    | 100                                           | none (set in code)                                      | `app/api/admin/email/send/route.ts`          |
-| Admin emails per recipient per day | 3                                             | none (set in code)                                      | `app/api/admin/email/send/route.ts`          |
-| Smart-search preview requests      | 60 per minute                                 | `SMART_PREVIEW_MAX_REQUESTS`, `SMART_PREVIEW_WINDOW_MS` | `app/api/smart-suggestions/preview/route.ts` |
-| Request body size                  | 1 MB, 500 KB for JSON, uploads 5 MB and a bit | none (set in code)                                      | `proxy.ts`                                   |
+| Limit                             | Default                                       | Environment variable                                    | Where                                        |
+| --------------------------------- | --------------------------------------------- | ------------------------------------------------------- | -------------------------------------------- |
+| Live AI calls per visitor per day | 10                                            | `AI_DAILY_LIMIT_PER_VISITOR`                            | `lib/aiQuota.ts`                             |
+| Live AI calls site-wide per day   | 300                                           | `AI_DAILY_LIMIT_GLOBAL`                                 | `lib/aiQuota.ts`                             |
+| Emails site-wide per day          | 200                                           | `EMAIL_DAILY_CAP`                                       | `lib/email/gate.ts`                          |
+| Emails site-wide per month        | 2,000                                         | `EMAIL_MONTHLY_CAP`                                     | `lib/email/gate.ts`                          |
+| Sign-in links per address per day | 5                                             | `EMAIL_SIGNIN_PER_ADDRESS_DAILY`                        | `lib/email/signInLimits.ts`                  |
+| Sign-in links per IP per day      | 20                                            | `EMAIL_SIGNIN_PER_IP_DAILY`                             | `lib/email/signInLimits.ts`                  |
+| Smart-search preview requests     | 60 per minute                                 | `SMART_PREVIEW_MAX_REQUESTS`, `SMART_PREVIEW_WINDOW_MS` | `app/api/smart-suggestions/preview/route.ts` |
+| Request body size                 | 1 MB, 500 KB for JSON, uploads 5 MB and a bit | none (set in code)                                      | `proxy.ts`                                   |
 
 How they work:
 

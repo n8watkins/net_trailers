@@ -308,8 +308,8 @@ export default function PrivacyPage() {
                                 <strong>Emails:</strong> sign-in emails are sent only when you ask
                                 for one. The site sends no automatic emails about activity: likes,
                                 comments, replies and trending updates appear as notifications in
-                                the app, which you can switch off in Settings. An announcement from
-                                the site owner, if one is ever sent, carries an unsubscribe link.
+                                the app, which you can switch off in Settings. The site sends no
+                                other emails.
                             </li>
                             <li>
                                 <strong>Guest data:</strong> clear it from Settings or by clearing

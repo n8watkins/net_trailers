@@ -178,7 +178,7 @@ function Header({ onOpenAboutModal, onOpenTutorial, onOpenKeyboardShortcuts }: H
             '/hidden',
             // Other app routes
             '/person',
-            '/unsubscribed',
+            '/unsubscribe',
             // API routes (shouldn't appear in pathname but just in case)
             '/api',
         ]

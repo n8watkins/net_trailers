@@ -10,12 +10,11 @@ import path from 'path'
 import { eq, sql } from 'drizzle-orm'
 
 import { db } from '@/db'
-import { polls, profiles, rankings, shares, userPreferences, users } from '@/db/schema'
+import { polls, profiles, rankings, shares, users } from '@/db/schema'
 import { canSeePoll, castVote, listPollsByUser } from '@/db/queries/polls'
 import { createComment, getRankingComments } from '@/db/queries/rankingComments'
 import { canViewRanking, createRanking, likeRanking, updateRanking } from '@/db/queries/rankings'
 import { getSharedCollectionData } from '@/db/queries/shares'
-import { batchEnsureUnsubscribeTokens } from '@/lib/email/unsubscribe-token'
 import { buildPublicProfilePayload } from '@/lib/publicProfile'
 
 jest.mock('@/auth', () => ({ auth: jest.fn().mockResolvedValue(null) }))
@@ -212,23 +211,5 @@ describe('share owner name', () => {
         const noName = await getSharedCollectionData('share-aaaa1')
         expect(noName?.ownerName).toBe('Anonymous')
         expect(JSON.stringify(noName)).not.toContain('@test.dev')
-    })
-})
-
-describe('unsubscribe token lookup', () => {
-    it('finds a token with json_extract and reads only the requested users', async () => {
-        const tokens = await batchEnsureUnsubscribeTokens(['owner'])
-        const token = tokens.get('owner')!
-        const [match] = await db
-            .select({ userId: userPreferences.userId })
-            .from(userPreferences)
-            .where(sql`json_extract(${userPreferences.data}, '$.unsubscribeToken') = ${token}`)
-            .limit(1)
-        expect(match?.userId).toBe('owner')
-        const none = await db
-            .select({ userId: userPreferences.userId })
-            .from(userPreferences)
-            .where(sql`json_extract(${userPreferences.data}, '$.unsubscribeToken') = ${'nope'}`)
-        expect(none).toHaveLength(0)
     })
 })

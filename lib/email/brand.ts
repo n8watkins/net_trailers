@@ -23,28 +23,6 @@ export function n8buildsMarkUrl(): string {
     return `${siteUrl()}/email/n8builds-mark-48.png`
 }
 
-export function preferencesUrl(): string {
-    return `${siteUrl()}/settings/notifications`
-}
-
-/**
- * The one unsubscribe link: opens the confirm page, which performs the
- * unsubscribe on a button press (a link scanner cannot do it by fetching).
- */
-export function unsubscribeUrl(token: string): string {
-    return `${siteUrl()}/unsubscribe?token=${encodeURIComponent(token)}`
-}
-
-/**
- * The List-Unsubscribe target: the same token, on the API route that accepts
- * the one-click POST (RFC 8058). A plain GET there redirects to the confirm page.
- */
-export function oneClickUnsubscribeUrl(pageUrl: string): string {
-    const url = new URL(pageUrl)
-    url.pathname = '/api/email/unsubscribe'
-    return url.toString()
-}
-
 export const COLORS = {
     dark: {
         page: '#0a0a0a',
