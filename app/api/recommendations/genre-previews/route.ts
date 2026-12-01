@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { filterWhenChildSafe } from '@/utils/childSafetyFilter'
 import { CHILD_SAFE_DISCOVER_PARAMS } from '@/utils/childSafetyRule'
+import { clampLimit } from '@/lib/pagination'
 
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
 
     const searchParams = request.nextUrl.searchParams
     const genresParam = searchParams.get('genres')
-    const limit = parseInt(searchParams.get('limit') || '3')
+    const limit = clampLimit(searchParams.get('limit'), 3, 50)
 
     // If specific genres requested, only fetch those
     const genresToFetch = genresParam ? genresParam.split(',') : Object.keys(GENRE_IDS)

@@ -21,6 +21,7 @@ import { withAuth } from '@/lib/auth-middleware'
 import { currentUserId } from '@/db/queries/_helpers'
 import { createPoll, listPolls, type PollListSort } from '@/db/queries/polls'
 import type { ForumCategory } from '@/types/forum'
+import { clampLimit, clampOffset } from '@/lib/pagination'
 
 /* -------------------------------------------------------------------------- */
 /*  GET - list polls (public read, optional viewer vote)                       */
@@ -32,10 +33,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
         const category = searchParams.get('category') as ForumCategory | null
         const sort = (searchParams.get('sort') ?? 'recent') as PollListSort
-        const rawLimit = parseInt(searchParams.get('limit') ?? '20', 10)
-        const limit = Math.min(isNaN(rawLimit) ? 20 : rawLimit, 50)
-        const rawOffset = parseInt(searchParams.get('offset') ?? '0', 10)
-        const offset = isNaN(rawOffset) ? 0 : rawOffset
+        const limit = clampLimit(searchParams.get('limit'), 20, 50)
+        const offset = clampOffset(searchParams.get('offset'))
 
         // Identify the viewer without requiring authentication
         const viewerId = await currentUserId()

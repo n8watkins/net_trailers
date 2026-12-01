@@ -22,6 +22,7 @@ import {
 } from '@/db/queries/rankings'
 import { validateRankingFields } from '@/lib/rankingValidation'
 import type { CreateRankingRequest } from '@/types/rankings'
+import { clampLimit, clampOffset } from '@/lib/pagination'
 
 /* -------------------------------------------------------------------------- */
 /*  GET /api/rankings                                                          */
@@ -34,8 +35,8 @@ export async function GET(request: NextRequest) {
         const sort =
             (searchParams.get('sort') as 'recent' | 'popular' | 'most-liked' | 'most-viewed') ||
             'recent'
-        const limit = Math.min(Number(searchParams.get('limit') || '50'), 100)
-        const offset = Number(searchParams.get('offset') || '0')
+        const limit = clampLimit(searchParams.get('limit'), 50, 100)
+        const offset = clampOffset(searchParams.get('offset'))
 
         if (scope === 'mine') {
             // Authenticated - return the caller's own rankings

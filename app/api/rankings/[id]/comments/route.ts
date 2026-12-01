@@ -16,6 +16,7 @@ import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
 import { createComment, getRankingComments } from '@/db/queries/rankingComments'
 import { notifyRankingComment } from '@/lib/socialNotifications'
 import type { CreateCommentRequest } from '@/types/rankings'
+import { clampLimit, clampOffset } from '@/lib/pagination'
 
 /* -------------------------------------------------------------------------- */
 /*  GET /api/rankings/[id]/comments                                            */
@@ -25,8 +26,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     try {
         const { id: rankingId } = await params
         const { searchParams } = request.nextUrl
-        const limit = Math.min(Number(searchParams.get('limit') || '50'), 100)
-        const offset = Number(searchParams.get('offset') || '0')
+        const limit = clampLimit(searchParams.get('limit'), 50, 100)
+        const offset = clampOffset(searchParams.get('offset'))
 
         if (!rankingId) {
             return NextResponse.json(
