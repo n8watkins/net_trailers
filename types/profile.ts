@@ -86,7 +86,7 @@ export interface UserProfile {
  */
 export interface UpdateProfileRequest {
     displayName?: string
-    username?: string // Optional URL slug (validated separately)
+    username?: string | null // Optional URL slug (validated separately); null clears it
     description?: string
     favoriteGenres?: string[]
     isPublic?: boolean // @deprecated - use visibility instead

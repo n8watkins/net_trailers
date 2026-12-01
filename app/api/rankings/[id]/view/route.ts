@@ -11,7 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 
-import { incrementRankingView } from '@/db/queries/rankings'
+import { canViewRanking, incrementRankingView } from '@/db/queries/rankings'
 import { consumeLimits } from '@/lib/durableLimit'
 import { getRequestIdentity } from '@/lib/requestIdentity'
 
@@ -28,6 +28,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
         // The session user (to skip owner views), or the guest's IP key.
         const { userId: viewerId, rateLimitKey } = await getRequestIdentity(request)
+
+        // Nothing is written for a ranking that does not exist or the viewer cannot see.
+        if (!(await canViewRanking(rankingId, viewerId))) {
+            return NextResponse.json(
+                { success: false, error: 'Ranking not found' },
+                { status: 404 }
+            )
+        }
+
         const once = await consumeLimits([
             {
                 key: `view:${rankingId}:${rateLimitKey}`,

@@ -11,16 +11,23 @@ import { db } from '@/db'
 import { profiles } from '@/db/schema'
 import { DEFAULT_PROFILE_VISIBILITY, type ProfileVisibility } from '@/types/profile'
 
-/** A stored (possibly partial or missing) visibility merged over the private default. */
-export function resolveProfileVisibility(
-    raw: Partial<ProfileVisibility> | null | undefined
-): ProfileVisibility {
-    return { ...DEFAULT_PROFILE_VISIBILITY, ...(raw ?? {}) }
+/**
+ * A stored visibility over the private default. A key counts only when it is
+ * saved as a real boolean; anything else (missing, null, a string, a value
+ * that is not an object) falls back to the default, which is off.
+ */
+export function resolveProfileVisibility(raw: unknown): ProfileVisibility {
+    const saved = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+    const out = { ...DEFAULT_PROFILE_VISIBILITY }
+    for (const key of Object.keys(out) as Array<keyof ProfileVisibility>) {
+        if (typeof saved[key] === 'boolean') out[key] = saved[key] as boolean
+    }
+    return out
 }
 
 /** Whether the owner has the public profile switched on. */
 export function isPublicProfileEnabled(visibility: ProfileVisibility): boolean {
-    return visibility.enablePublicProfile !== false
+    return visibility.enablePublicProfile === true
 }
 
 /**

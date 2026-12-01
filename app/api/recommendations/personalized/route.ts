@@ -46,6 +46,7 @@ import { loadUserPreferences } from '@/db/queries/userPreferences'
 import { selfFetch } from '@/lib/selfFetch'
 import { CHILD_SAFETY_PARAM, resolveChildSafetyForUser } from '@/lib/childSafetyServer'
 import { filterWhenChildSafe } from '@/utils/childSafetyFilter'
+import { clampLimit } from '@/lib/pagination'
 
 /* -------------------------------------------------------------------------- */
 /*  Helper: load Phase 2 feedback signals from Drizzle                        */
@@ -379,8 +380,9 @@ async function handlePersonalizedRecommendationsGet(
     try {
         const { searchParams } = new URL(request.url)
         const page = Math.max(1, parseInt(searchParams.get('page') || '1'))
-        const limit = Math.min(
-            parseInt(searchParams.get('limit') || '40'),
+        const limit = clampLimit(
+            searchParams.get('limit'),
+            40,
             RECOMMENDATION_CONSTRAINTS.MAX_LIMIT
         )
 

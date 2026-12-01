@@ -20,7 +20,9 @@ import {
     getUserRankings,
     getUserLikedRankings,
 } from '@/db/queries/rankings'
+import { validateRankingFields } from '@/lib/rankingValidation'
 import type { CreateRankingRequest } from '@/types/rankings'
+import { clampLimit, clampOffset } from '@/lib/pagination'
 
 /* -------------------------------------------------------------------------- */
 /*  GET /api/rankings                                                          */
@@ -33,8 +35,8 @@ export async function GET(request: NextRequest) {
         const sort =
             (searchParams.get('sort') as 'recent' | 'popular' | 'most-liked' | 'most-viewed') ||
             'recent'
-        const limit = Math.min(Number(searchParams.get('limit') || '50'), 100)
-        const offset = Number(searchParams.get('offset') || '0')
+        const limit = clampLimit(searchParams.get('limit'), 50, 100)
+        const offset = clampOffset(searchParams.get('offset'))
 
         if (scope === 'mine') {
             // Authenticated - return the caller's own rankings
@@ -86,26 +88,11 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
         return NextResponse.json({ success: false, error: 'Invalid JSON body' }, { status: 400 })
     }
 
-    const { title, description, isPublic, itemCount } = body as {
-        title?: string
-        description?: string
-        isPublic?: boolean
-        itemCount?: number
+    const checked = validateRankingFields(body, 'create')
+    if (!checked.ok) {
+        return NextResponse.json({ success: false, error: checked.error }, { status: 400 })
     }
-
-    if (!title || typeof title !== 'string' || title.trim().length < 5) {
-        return NextResponse.json(
-            { success: false, error: 'title must be at least 5 characters' },
-            { status: 400 }
-        )
-    }
-
-    if (!itemCount || typeof itemCount !== 'number' || itemCount < 3) {
-        return NextResponse.json(
-            { success: false, error: 'itemCount must be at least 3' },
-            { status: 400 }
-        )
-    }
+    const { title, description, isPublic, itemCount } = checked.value
 
     const limited = await consumeLimits([
         { key: `create-ranking:${userId}`, limit: 10, window: { ms: 60 * 60 * 1000 } },
@@ -113,10 +100,10 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
     if (!limited.allowed) return tooManyRequests(limited)
 
     const createRequest: CreateRankingRequest = {
-        title: title.trim(),
-        description: description?.trim(),
+        title: title as string,
+        description,
         isPublic: isPublic ?? true,
-        itemCount,
+        itemCount: itemCount as number,
     }
 
     try {

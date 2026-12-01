@@ -25,8 +25,16 @@ const POLL_PATH = '/api/notifications'
 const POLL_QUERY = `limit=${NOTIFICATION_CONSTRAINTS.FETCH_LIMIT}&offset=0`
 const TTL_SECONDS = 60
 
-/** Auth.js database-session cookie (auth.ts uses the default names). */
-const SESSION_COOKIE = /(?:^|;\s*)(?:__Secure-)?authjs\.session-token=([^;]+)/
+/**
+ * Auth.js database-session cookie (auth.ts uses the default names). Auth.js
+ * reads `__Secure-authjs.session-token` when the site is on https and the
+ * plain name otherwise (useSecureCookies defaults to the URL's protocol), so
+ * the cache keys on only the one name Auth.js reads for this request's scheme.
+ */
+const SECURE_NAME = '__Secure-authjs.session-token'
+const PLAIN_NAME = 'authjs.session-token'
+/** Any other form of the session cookie, chunked (`.0`) or with another prefix. */
+const SESSION_VARIANT = /^(?:__Secure-|__Host-)?authjs\.session-token(?:\..*)?$/i
 
 /** Where the entry for one session lives: never a path the site answers. */
 async function cacheKey(origin: string, token: string): Promise<Request> {
@@ -35,8 +43,27 @@ async function cacheKey(origin: string, token: string): Promise<Request> {
     return new Request(`${origin}/__cache/notifications/${hex}`)
 }
 
-function sessionToken(request: Request): string | null {
-    return SESSION_COOKIE.exec(request.headers.get('cookie') ?? '')?.[1] ?? null
+/**
+ * The session token Auth.js will read, or null when it is not certain which
+ * one that is: the expected cookie missing or repeated, or any other
+ * session-token variant present (a planted cookie must never pick the key).
+ */
+export function sessionToken(request: Request): string | null {
+    const expected = new URL(request.url).protocol === 'https:' ? SECURE_NAME : PLAIN_NAME
+    let token: string | null = null
+    let seen = 0
+    for (const part of (request.headers.get('cookie') ?? '').split(';')) {
+        const eq = part.indexOf('=')
+        if (eq < 0) continue
+        const name = part.slice(0, eq).trim()
+        if (name === expected) {
+            seen++
+            token = part.slice(eq + 1).trim()
+        } else if (SESSION_VARIANT.test(name)) {
+            return null
+        }
+    }
+    return seen === 1 && token ? token : null
 }
 
 function isNotificationsPath(pathname: string): boolean {

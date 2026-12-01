@@ -16,7 +16,12 @@ import {
     getRecentInteractions,
     getInteractionSummary,
 } from '@/db/queries/interactions'
+import { INTERACTION_WEIGHTS } from '@/types/interactions'
 import type { InteractionType, InteractionSource } from '@/types/interactions'
+
+/** No title has more than a handful of genres; `source` is a short page name. */
+const MAX_GENRE_IDS = 20
+const MAX_SOURCE_LENGTH = 50
 
 /* -------------------------------------------------------------------------- */
 /*  POST /api/interactions                                                     */
@@ -58,16 +63,21 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
             { status: 400 }
         )
     }
-    if (typeof interactionType !== 'string' || !interactionType) {
+    if (
+        typeof interactionType !== 'string' ||
+        !Object.prototype.hasOwnProperty.call(INTERACTION_WEIGHTS, interactionType)
+    ) {
         return NextResponse.json(
-            { success: false, error: 'interactionType is required' },
+            { success: false, error: 'interactionType is missing or not a known type' },
             { status: 400 }
         )
     }
 
     // --- validate optional fields ---
     const safeGenreIds = Array.isArray(genreIds)
-        ? (genreIds as unknown[]).filter((g): g is number => typeof g === 'number')
+        ? (genreIds as unknown[])
+              .slice(0, MAX_GENRE_IDS)
+              .filter((g): g is number => typeof g === 'number' && Number.isInteger(g))
         : []
 
     const safeTrailerDuration =
@@ -85,7 +95,7 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
 
     const safeSource =
         typeof source === 'string' && source.trim()
-            ? (source.trim() as InteractionSource)
+            ? (source.trim().slice(0, MAX_SOURCE_LENGTH) as InteractionSource)
             : undefined
 
     try {

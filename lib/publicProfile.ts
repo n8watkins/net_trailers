@@ -40,7 +40,11 @@ import {
     userPreferences,
     watchHistory,
 } from '@/db/schema'
-import { isPublicProfileEnabled, resolveProfileVisibility } from '@/db/queries/profileVisibility'
+import {
+    isProfileSectionPublic,
+    isPublicProfileEnabled,
+    resolveProfileVisibility,
+} from '@/db/queries/profileVisibility'
 import type { ProfileVisibility } from '@/types/profile'
 import type { Ranking } from '@/types/rankings'
 import type { Movie, TVShow } from '@/typings'
@@ -110,6 +114,14 @@ export async function fetchUserIdForUsername(username: string): Promise<string |
     return rows[0]?.userId ?? null
 }
 
+/** The one visibility decision (db/queries/profileVisibility.ts), under the name the routes use. */
+export const resolveVisibility = resolveProfileVisibility
+
+/** Whether a user's watch history may be shown publicly (the profile page's rule). */
+export function isWatchHistoryPublic(ownerId: string): Promise<boolean> {
+    return isProfileSectionPublic(ownerId, 'showWatchHistory')
+}
+
 /**
  * Build the full public-profile payload for a given user id.
  * Returns null when neither a profile row nor any rankings exist for the user.
@@ -148,8 +160,7 @@ export async function buildPublicProfilePayload(
     }
 
     // ── Resolve visibility ─────────────────────────────────────────────────────
-    const rawVisibility = profileRow?.visibility ?? null
-    const visibility: ProfileVisibility = resolveProfileVisibility(rawVisibility)
+    const visibility = resolveProfileVisibility(profileRow?.visibility)
     const isPublicEnabled = isPublicProfileEnabled(visibility)
     if (!isPublicEnabled && !(await canViewDisabled())) return null
 

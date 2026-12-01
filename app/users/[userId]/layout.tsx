@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { getProfile, getProfileByUsername } from '@/db/queries/profiles'
+import { isPublicProfileEnabled, resolveProfileVisibility } from '@/db/queries/profileVisibility'
 import { contentMetadata } from '@/lib/pageTitles'
 
 interface Props {
@@ -12,7 +13,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { userId } = await params
     try {
         const profile = (await getProfileByUsername(userId)) ?? (await getProfile(userId))
-        if (profile?.displayName && profile.visibility?.enablePublicProfile !== false) {
+        if (
+            profile?.displayName &&
+            isPublicProfileEnabled(resolveProfileVisibility(profile.visibility))
+        ) {
             return contentMetadata(profile.displayName, 'Profile')
         }
     } catch (error) {
