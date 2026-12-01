@@ -5,7 +5,7 @@
  * key cascade, which may not be enabled on libSQL connections.
  */
 
-import { eq, inArray, or } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 
 import { db } from '@/db'
 import {
@@ -30,8 +30,6 @@ import {
     threadReplies,
     threads,
     userActivity,
-    userBadges,
-    userFollows,
     userPreferences,
     users,
     watchHistory,
@@ -168,10 +166,6 @@ export async function deleteUserAccount(userId: string): Promise<void> {
         await tx.delete(childSafetyPins).where(eq(childSafetyPins.userId, userId))
         await tx.delete(shares).where(eq(shares.userId, userId))
         await tx.delete(userActivity).where(eq(userActivity.userId, userId))
-        await tx.delete(userBadges).where(eq(userBadges.userId, userId))
-        await tx
-            .delete(userFollows)
-            .where(or(eq(userFollows.followerId, userId), eq(userFollows.followingId, userId)))
         await tx.delete(signupLog).where(eq(signupLog.userId, userId))
 
         // Reports filed by the user are removed; reports they merely *reviewed*

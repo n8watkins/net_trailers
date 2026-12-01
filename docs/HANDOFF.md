@@ -75,8 +75,8 @@ Found and left for the owner to decide:
    Build them (the agent's pick) or remove the switches and the digest.
 2. Reporting: `ReportModal` exists but no button opens it, and admins have no actions on a report.
    Attach it and add admin actions (the agent's pick) or stop claiming it.
-3. `/api/follows` and `/api/badges` have no UI.
-   The agent's pick is to remove them; do not remove them before he says so.
+3. Decided on 2026-11-30: remove follows and badges (`/api/follows`, `/api/badges`, their queries and the `user_follows` and `user_badges` tables).
+   The code is removed and migration `0005_drop_follows_and_badges` drops the tables; the owner still has to apply it to production, and the privacy page still lists "follows".
 
 Smaller findings not yet fixed:
 
