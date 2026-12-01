@@ -5,7 +5,7 @@
  * that link an author's name to the profile.
  */
 
-import { inArray } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 
 import { db } from '@/db'
 import { profiles } from '@/db/schema'
@@ -49,4 +49,29 @@ export async function withAuthorProfilePublic<T extends { userId: string }>(
 ): Promise<(T & { authorProfilePublic: boolean })[]> {
     const publicIds = await getPublicProfileUserIds(items.map((i) => i.userId))
     return items.map((item) => ({ ...item, authorProfilePublic: publicIds.has(item.userId) }))
+}
+
+/**
+ * The visibility a visitor is held to for this user. An account with no profile
+ * row has the private default.
+ */
+export async function getProfileVisibility(userId: string): Promise<ProfileVisibility> {
+    const rows = await db
+        .select({ visibility: profiles.visibility })
+        .from(profiles)
+        .where(eq(profiles.userId, userId))
+        .limit(1)
+    return resolveProfileVisibility(rows[0]?.visibility)
+}
+
+/**
+ * Whether a visitor (not the owner, not an admin) may see one section of this
+ * user's profile: the public profile is on and the section is switched on.
+ */
+export async function isProfileSectionPublic(
+    userId: string,
+    section: Exclude<keyof ProfileVisibility, 'enablePublicProfile'>
+): Promise<boolean> {
+    const visibility = await getProfileVisibility(userId)
+    return isPublicProfileEnabled(visibility) && visibility[section] === true
 }
