@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 /** A literal, never the render date: change it when the terms change. */
-const LAST_UPDATED = 'November 25, 2026'
+const LAST_UPDATED = 'November 30, 2026'
 
 export default function TermsPage() {
     return (
@@ -125,7 +125,9 @@ export default function TermsPage() {
                             rankings, comments, forum posts and images). By using our service, you
                             grant us a license to store and display this content as necessary to
                             provide our services. Rankings, comments, forum posts, polls and public
-                            profiles are visible to other visitors.
+                            profiles are visible to other visitors. Signed-in users can report forum
+                            posts, replies and polls, and we may remove content that breaks these
+                            terms.
                         </p>
 
                         <h3 className="text-xl font-semibold text-white mb-3">

@@ -92,6 +92,20 @@ export async function deleteUserUploads(bucket: UploadBucket, userId: string): P
     return deleted
 }
 
+/** An upload key as `ownedUploadKey` returns it: one file in one user's folder. */
+const UPLOAD_KEY = /^uploads\/[A-Za-z0-9_-]+\/[A-Za-z0-9-]+\.[a-z0-9]+$/
+
+/**
+ * Delete these upload keys (up to 1,000 per R2 call) and return how many. A
+ * key that is not a single file under `uploads/<user>/` is skipped, never
+ * deleted. Failures are thrown; callers that must not fail (post deletes) catch them.
+ */
+export async function deleteUploadKeys(bucket: UploadBucket, keys: string[]): Promise<number> {
+    const safe = [...new Set(keys)].filter((key) => UPLOAD_KEY.test(key))
+    for (let i = 0; i < safe.length; i += 1000) await bucket.delete(safe.slice(i, i + 1000))
+    return safe.length
+}
+
 /** Whether a stored image URL is an upload of ours (and so deletable). */
 export function isUploadUrl(url: string): boolean {
     return url.startsWith(UPLOAD_PREFIX)
