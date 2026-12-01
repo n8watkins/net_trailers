@@ -51,14 +51,22 @@ Fixed, merged and checked on the live site the same day (not yet in a release; t
 - Seed (#124): the house account's profile visibility is saved explicitly, so it does not follow the default for new accounts.
 - Docs (#127): README, `.env.example`, CLAUDE.md, DEPLOYMENT.md, the Gemini reference and the security docs were corrected against the code.
 
-In progress on 2026-11-30, each as its own pull request:
+- Accessibility (#129): ranking cards, search results and thread images work from the keyboard (`components/common/activateOnKey.ts`); icon-only buttons have names; dialogs have `role="dialog"`, a name, a focus trap (`hooks/useFocusTrap.ts`) and layered Escape (`hooks/useEscapeKey.ts`).
+  Checked on the live site signed out: a ranking card by Tab and Enter, and the sign-in window's name, trap, Escape and focus return.
+  The signed-in dialogs (collection creator, list picker, row editor) are covered by unit tests and CI only.
+  Escape does nothing while focus is inside the Turnstile box in the sign-in window, because that box is another site's frame.
+- Unused code (#130): about 100 files nothing imported or called, five API routes with no caller (`/api/discover/by-actor`, `/api/content/[id]`, `/api/rankings/[id]/delete`, `/api/admin/init-stats`, `/api/activity`) and a home page effect that never ran.
+  `ReportModal` was kept on purpose (decision 2 below).
+- Small fixes: the About text matches how For you picks work, a shared collection's tab title is `<name> - NetTrailers`, and the author name on a ranking card uses the room it has.
+
+Still open on 2026-11-30:
 
 - **New accounts private by default (#125, draft).**
   The owner decided on 2026-11-30 that a new account shows nothing publicly until its owner switches sections on (`DEFAULT_PROFILE_VISIBILITY` in `types/profile.ts`).
   Existing accounts keep what they have, because the visibility is saved when a profile is created.
   Merge it only after the owner has run the seed once more against production (the command is under "Blocked on the owner"), so the Picks profile has its saved "everything public" setting; then check `/users/picks` on the live site.
-- Keyboard access and screen reader names (ranking cards, search results, thread image tiles, icon-only buttons, the smaller modals), branch `fix/accessibility-keyboard-labels`.
-- Removal of unused components, hooks, utils, routes and scripts, branch `chore/remove-unused-code`.
+  The live site cannot show whether that run happened; the seed's `--dry-run` can ("Nothing to do" means it did).
+- A local dev server (`next dev` with a file database) did not load community content in the test browser on 2026-11-30, on `main` as well, so browser checks that day were done on the live site.
 
 Found and left for the owner to decide:
 
@@ -71,9 +79,6 @@ Found and left for the owner to decide:
 
 Smaller findings not yet fixed:
 
-- The About text still describes the old recommendation rules and says "Like 5 titles"; the code needs 3.
-- `/shared` has the tab title "Shared Collection | Shared Collection".
-- The author name is cut short on ranking cards at phone width.
 - The privacy page does not say what a public profile shows; that is legal text, so the owner approves the wording.
 - 5 search tests are skipped, and the seed script has no tests.
 - Dependabot's #120 (13 minor updates) is open and waits for its 3 days.
@@ -161,7 +166,7 @@ v1.8.0 is the published release, and the portfolio session (`n8builds-bf`) was t
 The audit fixes above landed after it.
 
 1. Owner: run the seed against production once more, then the agent merges #125 and checks `/users/picks`.
-2. Agent: review and merge the accessibility and unused code pull requests.
+2. Done: the accessibility and unused code pull requests are merged.
 3. Owner: the three decisions under "Audit on 2026-11-30".
 4. Owner: cut the next release when he wants the fixes in the public changelog (the agent cannot run the publishing steps).
 5. Optional for the owner: a look at the signed-in pages (problem 4).

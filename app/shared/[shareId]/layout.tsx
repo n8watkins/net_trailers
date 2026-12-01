@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 
+import { pageTitle } from '@/lib/pageTitles'
 import { requestOrigin } from '@/lib/requestOrigin'
 import { selfFetch } from '@/lib/selfFetch'
 
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const url = `${await requestOrigin()}/shared/${shareId}`
 
     return {
-        title: `${collectionName} | Shared Collection`,
+        title: pageTitle(collectionName),
         description,
         openGraph: {
             title: collectionName,
