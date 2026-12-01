@@ -16,16 +16,12 @@ import {
 
 interface ContentMetadataProps {
     content: Content
-    onDebugClick?: (e: React.MouseEvent) => void
-    showDebugButton?: boolean
     isLoadingEnhancedData?: boolean
     onPersonClick?: () => void
 }
 
 export default function ContentMetadata({
     content,
-    onDebugClick,
-    showDebugButton = false,
     isLoadingEnhancedData = false,
     onPersonClick,
 }: ContentMetadataProps) {
@@ -45,17 +41,6 @@ export default function ContentMetadata({
             >
                 {getTitle(content) || 'No Title Available'}
             </h3>
-
-            {/* Debug Button */}
-            {showDebugButton && onDebugClick && (
-                <button
-                    className="px-3 py-2 sm:px-4 sm:py-2 bg-gray-800/80 hover:bg-gray-700/80 text-white rounded-md text-xs sm:text-sm font-medium transition-colors border border-gray-600/50 hover:border-gray-500"
-                    onClick={onDebugClick}
-                    title="Click to view JSON in modal, Ctrl+Click to open in new tab"
-                >
-                    📊 View API Data
-                </button>
-            )}
 
             {/* Year, Rating, Runtime, Type, TMDB Rating */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm sm:text-base md:text-lg font-medium">

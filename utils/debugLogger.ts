@@ -33,17 +33,6 @@ export function devLog(...args: unknown[]): void {
     }
 }
 
-export function devWarn(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production') {
-        console.warn(...args)
-    }
-}
-
-export function devError(...args: unknown[]): void {
-    // Always log errors, even in production
-    console.error(...args)
-}
-
 /**
  * Auth Logging (sign-in flow, session initialization)
  */
@@ -94,10 +83,6 @@ export function cacheLog(...args: unknown[]): void {
     if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showCacheDebug')) {
         console.log(...args)
     }
-}
-
-export function cacheError(...args: unknown[]): void {
-    console.error('[Cache Error]', ...args)
 }
 
 /**
@@ -183,21 +168,6 @@ export function watchHistoryLog(...args: unknown[]): void {
     }
 }
 
-export function watchHistoryWarn(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showWatchHistoryDebug')) {
-        console.warn(...args)
-    }
-}
-
 export function watchHistoryError(...args: unknown[]): void {
     console.error('[Watch History Error]', ...args)
-}
-
-/**
- * Banner Logging (banner carousel, image loading)
- */
-export function bannerLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showBannerDebug')) {
-        console.log(...args)
-    }
 }
