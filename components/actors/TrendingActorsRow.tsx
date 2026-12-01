@@ -8,7 +8,6 @@ import { useSessionStore } from '../../stores/sessionStore'
 import { useAuthStore } from '../../stores/authStore'
 import { useGuestStore } from '../../stores/guestStore'
 import { SystemRecommendation, SystemRecommendationId } from '../../types/recommendations'
-import { uiLog } from '../../utils/debugLogger'
 import SystemRecommendationEditorModal from '../modals/SystemRecommendationEditorModal'
 import {
     generateSystemRecommendationName,
@@ -123,7 +122,6 @@ export default function TrendingActorsRow({
     const loadMoreActors = useCallback(async () => {
         if (isLoadingRef.current || !hasMoreRef.current) return
 
-        uiLog('[Trending Actors] Loading more actors, page:', currentPage + 1)
         setIsLoadingMore(true)
         isLoadingRef.current = true
 
@@ -234,7 +232,6 @@ export default function TrendingActorsRow({
 
         // Load more when 50% scrolled OR less than 600px remaining (earlier threshold)
         if (scrollPercentage > 0.5 || remainingScroll < 600) {
-            uiLog('[Trending Actors] Threshold reached, loading more')
             loadMoreActors()
         }
     }, [loadMoreActors])

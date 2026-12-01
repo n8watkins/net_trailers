@@ -1,27 +1,8 @@
 /**
- * Logging utilities that respect debug settings
- * The per-area logs (auth, session, cache and so on) print only in development, and only after
- * the matching flag is set to true in the `debugSettings` localStorage entry (there is no panel for it)
+ * Logging utilities
+ * `devLog` prints in development. The `*Error` and `*Warn` helpers print always.
+ * The API helpers print only on the server, in development, with DEBUG_API=true.
  */
-
-// Get debug settings from localStorage
-function getDebugSettings() {
-    if (typeof window === 'undefined') return null
-
-    try {
-        const settings = localStorage.getItem('debugSettings')
-        if (!settings) return null
-        return JSON.parse(settings)
-    } catch {
-        return null
-    }
-}
-
-// Check if a specific debug setting is enabled
-function isDebugEnabled(setting: string): boolean {
-    const settings = getDebugSettings()
-    return settings?.[setting] === true
-}
 
 /**
  * General-Purpose Dev Logging
@@ -36,12 +17,6 @@ export function devLog(...args: unknown[]): void {
 /**
  * Auth Logging (sign-in flow, session initialization)
  */
-export function authLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showAuthDebug')) {
-        console.log(...args)
-    }
-}
-
 export function authError(...args: unknown[]): void {
     console.error('[Auth Error]', ...args)
 }
@@ -53,12 +28,6 @@ export function authWarn(...args: unknown[]): void {
 /**
  * Session Logging (session management, switching, sync)
  */
-export function sessionLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showSessionDebug')) {
-        console.log(...args)
-    }
-}
-
 export function sessionError(...args: unknown[]): void {
     console.error('[Session Error]', ...args)
 }
@@ -66,79 +35,18 @@ export function sessionError(...args: unknown[]): void {
 /**
  * Guest Logging (guest storage, guest store operations)
  */
-export function guestLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showGuestDebug')) {
-        console.log(...args)
-    }
-}
-
 export function guestError(...args: unknown[]): void {
     console.error('[Guest Error]', ...args)
-}
-
-/**
- * Cache Logging (cache store operations, sessionStorage)
- */
-export function cacheLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showCacheDebug')) {
-        console.log(...args)
-    }
-}
-
-/**
- * UI Interaction Logging (infinite scroll, modals, dropdowns, etc.)
- * Useful for debugging user interactions and UI behavior
- */
-export function uiLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showUIDebug')) {
-        console.log(...args)
-    }
-}
-
-export function uiWarn(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showUIDebug')) {
-        console.warn(...args)
-    }
-}
-
-/**
- * Tracking Logging (interaction tracking, analytics, recommendations)
- */
-export function trackingLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showTrackingDebug')) {
-        console.log(...args)
-    }
-}
-
-/**
- * Notification Logging (notifications, toasts)
- */
-export function notificationLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showNotificationDebug')) {
-        console.log(...args)
-    }
-}
-
-export function notificationWarn(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showNotificationDebug')) {
-        console.warn(...args)
-    }
 }
 
 /**
  * API & Server-side Logging (API routes, server errors, TMDB calls)
  * Useful for debugging API routes, server-side operations, and external API calls
  *
- * Server-side: Uses DEBUG_API env var (set DEBUG_API=true in .env.local)
- * Client-side: Uses localStorage debug settings
+ * Server-side only: set DEBUG_API=true in .env.local
  */
 function isApiDebugEnabled(): boolean {
-    // Server-side: check environment variable
-    if (typeof window === 'undefined') {
-        return process.env.DEBUG_API === 'true'
-    }
-    // Client-side: check localStorage settings
-    return isDebugEnabled('showApiDebug')
+    return typeof window === 'undefined' && process.env.DEBUG_API === 'true'
 }
 
 export function apiLog(...args: unknown[]): void {
@@ -162,12 +70,6 @@ export function apiError(...args: unknown[]): void {
 /**
  * Watch History Logging (watch history tracking, sync)
  */
-export function watchHistoryLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showWatchHistoryDebug')) {
-        console.log(...args)
-    }
-}
-
 export function watchHistoryError(...args: unknown[]): void {
     console.error('[Watch History Error]', ...args)
 }

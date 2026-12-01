@@ -373,8 +373,8 @@ export default function SmartSearchActions({
                     disabled={isCreating || results.length === 0}
                     className="
                         flex items-center gap-2 px-8 py-3 rounded-lg
-                        bg-blue-600 text-white font-semibold text-base
-                        hover:bg-blue-700
+                        bg-brand-500 text-white font-semibold text-base
+                        hover:bg-brand-400
                         disabled:opacity-50 disabled:cursor-not-allowed
                         transition-all duration-200
                     "

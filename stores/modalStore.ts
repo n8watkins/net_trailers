@@ -1,7 +1,6 @@
 import { create } from 'zustand'
-import { Content, getTitle, TrendingPerson } from '../typings'
+import { Content, TrendingPerson } from '../typings'
 import { startTransition } from 'react'
-import { uiLog } from '../utils/debugLogger'
 
 // Modal types
 export interface ModalContent {
@@ -231,7 +230,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     },
                 },
             })
-            uiLog('🎬 [ModalStore] Modal opened:', getTitle(content))
         })
     },
 
@@ -246,7 +244,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     content: null,
                 },
             })
-            uiLog('❌ [ModalStore] Modal closed')
         })
     },
 
@@ -290,10 +287,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     mode: mode || 'add',
                 },
             })
-            uiLog('📋 [ModalStore] List modal opened:', {
-                contentTitle: content ? getTitle(content) : 'No content',
-                mode: mode || 'add',
-            })
         })
     },
 
@@ -306,7 +299,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     mode: undefined,
                 },
             })
-            uiLog('❌ [ModalStore] List modal closed')
         })
     },
 
@@ -329,10 +321,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     editingRowId: editingRowId || null,
                 },
             })
-            uiLog('📊 [ModalStore] Collection modal opened:', {
-                mode,
-                editingRowId: editingRowId || 'none',
-            })
         })
     },
 
@@ -345,7 +333,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     editingRowId: null,
                 },
             })
-            uiLog('❌ [ModalStore] Collection modal closed')
         })
     },
 
@@ -358,7 +345,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     mode,
                 },
             })
-            uiLog('✅ [ModalStore] Auth modal opened:', mode)
         })
     },
 
@@ -370,7 +356,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     mode: 'signin',
                 },
             })
-            uiLog('❌ [ModalStore] Auth modal closed')
         })
     },
 
@@ -392,7 +377,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     pageType,
                 },
             })
-            uiLog('📊 [ModalStore] Home row editor modal opened:', pageType)
         })
     },
 
@@ -404,7 +388,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     pageType: 'home',
                 },
             })
-            uiLog('❌ [ModalStore] Home row editor modal closed')
         })
     },
 
@@ -427,12 +410,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     color,
                 },
             })
-            uiLog('📋 [ModalStore] Collection creator modal opened:', {
-                name,
-                contentCount: content.length,
-                emoji,
-                color,
-            })
         })
     },
 
@@ -446,7 +423,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     mediaType: 'all',
                 },
             })
-            uiLog('❌ [ModalStore] Collection creator modal closed')
         })
     },
 
@@ -487,7 +463,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     isOpen: true,
                 },
             })
-            uiLog('🎯 [ModalStore] Collection mode selection modal opened')
         })
     },
 
@@ -498,7 +473,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     isOpen: false,
                 },
             })
-            uiLog('❌ [ModalStore] Collection mode selection modal closed')
         })
     },
 
@@ -510,7 +484,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     isOpen: true,
                 },
             })
-            uiLog('🎯 [ModalStore] Collection builder modal opened')
         })
     },
 
@@ -521,7 +494,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     isOpen: false,
                 },
             })
-            uiLog('❌ [ModalStore] Collection builder modal closed')
         })
     },
 
@@ -534,7 +506,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     actor,
                 },
             })
-            uiLog('🎭 [ModalStore] Actor content modal opened:', actor.name)
         })
     },
 
@@ -546,7 +517,6 @@ export const useModalStore = create<ModalStore>((set, get) => ({
                     actor: null,
                 },
             })
-            uiLog('❌ [ModalStore] Actor content modal closed')
         })
     },
 }))

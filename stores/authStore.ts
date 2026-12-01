@@ -1,6 +1,6 @@
 import { createUserStore, UserState, UserActions } from './createUserStore'
 import { ApiStorageAdapter } from '../services/apiStorageAdapter'
-import { authLog, authError, authWarn } from '../utils/debugLogger'
+import { authError, authWarn } from '../utils/debugLogger'
 
 // Export types for backward compatibility
 export interface AuthState extends Omit<UserState, 'guestId'> {
@@ -18,17 +18,12 @@ export interface AuthActions extends Omit<
 export type AuthStore = AuthState & AuthActions
 
 // Create the auth store using the factory with the Turso API adapter
-const adapter = new ApiStorageAdapter({
-    log: authLog,
-    error: authError,
-    warn: authWarn,
-})
+const adapter = new ApiStorageAdapter()
 
 // Export the raw store from the factory - it's already a properly typed Zustand store
 export const useAuthStore = createUserStore({
     adapter,
     logger: {
-        log: authLog,
         error: authError,
         warn: authWarn,
     },

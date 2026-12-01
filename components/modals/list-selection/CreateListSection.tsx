@@ -28,7 +28,7 @@ function CreateListSection({
             ) : (
                 <button
                     onClick={onNewCollection}
-                    className="w-full flex items-center justify-center gap-2 p-3 bg-blue-600 hover:bg-blue-700 rounded-lg transition-all duration-200"
+                    className="w-full flex items-center justify-center gap-2 p-3 bg-brand-500 hover:bg-brand-400 rounded-lg transition-all duration-200"
                 >
                     <PlusIcon className="w-5 h-5 text-white" />
                     <RectangleStackIcon className="w-5 h-5 text-white" />

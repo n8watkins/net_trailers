@@ -13,7 +13,7 @@ import { create } from 'zustand'
 import type { WatchHistoryStore, WatchHistoryEntry } from '../types/watchHistory'
 import type { Content } from '../typings'
 import { authenticatedFetch } from '../lib/authenticatedFetch'
-import { watchHistoryLog, watchHistoryError } from '../utils/debugLogger'
+import { watchHistoryError } from '../utils/debugLogger'
 
 // Manual localStorage helpers for guest sessions only
 // We don't use Zustand persist because it can't conditionally persist based on session type
@@ -156,12 +156,6 @@ export const useWatchHistoryStore = create<WatchHistoryStore>()((set, get) => ({
         sessionType: 'guest' | 'authenticated',
         sessionId: string
     ) => {
-        watchHistoryLog(
-            '[Watch History Store] Clearing history with persistence for',
-            sessionType,
-            sessionId
-        )
-
         try {
             // Clear local state first
             set({ history: [], lastSyncedAt: null, syncError: null })
@@ -169,10 +163,8 @@ export const useWatchHistoryStore = create<WatchHistoryStore>()((set, get) => ({
             // Persist deletion based on session type
             if (sessionType === 'authenticated') {
                 await apiClearHistory()
-                watchHistoryLog('[Watch History Store] Deleted from Turso via API')
             } else {
                 clearGuestHistory(sessionId)
-                watchHistoryLog('[Watch History Store] Deleted from localStorage')
             }
         } catch (error) {
             watchHistoryError('[Watch History Store] Failed to clear history:', error)
@@ -195,14 +187,10 @@ export const useWatchHistoryStore = create<WatchHistoryStore>()((set, get) => ({
         // Now loads from /api/watch-history (Turso) instead of the old Firestore.
         if (!userId) return
 
-        watchHistoryLog('[Watch History Store] Loading from API for user:', userId)
-
         try {
             set({ isLoading: true, syncError: null })
 
             const history = await apiLoadHistory()
-
-            watchHistoryLog('[Watch History Store] Loaded from API:', history.length, 'entries')
 
             set({
                 history,

@@ -49,11 +49,9 @@ export interface StorageAdapter {
 
 /**
  * Logger interface for storage adapters
- * Allows each adapter to use its own logger (authLog, guestLog)
+ * Lets the user store report problems through the logger of its own area
  */
 export interface StorageLogger {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    log: (...args: any[]) => void
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     error: (...args: any[]) => void
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

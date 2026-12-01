@@ -4,7 +4,6 @@
  * Manages notification state with polling sync with the server
  */
 
-import { notificationLog, notificationWarn } from '../utils/debugLogger'
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { Notification, NotificationStats } from '../types/notifications'
@@ -24,18 +23,9 @@ const GUEST_ID_PREFIX = 'guest_'
 const isGuestUserId = (userId?: string | null): boolean =>
     Boolean(userId && userId.startsWith(GUEST_ID_PREFIX))
 
-function ensureAuthUser(userId: string | null | undefined, action: string): userId is string {
-    if (!userId) {
-        notificationWarn(`Cannot ${action}: No user ID`)
-        return false
-    }
-
-    if (isGuestUserId(userId)) {
-        notificationWarn(`Cannot ${action}: Guest sessions use local notifications only`)
-        return false
-    }
-
-    return true
+// Guest sessions use local notifications only, so they never reach the server
+function ensureAuthUser(userId: string | null | undefined): userId is string {
+    return Boolean(userId) && !isGuestUserId(userId)
 }
 
 interface NotificationState {
@@ -85,11 +75,7 @@ export const useNotificationStore = create<NotificationState>()(
 
             // Load all notifications
             loadNotifications: async (userId: string | null) => {
-                notificationLog(
-                    '[Notifications] Loading all notifications for user:',
-                    userId?.slice(0, 8)
-                )
-                if (!ensureAuthUser(userId, 'load notifications')) {
+                if (!ensureAuthUser(userId)) {
                     set({
                         notifications: [],
                         unreadCount: 0,
@@ -117,13 +103,6 @@ export const useNotificationStore = create<NotificationState>()(
 
                     const unreadCount = notifications.filter((n) => !n.isRead).length
 
-                    notificationLog(
-                        '[Notifications] Loaded:',
-                        notifications.length,
-                        'total,',
-                        unreadCount,
-                        'unread'
-                    )
                     set({
                         notifications,
                         unreadCount,
@@ -141,7 +120,7 @@ export const useNotificationStore = create<NotificationState>()(
 
             // Load only unread notifications
             loadUnreadNotifications: async (userId: string | null) => {
-                if (!ensureAuthUser(userId, 'load unread notifications')) {
+                if (!ensureAuthUser(userId)) {
                     set({
                         notifications: [],
                         unreadCount: 0,
@@ -177,7 +156,7 @@ export const useNotificationStore = create<NotificationState>()(
 
             // Load notification statistics
             loadStats: async (userId: string | null) => {
-                if (!ensureAuthUser(userId, 'load notification stats')) {
+                if (!ensureAuthUser(userId)) {
                     set({ stats: null })
                     return
                 }
@@ -192,14 +171,12 @@ export const useNotificationStore = create<NotificationState>()(
 
             // Mark a notification as read
             markNotificationAsRead: async (userId: string | null, notificationId: string) => {
-                notificationLog('[Notifications] Marking as read:', notificationId)
-                if (!ensureAuthUser(userId, 'mark notification as read')) {
+                if (!ensureAuthUser(userId)) {
                     return
                 }
 
                 try {
                     await markAsRead(userId, notificationId)
-                    notificationLog('[Notifications] Marked as read successfully')
 
                     // Update local state
                     set((state) => ({
@@ -221,7 +198,7 @@ export const useNotificationStore = create<NotificationState>()(
 
             // Mark all notifications as read
             markAllNotificationsAsRead: async (userId: string | null) => {
-                if (!ensureAuthUser(userId, 'mark all notifications as read')) {
+                if (!ensureAuthUser(userId)) {
                     return
                 }
 
@@ -250,7 +227,7 @@ export const useNotificationStore = create<NotificationState>()(
 
             // Delete a notification
             deleteNotification: async (userId: string | null, notificationId: string) => {
-                if (!ensureAuthUser(userId, 'delete notification')) {
+                if (!ensureAuthUser(userId)) {
                     return
                 }
 
@@ -286,7 +263,7 @@ export const useNotificationStore = create<NotificationState>()(
 
             // Delete all notifications
             deleteAllNotifications: async (userId: string | null) => {
-                if (!ensureAuthUser(userId, 'delete all notifications')) {
+                if (!ensureAuthUser(userId)) {
                     return
                 }
 
@@ -383,18 +360,13 @@ export const useNotificationStore = create<NotificationState>()(
 
             // Subscribe to real-time updates
             subscribe: (userId: string | null) => {
-                notificationLog(
-                    '[Notifications] Subscribing to real-time updates for user:',
-                    userId?.slice(0, 8)
-                )
-                if (!ensureAuthUser(userId, 'subscribe to notifications')) {
+                if (!ensureAuthUser(userId)) {
                     return
                 }
 
                 // Unsubscribe from previous subscription if exists
                 const currentUnsubscribe = get().unsubscribe
                 if (currentUnsubscribe) {
-                    notificationLog('[Notifications] Cleaning up previous subscription')
                     currentUnsubscribe()
                 }
 
@@ -411,13 +383,6 @@ export const useNotificationStore = create<NotificationState>()(
                     })
 
                     const unreadCount = uniqueNotifications.filter((n) => !n.isRead).length
-                    notificationLog(
-                        '[Notifications] Real-time update received:',
-                        uniqueNotifications.length,
-                        'notifications,',
-                        unreadCount,
-                        'unread'
-                    )
 
                     set({
                         notifications: uniqueNotifications,
@@ -426,7 +391,6 @@ export const useNotificationStore = create<NotificationState>()(
                     })
                 })
 
-                notificationLog('[Notifications] Subscription established')
                 set({ unsubscribe })
             },
 
@@ -434,7 +398,6 @@ export const useNotificationStore = create<NotificationState>()(
             unsubscribeFromNotifications: () => {
                 const unsubscribe = get().unsubscribe
                 if (unsubscribe) {
-                    notificationLog('[Notifications] Unsubscribing from real-time updates')
                     unsubscribe()
                     set({ unsubscribe: null })
                 }

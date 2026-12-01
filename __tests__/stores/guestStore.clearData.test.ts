@@ -42,7 +42,6 @@ jest.mock('../../services/guestStorageService', () => ({
 
 // Mock debugLogger to prevent console noise
 jest.mock('../../utils/debugLogger', () => ({
-    guestLog: jest.fn(),
     guestError: jest.fn(),
 }))
 

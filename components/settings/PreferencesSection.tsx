@@ -102,7 +102,7 @@ const PreferencesControls = React.memo<PreferencesControlsProps>(
                                     {!hasPIN ? (
                                         <button
                                             onClick={onSetupPIN}
-                                            className="flex items-center gap-2 px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
+                                            className="flex items-center gap-2 px-4 py-2 rounded-md bg-brand-500 text-white text-sm font-medium hover:bg-brand-400 transition"
                                         >
                                             <LockClosedIcon className="h-4 w-4" />
                                             Set Up PIN Protection

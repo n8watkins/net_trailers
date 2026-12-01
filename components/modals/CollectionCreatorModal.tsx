@@ -1216,7 +1216,7 @@ export default function CollectionCreatorModal() {
                             <button
                                 onClick={handleCreate}
                                 disabled={!collectionCreatorModal.name.trim() || isCreating}
-                                className="flex items-center justify-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-lg font-semibold transition-all duration-200 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex items-center justify-center gap-2 px-8 py-3 bg-brand-500 text-white rounded-lg font-semibold transition-all duration-200 hover:bg-brand-400 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {isCreating ? 'Creating...' : 'Create Collection'}
                             </button>
@@ -1296,7 +1296,7 @@ export default function CollectionCreatorModal() {
                                 <div className="flex items-center justify-center">
                                     <button
                                         onClick={() => setShowGenreModal(false)}
-                                        className="px-16 py-2.5 bg-blue-600 text-white rounded-lg font-medium transition-all duration-200 hover:bg-blue-700"
+                                        className="px-16 py-2.5 bg-brand-500 text-white rounded-lg font-medium transition-all duration-200 hover:bg-brand-400"
                                     >
                                         Done
                                     </button>

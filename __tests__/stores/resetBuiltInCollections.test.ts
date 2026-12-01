@@ -12,7 +12,6 @@ import { useGuestStore } from '../../stores/guestStore'
 import type { UserList } from '../../types/collections'
 
 jest.mock('../../utils/debugLogger', () => ({
-    guestLog: jest.fn(),
     guestError: jest.fn(),
 }))
 

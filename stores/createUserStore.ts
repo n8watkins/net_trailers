@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { Content, getTitle } from '../typings'
+import { Content } from '../typings'
 import { UserList, UpdateListRequest, CreateListRequest } from '../types/collections'
 import { UserListsService } from '../services/userListsService'
 import { SaveResult, StorageAdapter, StorageLogger } from '../services/storageAdapter'
@@ -320,7 +320,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 votedContent: state.votedContent ?? [],
                 myRatings: state.myRatings ?? [],
             })
-            logger.log(`✅ [${trackingContext}] Saved to ${adapter.name}`)
             if (result) applySaveResult?.(result)
             return result
         } catch (error) {
@@ -353,13 +352,7 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 const isAlreadyInWatchlist = state.defaultWatchlist.some(
                     (item) => item.id === content.id
                 )
-                if (isAlreadyInWatchlist) {
-                    logger.log(
-                        `⚠️ [${trackingContext}] Item already in watchlist:`,
-                        getTitle(content)
-                    )
-                    return
-                }
+                if (isAlreadyInWatchlist) return
 
                 if (adapter.isAsync) set({ syncStatus: 'syncing' })
 
@@ -376,12 +369,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`✅ [${trackingContext}] Added to watchlist:`, {
-                    title: getTitle(content),
-                    contentId: content.id,
-                    newWatchlistCount: newWatchlist.length,
-                })
             },
 
             removeFromWatchlist: async (contentId: number) => {
@@ -401,8 +388,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`🗑️ [${trackingContext}] Removed from watchlist:`, contentId)
             },
 
             addLikedMovie: async (content: Content) => {
@@ -413,28 +398,20 @@ export function createUserStore(options: CreateUserStoreOptions) {
                     state.myRatings.some(
                         (rating) => rating.content.id === content.id && rating.rating === 'like'
                     ) || state.likedMovies.some((m) => m.id === content.id)
-                if (alreadyLiked) {
-                    logger.log(`⚠️ [${trackingContext}] Movie already liked:`, getTitle(content))
-                    return
-                }
+                if (alreadyLiked) return
 
                 await get().rateContent(content, 'like')
-                logger.log(`👍 [${trackingContext}] Added to liked:`, getTitle(content))
             },
 
             removeLikedMovie: async (contentId: number) => {
                 await get().removeRating(contentId)
-                logger.log(`🗑️ [${trackingContext}] Removed from liked:`, contentId)
             },
 
             // Hiding is separate from rating: a liked title can be hidden from
             // recommendations and stays liked. (Disliking still hides, see rateContent.)
             addHiddenMovie: async (content: Content) => {
                 const state = get()
-                if (state.hiddenMovies.some((m) => m.id === content.id)) {
-                    logger.log(`⚠️ [${trackingContext}] Movie already hidden:`, getTitle(content))
-                    return
-                }
+                if (state.hiddenMovies.some((m) => m.id === content.id)) return
                 if (adapter.isAsync) set({ syncStatus: 'syncing' })
                 set({
                     hiddenMovies: [...state.hiddenMovies, content],
@@ -446,7 +423,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-                logger.log(`🙈 [${trackingContext}] Added to hidden:`, getTitle(content))
             },
 
             removeHiddenMovie: async (contentId: number) => {
@@ -470,7 +446,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                         if (adapter.isAsync) set({ syncStatus: 'offline' })
                     }
                 }
-                logger.log(`🗑️ [${trackingContext}] Removed from hidden:`, contentId)
             },
 
             // New unified rating actions
@@ -531,11 +506,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`⭐ [${trackingContext}] Rated content:`, {
-                    title: getTitle(content),
-                    rating,
-                })
             },
 
             removeRating: async (contentId: number) => {
@@ -567,8 +537,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`🗑️ [${trackingContext}] Removed rating for:`, contentId)
             },
 
             getRating: (contentId: number) => {
@@ -609,7 +577,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
 
-                logger.log(`📋 [${trackingContext}] Created list:`, request.name, newList.id)
                 return newList.id
             },
 
@@ -631,11 +598,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`📝 [${trackingContext}] Added to list:`, {
-                    listId,
-                    content: getTitle(content),
-                })
             },
 
             removeFromList: async (listId: string, contentId: number) => {
@@ -656,8 +618,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`🗑️ [${trackingContext}] Removed from list:`, { listId, contentId })
             },
 
             updateList: async (
@@ -706,13 +666,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                         if (adapter.isAsync) set({ syncStatus: 'offline' })
                     }
 
-                    logger.log(
-                        `✏️ [${trackingContext}] Updated system recommendation via updateList:`,
-                        {
-                            listId,
-                            updates,
-                        }
-                    )
                     return
                 }
 
@@ -733,8 +686,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`✏️ [${trackingContext}] Updated list:`, { listId, updates })
             },
 
             deleteList: async (listId: string) => {
@@ -755,8 +706,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`🗑️ [${trackingContext}] Deleted list:`, listId)
             },
 
             resetBuiltInCollections: async () => {
@@ -780,16 +729,12 @@ export function createUserStore(options: CreateUserStoreOptions) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                     throw error
                 }
-
-                logger.log(`↩️ [${trackingContext}] Reset built-in collections`)
             },
 
             updatePreferences: async (prefs: Partial<UserState>) => {
                 // Guest-specific: Block child safety mode changes
                 if (enableGuestFeatures && 'childSafetyMode' in prefs) {
-                    logger.log(
-                        `⚠️ [${trackingContext}] Blocked childSafetyMode update - guests cannot change this setting`
-                    )
+                    // Guests cannot change this setting
                     const { childSafetyMode: _childSafetyMode, ...allowedPrefs } = prefs
                     if (Object.keys(allowedPrefs).length === 0) return
                     prefs = allowedPrefs
@@ -810,9 +755,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                         // Import cache store dynamically to avoid circular dependency
                         import('./cacheStore').then(({ useCacheStore }) => {
                             useCacheStore.getState().clearCache()
-                            logger.log(
-                                `🧹 [${trackingContext}] Cache cleared due to childSafetyMode change: ${currentChildSafetyMode} → ${newChildSafetyMode}`
-                            )
                         })
                     }
                 }
@@ -830,13 +772,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 try {
                     await saveToStorage(state, 'updatePreferences')
                     if (adapter.isAsync) set({ syncStatus: 'synced' })
-                    logger.log(`✅ [${trackingContext}] Preferences saved:`, {
-                        autoMute: state.autoMute,
-                        defaultVolume: state.defaultVolume,
-                        childSafetyMode: state.childSafetyMode,
-                        improveRecommendations: state.improveRecommendations,
-                        showRecommendations: state.showRecommendations,
-                    })
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                     logger.error(`❌ [${trackingContext}] Failed to save preferences:`, _error)
@@ -872,11 +807,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`✏️ [${trackingContext}] Updated system recommendation:`, {
-                    id,
-                    updates,
-                })
             },
 
             reorderSystemRecommendations: async (orderedIds: string[]) => {
@@ -913,8 +843,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                 } catch (_error) {
                     if (adapter.isAsync) set({ syncStatus: 'offline' })
                 }
-
-                logger.log(`🔄 [${trackingContext}] Reordered system recommendations:`, orderedIds)
             },
 
             ...(enableServerSync && {
@@ -932,7 +860,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                     // Run the sync directly (sync manager deduplication removed with Firebase)
                     const runSync = async () => {
                         try {
-                            logger.log(`🔄 [${trackingContext}] Executing sync for user: ${userId}`)
                             set({ syncStatus: 'syncing', userId })
 
                             const serverData = await adapter.load(userId)
@@ -962,9 +889,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
 
                             // Seed default collections for new users
                             if (needsDefaultCollections(normalizedCollections)) {
-                                logger.log(
-                                    `🌱 [${trackingContext}] Seeding default collections for new user: ${userId}`
-                                )
                                 normalizedCollections = createDefaultCollectionsForUser()
                                 needsSeedSave = true
                             }
@@ -975,15 +899,10 @@ export function createUserStore(options: CreateUserStoreOptions) {
                             )
                             // Check if we added new recommendations
                             const existingCount = (serverData.systemRecommendations || []).length
-                            if (systemRecommendations.length !== existingCount) {
-                                logger.log(
-                                    `🌱 [${trackingContext}] Updated system recommendations (${existingCount} -> ${systemRecommendations.length}) for user: ${userId}`
-                                )
-                                needsSeedSave = true
-                            } else if (existingCount === 0) {
-                                logger.log(
-                                    `🌱 [${trackingContext}] Seeding default system recommendations for new user: ${userId}`
-                                )
+                            if (
+                                systemRecommendations.length !== existingCount ||
+                                existingCount === 0
+                            ) {
                                 needsSeedSave = true
                             }
 
@@ -1018,9 +937,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
 
                             // Persist seeded defaults to the server so they survive refresh
                             if (needsSeedSave) {
-                                logger.log(
-                                    `💾 [${trackingContext}] Saving seeded defaults to the server for user: ${userId}`
-                                )
                                 try {
                                     await saveToStorage(get(), 'seedDefaults')
                                 } catch (saveError) {
@@ -1032,9 +948,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                                 }
                             }
 
-                            logger.log(
-                                `✅ [${trackingContext}] Successfully synced for user ${userId}`
-                            )
                             return serverData
                         } catch (error) {
                             logger.error(`❌ [${trackingContext}] Failed to sync:`, error)
@@ -1071,9 +984,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
 
                     // Seed default collections for new guest users
                     if (needsDefaultCollections(normalizedCollections)) {
-                        logger.log(
-                            `🌱 [${trackingContext}] Seeding default collections for new guest: ${guestId}`
-                        )
                         normalizedCollections = createDefaultCollectionsForUser()
                         needsSeedSave = true
                     }
@@ -1084,15 +994,7 @@ export function createUserStore(options: CreateUserStoreOptions) {
                     )
                     // Check if we added new recommendations
                     const existingCount = (loadedData.systemRecommendations || []).length
-                    if (systemRecommendations.length !== existingCount) {
-                        logger.log(
-                            `🌱 [${trackingContext}] Updated system recommendations (${existingCount} -> ${systemRecommendations.length}) for guest: ${guestId}`
-                        )
-                        needsSeedSave = true
-                    } else if (existingCount === 0) {
-                        logger.log(
-                            `🌱 [${trackingContext}] Seeding default system recommendations for new guest: ${guestId}`
-                        )
+                    if (systemRecommendations.length !== existingCount || existingCount === 0) {
                         needsSeedSave = true
                     }
 
@@ -1125,9 +1027,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
 
                     // Persist seeded defaults to localStorage so they survive refresh
                     if (needsSeedSave) {
-                        logger.log(
-                            `💾 [${trackingContext}] Saving seeded defaults to localStorage for guest: ${guestId}`
-                        )
                         try {
                             await saveToStorage(get(), 'seedDefaults')
                         } catch (saveError) {
@@ -1137,11 +1036,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                             )
                         }
                     }
-
-                    logger.log(`🔄 [${trackingContext}] Synced from localStorage:`, {
-                        guestId,
-                        watchlistCount: loadedData.defaultWatchlist.length,
-                    })
                 },
                 clearAllData: () => {
                     const state = get()
@@ -1156,15 +1050,11 @@ export function createUserStore(options: CreateUserStoreOptions) {
                         [idField]: preservedId,
                         lastActive: typeof window !== 'undefined' ? Date.now() : 0,
                     })
-                    logger.log(`🧹 [${trackingContext}] Cleared all data, preserved ${idField}`)
                 },
             }),
 
             clearLocalCache: () => {
-                const state = get()
-                const id = state[idField]
                 set(getDefaultState())
-                logger.log(`🧹 [${trackingContext}] Cleared local cache for ${idField} ${id}`)
             },
 
             loadData: (data: UserState) => {
@@ -1183,15 +1073,6 @@ export function createUserStore(options: CreateUserStoreOptions) {
                     notifications: data.notifications ?? cloneDefaultNotifications(),
                     lastActive: typeof window !== 'undefined' ? Date.now() : 0,
                 })
-                logger.log(
-                    `📥 [${trackingContext}] Loaded data for ${idField} ${data[idField] || 'unknown'}:`,
-                    {
-                        watchlistCount: data.defaultWatchlist.length,
-                        likedCount: data.likedMovies.length,
-                        hiddenCount: data.hiddenMovies.length,
-                        listsCount: data.userCreatedWatchlists.length,
-                    }
-                )
             },
         }
     })

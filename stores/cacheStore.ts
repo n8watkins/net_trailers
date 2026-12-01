@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { cacheLog } from '../utils/debugLogger'
 
 export interface CacheStatus {
     cacheHits: number
@@ -31,7 +30,6 @@ export const useCacheStore = create<CacheStore>((set) => ({
                 cacheHits: state.cacheStatus.cacheHits + 1,
             },
         }))
-        cacheLog('✅ [CacheStore] Cache hit recorded')
     },
 
     recordCacheMiss: () => {
@@ -41,7 +39,6 @@ export const useCacheStore = create<CacheStore>((set) => ({
                 cacheMisses: state.cacheStatus.cacheMisses + 1,
             },
         }))
-        cacheLog('❌ [CacheStore] Cache miss recorded')
     },
 
     clearCache: () => {
@@ -51,6 +48,5 @@ export const useCacheStore = create<CacheStore>((set) => ({
                 cacheMisses: 0,
             },
         })
-        cacheLog('🧹 [CacheStore] Cache cleared')
     },
 }))

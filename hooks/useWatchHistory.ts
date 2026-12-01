@@ -18,7 +18,7 @@ import { useSessionStore } from '../stores/sessionStore'
 import { authenticatedFetch } from '../lib/authenticatedFetch'
 import useAuth from './useAuth'
 import type { Content } from '../typings'
-import { watchHistoryLog, watchHistoryError } from '../utils/debugLogger'
+import { watchHistoryError } from '../utils/debugLogger'
 
 export function useWatchHistory() {
     const sessionType = useSessionStore((state) => state.sessionType)
@@ -70,10 +70,6 @@ export function useWatchHistory() {
             prevSession.type !== sessionType || prevSession.id !== currentSessionTypeId
 
         if (sessionChanged) {
-            watchHistoryLog(
-                `[Watch History] Session transition: ${prevSession.type}(${prevSession.id}) -> ${sessionType}(${currentSessionTypeId})`
-            )
-
             if (sessionType === 'guest' || sessionType === 'authenticated') {
                 switchSession(sessionType, currentSessionTypeId).catch((error) => {
                     watchHistoryError('[Watch History] Failed to switch session:', error)
@@ -90,7 +86,6 @@ export function useWatchHistory() {
         ) {
             // Authenticated user with a valid session but store hasn't loaded their data yet.
             // The Auth.js session cookie is already present (no need to wait for an auth SDK).
-            watchHistoryLog('[Watch History] Loading authenticated user data from API')
             loadFromServer(userId).catch((error) => {
                 watchHistoryError('[Watch History] Failed to load from API:', error)
             })

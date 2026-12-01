@@ -4,7 +4,6 @@ import { genreHeading, genreName as getGenreName } from '../../../../lib/genreTi
 import { useState, useEffect, useCallback, useRef, useMemo, Suspense } from 'react'
 import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import Header from '../../../../components/layout/Header'
-import Modal from '../../../../components/modals/Modal'
 import ContentCard from '../../../../components/common/ContentCard'
 import ContentGrid from '../../../../components/common/ContentGrid'
 import PageLoader from '../../../../components/common/PageLoader'
@@ -327,8 +326,6 @@ function GenrePageContent() {
                     )}
                 </div>
             </main>
-
-            <Modal />
         </div>
     )
 }

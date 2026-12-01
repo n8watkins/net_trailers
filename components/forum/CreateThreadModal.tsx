@@ -235,7 +235,7 @@ export function CreateThreadModal({ isOpen, onClose, onCreate }: CreateThreadMod
                         <button
                             type="submit"
                             disabled={isSubmitting || !title.trim() || !content.trim()}
-                            className="flex-1 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="flex-1 px-6 py-3 bg-brand-500 hover:bg-brand-400 text-white font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isSubmitting ? 'Creating...' : 'Create Thread'}
                         </button>
