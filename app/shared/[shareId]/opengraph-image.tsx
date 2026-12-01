@@ -70,7 +70,7 @@ export default async function Image({ params }: Props) {
             >
                 <div
                     style={{
-                        background: 'rgba(37, 99, 235, 0.2)',
+                        background: 'rgba(229, 9, 20, 0.15)', // brand-500
                         borderRadius: '50%',
                         padding: '20px',
                         display: 'flex',
@@ -81,7 +81,7 @@ export default async function Image({ params }: Props) {
                         height="60"
                         viewBox="0 0 24 24"
                         fill="none"
-                        stroke="#3b82f6"
+                        stroke="#ff5a61"
                         strokeWidth="2"
                     >
                         <path d="M13.544 10.456a4.368 4.368 0 0 0-6.176 0l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177L12 18.177" />
@@ -123,7 +123,9 @@ export default async function Image({ params }: Props) {
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>🎬</span>
-                    <span>{itemCount} items</span>
+                    <span>
+                        {itemCount} {itemCount === 1 ? 'title' : 'titles'}
+                    </span>
                 </div>
             </div>
 
@@ -131,7 +133,7 @@ export default async function Image({ params }: Props) {
             <div
                 style={{
                     fontSize: '20px',
-                    color: '#3b82f6',
+                    color: '#ff5a61', // brand-400
                     marginTop: '30px',
                 }}
             >
