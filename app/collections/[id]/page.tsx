@@ -11,8 +11,11 @@ import {
     Cog6ToothIcon,
     ChevronDownIcon,
     TrashIcon,
+    LinkIcon,
 } from '@heroicons/react/24/solid'
 import { XMarkIcon } from '@heroicons/react/24/outline'
+import ShareModal from '../../../components/sharing/ShareModal'
+import { canShareCollection, toSharedTitles } from '../../../utils/sharedTitles'
 import CollectionIcon from '../../../components/collections/CollectionIcon'
 import {
     HOME_HIDDEN_LABEL,
@@ -34,6 +37,10 @@ import { useChildSafety } from '../../../hooks/useChildSafety'
 import Link from '@/components/common/Link'
 import { readableTextOn } from '../../../utils/readableText'
 import { appendPeopleFilters } from '../../../utils/collectionContentRequest'
+
+/** The hero's action buttons (Edit, Share, Manage), with a focus ring for keyboard users */
+const ACTION_PILL =
+    'group relative rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-300 backdrop-blur-md border flex items-center gap-2 bg-zinc-900/40 text-gray-300 border-zinc-700/50 hover:bg-zinc-800/60 hover:border-zinc-600 hover:scale-105 hover:shadow-[0_0_8px_rgba(255,255,255,0.08)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
 
 interface CollectionPageProps {
     params: Promise<{
@@ -66,6 +73,7 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
     const [showEditor, setShowEditor] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
     const [showManageDropdown, setShowManageDropdown] = useState(false)
+    const [showShare, setShowShare] = useState(false)
     const [, setIsMounted] = useState(false)
     const manageDropdownRef = useRef<HTMLDivElement>(null)
     const { showError } = useToast()
@@ -382,6 +390,15 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
         return [...filteredContent, ...additionalFormatted]
     }, [filteredContent, additionalContent, supportsInfiniteScroll, searchQuery, selectedList])
 
+    // Guests' collections live in this browser only, so the server cannot snapshot them
+    const canShare = Boolean(
+        userData.isAuthenticated && selectedList && canShareCollection(selectedList)
+    )
+    const sharedTitleCount = useMemo(
+        () => (selectedList ? toSharedTitles(selectedList.items).length : 0),
+        [selectedList]
+    )
+
     const handleEditCollection = () => {
         setShowEditor(true)
     }
@@ -532,19 +549,31 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
                                 </div>
 
                                 {/* Action Row - Edit & Manage */}
-                                <div className="flex gap-2 items-center mb-5">
+                                <div className="flex flex-wrap justify-center gap-2 items-center mb-5">
                                     {/* Edit Button - Only show for editable collections */}
                                     {selectedList &&
                                         selectedList.id !== 'default-watchlist' &&
                                         selectedList.canEdit !== false && (
                                             <button
                                                 onClick={handleEditCollection}
-                                                className="group relative rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-300 backdrop-blur-md border flex items-center gap-2 bg-zinc-900/40 text-gray-300 border-zinc-700/50 hover:bg-zinc-800/60 hover:border-zinc-600 hover:scale-105 hover:shadow-[0_0_8px_rgba(255,255,255,0.08)]"
+                                                className={ACTION_PILL}
                                             >
                                                 <PencilIcon className="w-4 h-4 text-gray-400" />
                                                 <span>Edit</span>
                                             </button>
                                         )}
+
+                                    {/* Share: a signed-in owner's collection with saved titles */}
+                                    {selectedList && canShare && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowShare(true)}
+                                            className={ACTION_PILL}
+                                        >
+                                            <LinkIcon className="w-4 h-4 text-gray-400" />
+                                            <span>Share</span>
+                                        </button>
+                                    )}
 
                                     {/* Manage dropdown */}
                                     <div className="relative" ref={manageDropdownRef}>
@@ -553,7 +582,7 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
                                             onClick={() =>
                                                 setShowManageDropdown(!showManageDropdown)
                                             }
-                                            className="group relative rounded-full px-5 py-2.5 text-sm font-bold transition-all duration-300 backdrop-blur-md border flex items-center gap-2 bg-zinc-900/40 text-gray-300 border-zinc-700/50 hover:bg-zinc-800/60 hover:border-zinc-600 hover:scale-105 hover:shadow-[0_0_8px_rgba(255,255,255,0.08)]"
+                                            className={ACTION_PILL}
                                         >
                                             <Cog6ToothIcon className="w-4 h-4 text-gray-400" />
                                             <span>Manage</span>
@@ -730,6 +759,18 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
                     collection={selectedList}
                     isOpen={showEditor}
                     onClose={handleCloseEditor}
+                />
+            )}
+
+            {/* Share link dialog */}
+            {selectedList && canShare && (
+                <ShareModal
+                    isOpen={showShare}
+                    onClose={() => setShowShare(false)}
+                    collectionId={selectedList.id}
+                    collectionName={selectedList.name}
+                    titleCount={sharedTitleCount}
+                    hasLiveTitles={supportsInfiniteScroll}
                 />
             )}
         </>

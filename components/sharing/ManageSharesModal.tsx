@@ -1,14 +1,26 @@
 'use client'
 
-import { useState, useEffect, useRef, useId } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { ClockIcon, EyeIcon, FilmIcon, LinkIcon, XMarkIcon } from '@heroicons/react/24/outline'
+
+import BodyPortal from '@/components/common/BodyPortal'
+import Link from '@/components/common/Link'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
-import { XMarkIcon, LinkIcon, EyeIcon, ClockIcon } from '@heroicons/react/24/outline'
-import { ShareableLink, ShareStats } from '../../types/sharing'
-import { useToast } from '../../hooks/useToast'
-import { useSessionStore } from '../../stores/sessionStore'
+import { useEscapeKey } from '@/hooks/useEscapeKey'
+import { useToast } from '@/hooks/useToast'
+import { authenticatedFetch } from '@/lib/authenticatedFetch'
+import type { ShareableLink, ShareStats } from '@/types/sharing'
 import ShareModal from './ShareModal'
-import { authenticatedFetch } from '../../lib/authenticatedFetch'
-import { useEscapeKey } from '../../hooks/useEscapeKey'
+import {
+    CLOSE_BUTTON,
+    DIALOG_BACKDROP,
+    DIALOG_PANEL,
+    PRIMARY_BUTTON,
+    SECONDARY_BUTTON,
+    formatShareDate,
+    linkState,
+    statusPill,
+} from './shareStyles'
 
 interface ManageSharesModalProps {
     /** Whether modal is open */
@@ -21,8 +33,8 @@ interface ManageSharesModalProps {
 /**
  * ManageSharesModal Component
  *
- * Lists all of the current user's shares with statistics and management
- * options. Opens ShareModal for per-share management.
+ * Lists all of the current user's share links with statistics. Each opens
+ * ShareModal for that link. Links are made from a collection's own page.
  *
  * Auth is handled via the Auth.js session cookie (authenticatedFetch);
  * no bearer token is required.
@@ -31,24 +43,11 @@ export default function ManageSharesModal({ isOpen, onClose }: ManageSharesModal
     const [shares, setShares] = useState<ShareableLink[]>([])
     const [stats, setStats] = useState<ShareStats | null>(null)
     const [isLoading, setIsLoading] = useState(false)
-    const [selectedShare, setSelectedShare] = useState<{
-        id: string
-        name: string
-    } | null>(null)
+    const [selectedShare, setSelectedShare] = useState<ShareableLink | null>(null)
 
     const { showError } = useToast()
-    const getUserId = useSessionStore((state) => state.getUserId)
-    const userId = getUserId()
 
-    useEffect(() => {
-        if (isOpen) {
-            loadShares()
-        }
-    }, [isOpen])
-
-    const loadShares = async () => {
-        if (!userId) return
-
+    const loadShares = useCallback(async () => {
         setIsLoading(true)
         try {
             const response = await authenticatedFetch('/api/shares/user')
@@ -58,32 +57,19 @@ export default function ManageSharesModal({ isOpen, onClose }: ManageSharesModal
                 setShares(data.shares || [])
                 setStats(data.stats || null)
             } else {
-                showError('Failed to load shares', data.error)
+                showError('Could not load your links', data.error)
             }
         } catch (error) {
             console.error('Error loading shares:', error)
-            showError('Failed to load shares', 'Please try again later')
+            showError('Could not load your links', 'Please try again later')
         } finally {
             setIsLoading(false)
         }
-    }
+    }, [showError])
 
-    const formatExpirationDate = (timestamp: number | null): string => {
-        if (!timestamp) return 'Never'
-        const date = new Date(timestamp)
-        return date.toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-        })
-    }
-
-    const handleShareClick = (share: ShareableLink) => {
-        setSelectedShare({
-            id: share.collectionId,
-            name: share.collectionName,
-        })
-    }
+    useEffect(() => {
+        if (isOpen) loadShares()
+    }, [isOpen, loadShares])
 
     const handleCloseShareModal = () => {
         setSelectedShare(null)
@@ -91,6 +77,7 @@ export default function ManageSharesModal({ isOpen, onClose }: ManageSharesModal
         loadShares()
     }
 
+    // The link dialog opens on top and takes Escape first (hooks/useEscapeKey.ts)
     useEscapeKey(isOpen, onClose)
 
     const dialogRef = useRef<HTMLDivElement>(null)
@@ -99,169 +86,184 @@ export default function ManageSharesModal({ isOpen, onClose }: ManageSharesModal
 
     if (!isOpen) return null
 
+    // In the body, so the settings panel's backdrop filter cannot move or clip it
+    // (components/common/BodyPortal.tsx); the link window portals itself and,
+    // mounting later, sits above this one
     return (
         <>
-            <div className="fixed inset-0 z-modal flex items-center justify-center">
-                {/* Backdrop */}
-                <div className="absolute inset-0 bg-black/70" onClick={onClose} />
-
-                {/* Modal */}
-                <div
-                    ref={dialogRef}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby={titleId}
-                    tabIndex={-1}
-                    className="relative z-10 w-full max-w-4xl rounded-lg bg-[#181818] p-8 outline-none shadow-xl mx-4 max-h-[90vh] overflow-y-auto"
-                >
-                    {/* Header */}
-                    <div className="mb-6 flex items-center justify-between sticky top-0 bg-[#181818] pb-4 border-b border-[#313131]">
-                        <div className="flex items-center gap-3">
-                            <div className="rounded-full bg-blue-600/20 p-2">
-                                <LinkIcon className="h-6 w-6 text-blue-600" />
-                            </div>
-                            <div>
-                                <h2 id={titleId} className="text-2xl font-bold text-white">
-                                    Manage Shares
-                                </h2>
-                                <p className="text-sm text-gray-400">
-                                    View and manage your shared collections
-                                </p>
-                            </div>
-                        </div>
-                        <button
-                            onClick={onClose}
-                            className="rounded-full p-2 text-gray-400 hover:bg-white/10 hover:text-white transition"
-                            aria-label="Close modal"
-                        >
-                            <XMarkIcon className="h-6 w-6" />
-                        </button>
-                    </div>
-
-                    {/* Statistics */}
-                    {stats && (
-                        <div className="grid grid-cols-3 gap-4 mb-6">
-                            <div className="rounded-md bg-[#0a0a0a] border border-[#313131] p-4">
-                                <p className="text-sm text-gray-400 mb-1">Total Shares</p>
-                                <p className="text-2xl font-bold text-white">{stats.totalShares}</p>
-                            </div>
-                            <div className="rounded-md bg-[#0a0a0a] border border-[#313131] p-4">
-                                <p className="text-sm text-gray-400 mb-1">Active Links</p>
-                                <p className="text-2xl font-bold text-green-500">
-                                    {stats.activeShares}
-                                </p>
-                            </div>
-                            <div className="rounded-md bg-[#0a0a0a] border border-[#313131] p-4">
-                                <p className="text-sm text-gray-400 mb-1">Total Views</p>
-                                <p className="text-2xl font-bold text-blue-500">
-                                    {stats.totalViews}
-                                </p>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Loading state */}
-                    {isLoading && (
-                        <div className="text-center py-12">
-                            <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-600 border-t-transparent mx-auto mb-4" />
-                            <p className="text-gray-400">Loading shares...</p>
-                        </div>
-                    )}
-
-                    {/* Shares list */}
-                    {!isLoading && (
-                        <>
-                            {shares.length === 0 ? (
-                                <div className="text-center py-12 rounded-md bg-[#0a0a0a] border border-[#313131]">
-                                    <LinkIcon className="h-12 w-12 text-gray-600 mx-auto mb-4" />
-                                    <p className="text-gray-400 mb-2">No shared collections yet</p>
-                                    <p className="text-sm text-gray-500">
-                                        Create shareable links from your collections
+            <BodyPortal>
+                <div className={DIALOG_BACKDROP}>
+                    <div aria-hidden className="absolute inset-0" onClick={onClose} />
+                    <div
+                        ref={dialogRef}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby={titleId}
+                        tabIndex={-1}
+                        className={`${DIALOG_PANEL} max-w-3xl`}
+                    >
+                        {/* Header */}
+                        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-zinc-800 bg-zinc-900 p-5 sm:p-6">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500/15">
+                                    <LinkIcon aria-hidden className="h-5 w-5 text-brand-400" />
+                                </span>
+                                <div className="min-w-0">
+                                    <h2 id={titleId} className="text-xl font-bold text-white">
+                                        Manage Shares
+                                    </h2>
+                                    <p className="text-sm text-gray-400">
+                                        Your collections&apos; share links
                                     </p>
                                 </div>
-                            ) : (
-                                <div className="space-y-3">
-                                    {shares.map((share) => (
+                            </div>
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className={CLOSE_BUTTON}
+                                aria-label="Close modal"
+                            >
+                                <XMarkIcon aria-hidden className="h-6 w-6" />
+                            </button>
+                        </div>
+
+                        <div className="space-y-6 p-5 sm:p-6">
+                            {/* Statistics */}
+                            {stats && shares.length > 0 && (
+                                <dl className="grid grid-cols-3 gap-2 text-center sm:gap-3">
+                                    {[
+                                        ['Links', stats.totalShares],
+                                        ['Active', stats.activeShares],
+                                        ['Views', stats.totalViews],
+                                    ].map(([label, value]) => (
                                         <div
-                                            key={share.id}
-                                            onClick={() => handleShareClick(share)}
-                                            className="rounded-md bg-[#0a0a0a] border border-[#313131] p-4 hover:bg-[#1a1a1a] hover:border-[#454545] transition cursor-pointer"
+                                            key={label}
+                                            className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-2 py-3"
                                         >
-                                            <div className="flex items-start justify-between gap-4">
-                                                <div className="flex-1">
-                                                    <div className="flex items-center gap-2 mb-2">
-                                                        <h3 className="font-semibold text-white">
+                                            <dt className="text-xs text-gray-400">{label}</dt>
+                                            <dd className="mt-1 text-xl font-bold text-white">
+                                                {value}
+                                            </dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            )}
+
+                            {isLoading && shares.length === 0 ? (
+                                <div
+                                    role="status"
+                                    className="flex items-center justify-center gap-3 py-12 text-gray-400"
+                                >
+                                    <span
+                                        aria-hidden
+                                        className="h-5 w-5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent"
+                                    />
+                                    Loading your links...
+                                </div>
+                            ) : shares.length === 0 ? (
+                                <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 px-6 py-10 text-center">
+                                    <LinkIcon
+                                        aria-hidden
+                                        className="mx-auto mb-4 h-10 w-10 text-gray-600"
+                                    />
+                                    <p className="mb-2 font-semibold text-white">
+                                        No share links yet
+                                    </p>
+                                    <p className="mx-auto mb-6 max-w-sm text-sm text-gray-400">
+                                        To share a collection, open it and choose Share. A
+                                        collection can be shared once it has saved titles.
+                                    </p>
+                                    <Link
+                                        href="/collections"
+                                        onClick={onClose}
+                                        className={`${PRIMARY_BUTTON} px-5 py-2.5 text-sm`}
+                                    >
+                                        Go to Collections
+                                    </Link>
+                                </div>
+                            ) : (
+                                <ul className="space-y-3">
+                                    {shares.map((share) => {
+                                        const pill = statusPill(linkState(share))
+                                        return (
+                                            <li
+                                                key={share.id}
+                                                className="flex flex-col gap-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-4 sm:flex-row sm:items-center sm:justify-between"
+                                            >
+                                                <div className="min-w-0">
+                                                    <div className="mb-2 flex flex-wrap items-center gap-2">
+                                                        <h3
+                                                            id={`share-${share.id}-name`}
+                                                            className="min-w-0 break-words font-semibold text-white"
+                                                        >
                                                             {share.collectionName}
                                                         </h3>
                                                         <span
-                                                            className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                                                share.isActive
-                                                                    ? 'bg-green-600/20 text-green-500'
-                                                                    : 'bg-gray-600/20 text-gray-500'
-                                                            }`}
+                                                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${pill.className}`}
                                                         >
-                                                            {share.isActive ? 'Active' : 'Inactive'}
+                                                            {pill.label}
                                                         </span>
                                                     </div>
-
-                                                    <div className="flex flex-wrap items-center gap-4 text-sm text-gray-400">
-                                                        <div className="flex items-center gap-1">
-                                                            <EyeIcon className="h-4 w-4" />
-                                                            <span>{share.viewCount} views</span>
-                                                        </div>
-                                                        <div className="flex items-center gap-1">
-                                                            <ClockIcon className="h-4 w-4" />
-                                                            <span>
-                                                                Expires:{' '}
-                                                                {formatExpirationDate(
-                                                                    share.expiresAt
-                                                                )}
-                                                            </span>
-                                                        </div>
-                                                        <span>• {share.itemCount} items</span>
+                                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-400">
+                                                        <span className="flex items-center gap-1">
+                                                            <FilmIcon
+                                                                aria-hidden
+                                                                className="h-4 w-4"
+                                                            />
+                                                            {share.itemCount}{' '}
+                                                            {share.itemCount === 1
+                                                                ? 'title'
+                                                                : 'titles'}
+                                                        </span>
+                                                        <span className="flex items-center gap-1">
+                                                            <EyeIcon
+                                                                aria-hidden
+                                                                className="h-4 w-4"
+                                                            />
+                                                            {share.viewCount}{' '}
+                                                            {share.viewCount === 1
+                                                                ? 'view'
+                                                                : 'views'}
+                                                        </span>
+                                                        <span className="flex items-center gap-1">
+                                                            <ClockIcon
+                                                                aria-hidden
+                                                                className="h-4 w-4"
+                                                            />
+                                                            Ends {formatShareDate(share.expiresAt)}
+                                                        </span>
                                                     </div>
-
-                                                    <div className="mt-2 text-xs text-gray-500">
-                                                        Created{' '}
-                                                        {new Date(
-                                                            share.createdAt
-                                                        ).toLocaleDateString()}
-                                                    </div>
+                                                    <p className="mt-1 text-xs text-gray-500">
+                                                        Made {formatShareDate(share.createdAt)}
+                                                    </p>
                                                 </div>
 
-                                                <button className="px-4 py-2 rounded-md bg-blue-600/20 text-blue-500 hover:bg-blue-600/30 transition text-sm font-medium">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedShare(share)}
+                                                    aria-describedby={`share-${share.id}-name`}
+                                                    className={`${SECONDARY_BUTTON} shrink-0`}
+                                                >
                                                     Manage
                                                 </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
+                                            </li>
+                                        )
+                                    })}
+                                </ul>
                             )}
-                        </>
-                    )}
-
-                    {/* Help text */}
-                    {!isLoading && shares.length > 0 && (
-                        <div className="mt-6 rounded-md bg-blue-600/10 px-4 py-3">
-                            <p className="text-xs text-blue-400">
-                                <strong>Tip:</strong> Click on any share to view details, copy the
-                                link, or manage settings. Most viewed:{' '}
-                                {stats?.mostViewedShare
-                                    ? `"${stats.mostViewedShare.collectionName}" (${stats.mostViewedShare.viewCount} views)`
-                                    : 'None yet'}
-                            </p>
                         </div>
-                    )}
+                    </div>
                 </div>
-            </div>
+            </BodyPortal>
 
-            {/* ShareModal for individual share management */}
+            {/* ShareModal for one link */}
             {selectedShare && (
                 <ShareModal
-                    isOpen={!!selectedShare}
+                    isOpen
                     onClose={handleCloseShareModal}
-                    collectionId={selectedShare.id}
-                    collectionName={selectedShare.name}
+                    collectionId={selectedShare.collectionId}
+                    collectionName={selectedShare.collectionName}
+                    share={selectedShare}
                 />
             )}
         </>
