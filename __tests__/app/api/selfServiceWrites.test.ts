@@ -17,7 +17,6 @@ import { db } from '@/db'
 import {
     commentLikes,
     interactions,
-    notifications,
     profiles,
     rankingComments,
     rankings,
@@ -27,7 +26,6 @@ import {
 
 import { POST as duplicatePOST } from '@/app/api/collections/duplicate/route'
 import { POST as interactionsPOST } from '@/app/api/interactions/route'
-import { POST as notificationsPOST } from '@/app/api/notifications/create/route'
 import { PATCH as profilePATCH } from '@/app/api/profiles/[userId]/route'
 import { POST as likePOST } from '@/app/api/rankings/comments/[commentId]/like/route'
 
@@ -158,39 +156,6 @@ describe('POST /api/collections/duplicate', () => {
         const res = await post({ name: 'Mine', items: [title(1), title(2)] })
         expect(res.status).toBe(200)
         expect((await res.json()).collection.items).toHaveLength(2)
-    })
-})
-
-describe('POST /api/notifications/create', () => {
-    const post = (body: unknown) =>
-        notificationsPOST(req('/api/notifications/create', 'POST', body))
-    const base = { type: 'system', title: 'Hi', message: 'There' }
-
-    it('bounds title and message', async () => {
-        const res = await post({ ...base, title: 't'.repeat(5000), message: 'm'.repeat(50000) })
-        expect(res.status).toBe(201)
-        const [row] = await db.select().from(notifications)
-        expect(row.title.length).toBeLessThanOrEqual(120)
-        expect(row.message.length).toBeLessThanOrEqual(500)
-    })
-
-    it.each([
-        ['an imageUrl that is not https', { imageUrl: 'javascript:alert(1)' }],
-        ['an imageUrl that is far too long', { imageUrl: `https://a.example/${'x'.repeat(3000)}` }],
-        ['an expiresIn of a million days', { expiresIn: 1_000_000 }],
-        ['a negative expiresIn', { expiresIn: -4 }],
-        ['a fractional expiresIn', { expiresIn: 1.5 }],
-    ])('answers 400 for %s', async (_name, extra) => {
-        expect((await post({ ...base, ...extra })).status).toBe(400)
-    })
-
-    it('accepts a TMDB-style image and a sensible expiry', async () => {
-        const res = await post({
-            ...base,
-            imageUrl: 'https://image.tmdb.org/t/p/w185/abc.jpg',
-            expiresIn: 7,
-        })
-        expect(res.status).toBe(201)
     })
 })
 

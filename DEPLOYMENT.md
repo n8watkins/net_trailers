@@ -32,7 +32,6 @@ The old Vercel address, https://net-trailers.vercel.app, now redirects to the ne
 - **Analytics:** Cloudflare Web Analytics (`components/utility/WebAnalytics.tsx`) replaces Vercel Analytics once `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set at build time; Google Analytics goes to the n8builds.dev GA4 property (`G-JZQGKY9Q37`, set in `.github/workflows/deploy.yml`) behind the n8builds.dev consent rules (`lib/consent.ts`).
 - **Changelog:** the `/changelog` page imports `CHANGELOG.md` at build time (a raw module, `next.config.js`), because the Worker has no filesystem.
   release-kit writes that file on each release (RELEASING.md), and the release commit's push to `main` deploys it.
-  `/api/debug/next-logs` reads a local flag file only under `next dev` and answers 403 everywhere else.
 
 ## Cron Triggers
 

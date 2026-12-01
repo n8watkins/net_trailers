@@ -1,6 +1,7 @@
 /**
  * Logging utilities that respect debug settings
- * Controlled via DebugControls component (Alt+Shift+Q)
+ * The per-area logs (auth, session, cache and so on) print only in development, and only after
+ * the matching flag is set to true in the `debugSettings` localStorage entry (there is no panel for it)
  */
 
 // Get debug settings from localStorage

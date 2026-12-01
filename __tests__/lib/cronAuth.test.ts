@@ -3,7 +3,6 @@
  */
 
 import { hasCronSecret, isValidCronSecret } from '@/lib/cronAuth'
-import { isDevOnlyAllowed } from '@/lib/devOnly'
 
 describe('cron secret check', () => {
     const original = process.env.CRON_SECRET
@@ -25,19 +24,5 @@ describe('cron secret check', () => {
         delete process.env.CRON_SECRET
         expect(isValidCronSecret('undefined')).toBe(false)
         expect(hasCronSecret(new Headers({ authorization: 'Bearer undefined' }))).toBe(false)
-    })
-})
-
-describe('dev-only routes', () => {
-    it('answer only in development, never with APP_ENV=production', () => {
-        expect(isDevOnlyAllowed({ NODE_ENV: 'development' } as NodeJS.ProcessEnv)).toBe(true)
-        expect(isDevOnlyAllowed({ NODE_ENV: 'production' } as NodeJS.ProcessEnv)).toBe(false)
-        expect(isDevOnlyAllowed({ NODE_ENV: 'test' } as NodeJS.ProcessEnv)).toBe(false)
-        expect(
-            isDevOnlyAllowed({
-                NODE_ENV: 'development',
-                APP_ENV: 'production',
-            } as unknown as NodeJS.ProcessEnv)
-        ).toBe(false)
     })
 })

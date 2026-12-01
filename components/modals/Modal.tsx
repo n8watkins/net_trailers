@@ -23,7 +23,6 @@ import ToolTipMod from '../common/ToolTipMod'
 import SimpleLikeButton from '../content/SimpleLikeButton'
 import useUserData from '../../hooks/useUserData'
 import { useToast } from '../../hooks/useToast'
-import { useDebugSettings } from '../debug/DebugControls'
 import { useInteractionTracking } from '../../hooks/useInteractionTracking'
 import { getCachedMovieDetails } from '../../utils/prefetchCache'
 import { useWatchHistory } from '../../hooks/useWatchHistory'
@@ -55,9 +54,6 @@ function ActionLabel({ label, children }: { label: string; children: React.React
 }
 
 function Modal() {
-    // Debug settings
-    const debugSettings = useDebugSettings()
-
     // Zustand stores
     const { modal, closeModal, setAutoPlayWithSound, openListModal, listModal, openModal } =
         useModalStore()
@@ -968,20 +964,6 @@ function Modal() {
                             <ContentMetadata
                                 content={(enhancedMovieData || currentMovie) as Content}
                                 isLoadingEnhancedData={!enhancedMovieData}
-                                showDebugButton={
-                                    process.env.NODE_ENV === 'development' &&
-                                    debugSettings.showApiResults
-                                }
-                                onDebugClick={(e) => {
-                                    if (e.ctrlKey || e.metaKey) {
-                                        const mediaType =
-                                            currentMovie?.media_type === 'tv' ? 'tv' : 'movie'
-                                        const url = `/api/movies/details/${currentMovie?.id}?media_type=${mediaType}`
-                                        window.open(url, '_blank')
-                                    } else {
-                                        setShowJsonDebug(true)
-                                    }
-                                }}
                                 onPersonClick={handleClose}
                             />
 
