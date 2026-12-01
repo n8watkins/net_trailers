@@ -12,7 +12,7 @@ import { WorkerEntrypoint } from 'cloudflare:workers'
 
 import { errorSummary, logError, logWarn, pathOf } from '../lib/log'
 import { isInternalPath, readAdminStats } from './adminStats'
-import { canonicalRedirect, visitorScheme } from './canonical'
+import { canonicalRedirect, visitorScheme, withoutForwardedHost } from './canonical'
 import { answerForEdge, cheapAnswer, mayUseEdgeCache, serveFromEdgeCache } from './edgeCache'
 import { runCron, type FetchHandler, type WorkerEnv } from './crons'
 import { withNotificationsCache } from './notificationsCache'
@@ -50,7 +50,9 @@ function withUploads(env: WorkerEnv): WorkerEnv {
 }
 
 export default {
-    async fetch(request, env, ctx) {
+    async fetch(incoming, env, ctx) {
+        // Before anything else: OpenNext would turn a visitor's X-Forwarded-Host into the Host Next sees.
+        const request = withoutForwardedHost(incoming)
         try {
             // The old address, workers.dev and plain http forward to the site's own (worker/canonical.ts).
             const canonical = canonicalRedirect(

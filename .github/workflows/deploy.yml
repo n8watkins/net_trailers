@@ -26,7 +26,9 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: 1
       HUSKY: 0
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # Not the token itself: only the two deploy steps get that, so npm ci's
+      # lifecycle scripts and the build cannot read it.
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
       # Inlined into the pages at build time; all public (they ship in every page).
       # The app's canonical address: email links, sitemap, metadata (DEPLOYMENT.md).
       NEXT_PUBLIC_APP_URL: https://net-trailers.n8builds.dev
@@ -56,13 +58,15 @@ jobs:
         run: npm run check:worker
 
       - name: Waiting for setup
-        if: env.CLOUDFLARE_API_TOKEN == ''
+        if: env.HAS_CF_TOKEN != 'true'
         run: echo "::notice::Built, but skipping the deploy until the CLOUDFLARE_API_TOKEN secret is added (DEPLOYMENT.md)."
 
       - name: Deploy
         id: deploy
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAS_CF_TOKEN == 'true'
         shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           npx opennextjs-cloudflare deploy 2>&1 | tee deploy.log
           version=$(grep -oE 'Current Version ID: [0-9a-f-]+' deploy.log | tail -1 | cut -d' ' -f4)
@@ -86,6 +90,8 @@ jobs:
         id: redeploy
         if: steps.check.outcome == 'failure'
         shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           npx opennextjs-cloudflare deploy 2>&1 | tee redeploy.log
           version=$(grep -oE 'Current Version ID: [0-9a-f-]+' redeploy.log | tail -1 | cut -d' ' -f4)

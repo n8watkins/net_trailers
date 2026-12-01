@@ -6,8 +6,11 @@ import { headers } from 'next/headers'
  * app (the workers.dev address, a custom domain, localhost), so no platform
  * variable (VERCEL_URL and friends) is needed.
  *
- * Only the Host header counts, never X-Forwarded-Host, which a visitor can
- * set: the platform routes by Host, so it is always one of the app's own.
+ * Only the Host header counts. A visitor can set X-Forwarded-Host, and
+ * OpenNext copies it into the Host header Next.js sees, so the Worker
+ * (worker/index.ts, withoutForwardedHost) removes that header from every
+ * incoming request. Under `next start` there is no OpenNext, and Host is
+ * whatever the client sent, as for any Node server.
  */
 export async function requestOrigin(): Promise<string> {
     let host: string | null = null

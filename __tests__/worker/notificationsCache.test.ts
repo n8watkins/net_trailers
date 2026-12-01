@@ -6,7 +6,9 @@ import { isPoll, withNotificationsCache } from '../../worker/notificationsCache'
 
 const origin = 'https://net-trailers.n8builds.dev'
 const POLL = '/api/notifications?limit=50&offset=0'
-const session = (token: string) => ({ cookie: `theme=dark; __Secure-authjs.session-token=${token}` })
+const session = (token: string) => ({
+    cookie: `theme=dark; __Secure-authjs.session-token=${token}`,
+})
 
 /** A Cache API stand-in: one entry per key URL. */
 function fakeCache() {
@@ -27,9 +29,7 @@ function fakeCache() {
     }
 }
 
-function setup(
-    answer: (n: number) => Response = (n) => Response.json({ notifications: [], n })
-) {
+function setup(answer: (n: number) => Response = (n) => Response.json({ notifications: [], n })) {
     const store = fakeCache()
     let count = 0
     const pending: Promise<unknown>[] = []
@@ -62,7 +62,9 @@ describe('withNotificationsCache', () => {
         expect(next).toHaveBeenCalledTimes(1)
         // The key is a hash under a path the site never serves, not the token
         const [key] = [...store.entries.keys()]
-        expect(key).toMatch(/^https:\/\/net-trailers\.n8builds\.dev\/__cache\/notifications\/[0-9a-f]{64}$/)
+        expect(key).toMatch(
+            /^https:\/\/net-trailers\.n8builds\.dev\/__cache\/notifications\/[0-9a-f]{64}$/
+        )
 
         // Another session gets its own answer
         expect(await (await run(POLL, { headers: session('b') }))?.json()).toEqual({
@@ -71,7 +73,7 @@ describe('withNotificationsCache', () => {
         })
     })
 
-    it("drops the cached list when the session changes its notifications", async () => {
+    it('drops the cached list when the session changes its notifications', async () => {
         const { run, next } = setup()
         await run(POLL, { headers: session('a') })
         await run('/api/notifications/mark-read', { method: 'POST', headers: session('a') })
@@ -82,7 +84,9 @@ describe('withNotificationsCache', () => {
     it('leaves everything else to the app', async () => {
         const { run, next } = setup()
         expect(await run(POLL)).toBeNull()
-        expect(await run('/api/notifications?limit=10&offset=0', { headers: session('a') })).toBeNull()
+        expect(
+            await run('/api/notifications?limit=10&offset=0', { headers: session('a') })
+        ).toBeNull()
         expect(await run('/api/notificationsx', { headers: session('a') })).toBeNull()
         expect(await run('/api/auth/session', { headers: session('a') })).toBeNull()
         expect(next).not.toHaveBeenCalled()
@@ -93,10 +97,51 @@ describe('withNotificationsCache', () => {
         await unauthorized.run(POLL, { headers: session('a') })
         expect(unauthorized.store.entries.size).toBe(0)
         const cookie = setup(
-            () => new Response('{}', { headers: { 'set-cookie': 'authjs.session-token=; Max-Age=0' } })
+            () =>
+                new Response('{}', {
+                    headers: { 'set-cookie': 'authjs.session-token=; Max-Age=0' },
+                })
         )
         await cookie.run(POLL, { headers: session('a') })
         expect(cookie.store.entries.size).toBe(0)
+    })
+
+    it('uses the cache only when the one cookie Auth.js reads is certain', async () => {
+        const secure = '__Secure-authjs.session-token'
+        const bad = [
+            // a planted plain cookie next to the real one, either order
+            `authjs.session-token=KNOWN; ${secure}=real`,
+            `${secure}=real; authjs.session-token=KNOWN`,
+            // the real cookie twice
+            `${secure}=one; ${secure}=two`,
+            // chunked forms
+            `${secure}=real; ${secure}.0=x`,
+            `${secure}.0=x; ${secure}.1=y`,
+            // only the plain name on https: Auth.js would not read it
+            'authjs.session-token=KNOWN',
+            'theme=dark',
+        ]
+        for (const cookie of bad) {
+            const { run, next, store } = setup()
+            expect(await run(POLL, { headers: { cookie } })).toBeNull()
+            expect(next).not.toHaveBeenCalled()
+            expect(store.entries.size).toBe(0)
+        }
+    })
+
+    it('keys on the plain cookie over http and ignores the secure one there', async () => {
+        const store = fakeCache()
+        const next = jest.fn(async () => Response.json({ ok: true }))
+        const ask = (cookie: string) =>
+            withNotificationsCache(
+                new Request(`http://localhost:3000${POLL}`, { headers: { cookie } }),
+                next,
+                store.cache,
+                () => undefined
+            )
+        expect(await ask('authjs.session-token=a')).not.toBeNull()
+        expect(await ask('__Secure-authjs.session-token=a')).toBeNull()
+        expect(await ask('authjs.session-token=a; __Secure-authjs.session-token=b')).toBeNull()
     })
 
     it('recognises only the exact poll', () => {
