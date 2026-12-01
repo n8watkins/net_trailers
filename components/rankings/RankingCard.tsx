@@ -150,7 +150,7 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
                             <Link
                                 href={`/users/${ranking.userUsername || ranking.userId}`}
                                 onClick={(e) => e.stopPropagation()}
-                                className="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+                                className="flex min-w-0 items-center gap-1.5 hover:opacity-80 transition-opacity"
                             >
                                 {ranking.userAvatar ? (
                                     <Image
@@ -159,19 +159,19 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
                                         width={18}
                                         height={18}
                                         loading="lazy"
-                                        className="rounded-full ring-1 ring-zinc-700/50"
+                                        className="shrink-0 rounded-full ring-1 ring-zinc-700/50"
                                     />
                                 ) : (
-                                    <div className="w-[18px] h-[18px] rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-[9px] font-bold text-white">
+                                    <div className="w-[18px] h-[18px] shrink-0 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-[9px] font-bold text-white">
                                         {ranking.userName?.[0]?.toUpperCase() || '?'}
                                     </div>
                                 )}
-                                <span className="text-gray-400 hover:text-gray-200 transition-colors truncate max-w-[80px]">
+                                <span className="text-gray-400 hover:text-gray-200 transition-colors truncate">
                                     {ranking.userName || 'Unknown'}
                                 </span>
                             </Link>
-                            <span className="text-gray-600">•</span>
-                            <span className="text-gray-500 truncate">
+                            <span className="shrink-0 text-gray-600">•</span>
+                            <span className="shrink-0 whitespace-nowrap text-gray-500">
                                 {formatDistanceToNow(ranking.createdAt, { addSuffix: true })}
                             </span>
                         </div>

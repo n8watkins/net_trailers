@@ -31,8 +31,8 @@ export const ABOUT_STEPS: AboutStep[] = [
         action: { label: 'Browse trailers', href: '/' },
     },
     {
-        title: 'Like 5 titles',
-        body: 'Pick a few you love and get For you picks, each with the reason it was chosen.',
+        title: 'Pick 5 you love',
+        body: 'Three is enough to start. You get For you picks, each with the reason it was chosen.',
         action: { label: 'Pick 5', href: '/recommendations' },
     },
     {
@@ -85,9 +85,9 @@ export const ABOUT_HIGHLIGHTS: AboutHighlight[] = [
         id: 'recommendations',
         title: 'Recommendations with reasons',
         bullets: [
-            'Ten interaction types, weighted from +5 to -5.',
-            'Your top three genres from the last 90 days.',
-            'A 7.0 minimum rating, and titles you have seen are left out.',
+            'Start from at least three titles you love.',
+            'TMDB similar and recommended lists supply the candidates.',
+            'Gemini ranks them and writes a one-line reason for each; without it, the TMDB picks still show.',
         ],
     },
     {
