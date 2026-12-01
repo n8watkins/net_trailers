@@ -21,12 +21,11 @@ function UnsubscribedContent() {
                                 Successfully Unsubscribed
                             </h1>
                             <p className="text-[#b3b3b3] mb-6">
-                                You've been unsubscribed from all email notifications. You will no
-                                longer receive emails from NetTrailers.
+                                You've been unsubscribed. NetTrailers will not send you announcement
+                                emails.
                             </p>
                             <p className="text-sm text-[#808080] mb-6">
-                                You can re-enable email notifications anytime in your account
-                                settings.
+                                A sign-in link is still emailed when you ask for one.
                             </p>
                             <div className="space-y-3">
                                 <Link
