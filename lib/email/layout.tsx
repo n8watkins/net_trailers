@@ -18,7 +18,6 @@ import {
     SANS,
     logoUrl,
     n8buildsMarkUrl,
-    preferencesUrl,
     siteUrl,
 } from './brand'
 
@@ -257,8 +256,6 @@ export interface EmailLayoutProps {
     preheader: string
     /** One sentence on why this person got the email. */
     reason: string
-    /** Null for a transactional email (sign-in): no unsubscribe or preferences links. */
-    unsubscribeUrl: string | null
     children: React.ReactNode
 }
 
@@ -268,35 +265,8 @@ const FOOT_LINK = {
     whiteSpace: 'nowrap' as const,
 }
 
-export function EmailLayout({
-    title,
-    preheader,
-    reason,
-    unsubscribeUrl,
-    children,
-}: EmailLayoutProps) {
+export function EmailLayout({ title, preheader, reason, children }: EmailLayoutProps) {
     const site = siteUrl()
-    const sep = (
-        <span className="nt-subtle" style={{ color: D.subtle }}>
-            &nbsp;&middot;&nbsp;
-        </span>
-    )
-    const links: React.ReactNode[] = []
-    if (unsubscribeUrl) {
-        links.push(
-            <Link key="prefs" className="nt-subtle" href={preferencesUrl()} style={FOOT_LINK}>
-                Email preferences
-            </Link>,
-            <Link key="unsub" className="nt-subtle" href={unsubscribeUrl} style={FOOT_LINK}>
-                Unsubscribe
-            </Link>
-        )
-    }
-    links.push(
-        <Link key="site" className="nt-subtle" href={site} style={FOOT_LINK}>
-            {site.replace(/^https?:\/\//, '')}
-        </Link>
-    )
     return (
         <Html lang="en">
             <Head>
@@ -425,12 +395,13 @@ export function EmailLayout({
                                             >
                                                 <Small>{reason}</Small>
                                                 <Small style={{ margin: '0 0 10px' }}>
-                                                    {links.map((link, i) => (
-                                                        <React.Fragment key={i}>
-                                                            {i > 0 && sep}
-                                                            {link}
-                                                        </React.Fragment>
-                                                    ))}
+                                                    <Link
+                                                        className="nt-subtle"
+                                                        href={site}
+                                                        style={FOOT_LINK}
+                                                    >
+                                                        {site.replace(/^https?:\/\//, '')}
+                                                    </Link>
                                                 </Small>
                                                 <Small
                                                     style={{
@@ -484,23 +455,13 @@ export function EmailLayout({
 }
 
 /** The plain-text twin of the footer, appended to every text version. */
-export function emailText({
-    lines,
-    reason,
-    unsubscribeUrl,
-}: {
-    lines: string[]
-    reason: string
-    unsubscribeUrl: string | null
-}): string {
-    const foot = ['--', reason]
-    if (unsubscribeUrl) {
-        foot.push(`Email preferences: ${preferencesUrl()}`, `Unsubscribe: ${unsubscribeUrl}`)
-    }
-    foot.push(
+export function emailText({ lines, reason }: { lines: string[]; reason: string }): string {
+    const foot = [
+        '--',
+        reason,
         `NetTrailers: ${siteUrl()}`,
-        `NetTrailers is a portfolio project by n8builds.dev: ${PORTFOLIO_PROJECT_URL}`
-    )
+        `NetTrailers is a portfolio project by n8builds.dev: ${PORTFOLIO_PROJECT_URL}`,
+    ]
     return [...lines, '', ...foot].join('\n') + '\n'
 }
 

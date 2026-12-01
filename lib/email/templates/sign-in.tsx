@@ -1,4 +1,4 @@
-/** The sign-in link email. Transactional: no unsubscribe or preferences links. */
+/** The sign-in link email: the one email the site sends, and only when you ask for it. */
 
 import * as React from 'react'
 
@@ -16,7 +16,6 @@ export async function signInEmail(url: string) {
             title="Sign in to NetTrailers"
             preheader="The link works once and expires in 24 hours."
             reason={REASON}
-            unsubscribeUrl={null}
         >
             <Heading>Sign in to NetTrailers</Heading>
             <Paragraph>
@@ -47,7 +46,6 @@ export async function signInEmail(url: string) {
             'Open it in the browser where you want to be signed in.',
         ],
         reason: REASON,
-        unsubscribeUrl: null,
     })
     return { subject: SIGN_IN_SUBJECT, ...(await renderEmail(element, text)) }
 }

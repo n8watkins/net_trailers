@@ -12,7 +12,7 @@ export default async function SystemAuditPage() {
         <>
             <AdminPageHeader
                 title="System"
-                lead="Every email sent and job run from the admin, newest first. Counts only, never a recipient."
+                lead="Every job run from the admin, newest first. Counts only, never a recipient."
             />
             <section className={`${CARD} p-4 sm:p-5`}>
                 <AuditTable entries={entries} />

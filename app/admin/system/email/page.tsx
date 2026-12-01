@@ -7,8 +7,6 @@ export const dynamic = 'force-dynamic'
 
 const KIND_LABELS: Record<EmailKind, string> = {
     'sign-in': 'Sign-in links',
-    announcement: 'Announcements',
-    custom: 'Custom emails',
 }
 
 function Meter({
@@ -57,8 +55,8 @@ export default async function EmailUsagePage() {
     return (
         <>
             <AdminPageHeader
-                title="Email"
-                lead="Every email the site sends counts against these caps, sign-in links included."
+                title="System"
+                lead="The sign-in link is the only email the site sends. Every one counts against these caps."
             />
             <div className="grid gap-3 sm:grid-cols-2" data-testid="email-usage">
                 <Meter

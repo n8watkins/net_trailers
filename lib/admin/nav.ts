@@ -8,7 +8,6 @@ import {
     Clapperboard,
     LayoutDashboard,
     type LucideIcon,
-    Mail,
     Server,
     Timer,
     Users,
@@ -44,17 +43,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
         label: 'Content and Rankings',
         icon: Clapperboard,
     },
-    {
-        id: 'email',
-        href: '/admin/email',
-        label: 'Email',
-        icon: Mail,
-        tabs: [
-            { href: '/admin/email', label: 'Compose' },
-            { href: '/admin/email/history', label: 'History' },
-            { href: '/admin/email/usage', label: 'Usage' },
-        ],
-    },
     { id: 'jobs', href: '/admin/jobs', label: 'Jobs', icon: Timer },
     {
         id: 'system',
@@ -63,6 +51,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
         icon: Server,
         tabs: [
             { href: '/admin/system', label: 'Audit log' },
+            { href: '/admin/system/email', label: 'Email' },
             { href: '/admin/system/config', label: 'Config' },
         ],
     },

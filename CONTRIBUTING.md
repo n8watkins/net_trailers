@@ -116,7 +116,7 @@ export const POST = withAuth(handler)
 - Always validate and sanitize user input
 - Use parameterized queries for database operations
 - Escape output to prevent XSS
-- For AI-related endpoints, use `utils/inputSanitization.ts`; for HTML in emails, use `sanitize-html` (`lib/email/email-validation.ts`)
+- For AI-related endpoints, use `utils/inputSanitization.ts`
 
 ### Secrets Management
 
