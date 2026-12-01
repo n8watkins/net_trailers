@@ -4,112 +4,120 @@
 name: Deploy
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
-  workflow_dispatch:
+    push:
+        branches: [main]
+        paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
+    workflow_dispatch:
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: deploy
-  cancel-in-progress: false
+    group: deploy
+    cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy
-    # Only the upstream repo deploys; a fork has no Worker to deploy to.
-    if: github.repository == 'n8watkins/net_trailers'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      NEXT_TELEMETRY_DISABLED: 1
-      HUSKY: 0
-      # Not the token itself: only the two deploy steps get that, so npm ci's
-      # lifecycle scripts and the build cannot read it.
-      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
-      # Inlined into the pages at build time; all public (they ship in every page).
-      # The app's canonical address: email links, sitemap, metadata (DEPLOYMENT.md).
-      NEXT_PUBLIC_APP_URL: https://net-trailers.n8builds.dev
-      # The n8builds.dev GA4 property, shared with n8builds.dev and the portfolio.
-      NEXT_PUBLIC_GA_MEASUREMENT_ID: G-JZQGKY9Q37
-      # Turnstile on the sign-in form (lib/turnstile.ts); its secret is a Worker secret.
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAF70opMyKqLHlESW
-      NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build:worker
-
-      # A build whose server throws on a cookie header never reaches the live
-      # site (scripts/check-worker.ts).
-      - name: Built Worker answers requests with a cookie
-        run: npm run check:worker
-
-      - name: Waiting for setup
-        if: env.HAS_CF_TOKEN != 'true'
-        run: echo "::notice::Built, but skipping the deploy until the CLOUDFLARE_API_TOKEN secret is added (DEPLOYMENT.md)."
-
-      - name: Deploy
-        id: deploy
-        if: env.HAS_CF_TOKEN == 'true'
-        shell: bash
+    deploy:
+        name: Deploy
+        # Only the upstream repo deploys; a fork has no Worker to deploy to.
+        if: github.repository == 'n8watkins/net_trailers'
+        runs-on: ubuntu-latest
+        timeout-minutes: 25
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          npx opennextjs-cloudflare deploy 2>&1 | tee deploy.log
-          version=$(grep -oE 'Current Version ID: [0-9a-f-]+' deploy.log | tail -1 | cut -d' ' -f4)
-          if [ -z "$version" ]; then echo "::error::The deploy printed no Current Version ID."; exit 1; fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+            NEXT_TELEMETRY_DISABLED: 1
+            HUSKY: 0
+            # Not the token itself: only the R2 upload and deploy steps get that, so npm ci's
+            # lifecycle scripts and the build cannot read it.
+            HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+            # Inlined into the pages at build time; all public (they ship in every page).
+            # The app's canonical address: email links, sitemap, metadata (DEPLOYMENT.md).
+            NEXT_PUBLIC_APP_URL: https://net-trailers.n8builds.dev
+            # The n8builds.dev GA4 property, shared with n8builds.dev and the portfolio.
+            NEXT_PUBLIC_GA_MEASUREMENT_ID: G-JZQGKY9Q37
+            # Turnstile on the sign-in form (lib/turnstile.ts); its secret is a Worker secret.
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAF70opMyKqLHlESW
+            NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN }}
+        steps:
+            - uses: actions/checkout@v7
 
-      # Every edge-cached public page, as a signed-out visitor, over about a
-      # minute: each must come from the version just deployed and load all of
-      # its /_next/static files (scripts/check-deploy.ts, DEPLOYMENT.md).
-      - name: Check the live site
-        id: check
-        if: steps.deploy.outcome == 'success'
-        continue-on-error: true
-        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-deploy.ts --build "${{ steps.deploy.outputs.version }}"
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
 
-      # A failed check means visitors are getting broken pages now. Deploying
-      # the same build again starts a fresh cache (what cleared it on
-      # 2026-11-25), so do that once to repair the site, then fail the run
-      # either way: the cause still needs a look.
-      - name: Redeploy once after a failed check
-        id: redeploy
-        if: steps.check.outcome == 'failure'
-        shell: bash
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          npx opennextjs-cloudflare deploy 2>&1 | tee redeploy.log
-          version=$(grep -oE 'Current Version ID: [0-9a-f-]+' redeploy.log | tail -1 | cut -d' ' -f4)
-          if [ -z "$version" ]; then echo "::error::The redeploy printed no Current Version ID."; exit 1; fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+            - name: Install dependencies
+              run: npm ci
 
-      - name: Check the live site again
-        id: recheck
-        if: steps.redeploy.outcome == 'success'
-        continue-on-error: true
-        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-deploy.ts --build "${{ steps.redeploy.outputs.version }}"
+            - name: Build
+              run: npm run build:worker
 
-      - name: Fail on a broken deploy
-        if: steps.check.outcome == 'failure'
-        shell: bash
-        run: |
-          if [ "${{ steps.recheck.outcome }}" = "success" ]; then
-            echo "::error::The live site served broken or outdated pages after the deploy; a second deploy repaired it. See 'Check the live site' for what visitors got."
-          else
-            echo "::error::The live site serves broken or outdated pages after the deploy, and a second deploy did not repair it. Roll back (DEPLOYMENT.md) and see 'Check the live site again'."
-          fi
-          exit 1
+            # A build whose server throws on a cookie header never reaches the live
+            # site (scripts/check-worker.ts).
+            - name: Built Worker answers requests with a cookie
+              run: npm run check:worker
+
+            - name: Waiting for setup
+              if: env.HAS_CF_TOKEN != 'true'
+              run: echo "::notice::Built, but skipping the deploy until the CLOUDFLARE_API_TOKEN secret is added (DEPLOYMENT.md)."
+
+            # Build files in R2 (DEPLOYMENT.md): each Worker version serves only the
+            # static files uploaded with it, so while a deploy spreads, and for tabs
+            # left open, a page can ask a version for /_next/static files it does
+            # not have. The Worker then answers them from R2 (worker/staticFallback.ts),
+            # so this build's files go there before it goes live. Files uploaded by
+            # earlier runs are skipped by a list kept in the Actions cache; without
+            # it everything is uploaded again, which is safe. These steps fail safe:
+            # a problem here gives a warning and the deploy goes ahead.
+            - name: Restore the list of build files in R2
+              if: env.HAS_CF_TOKEN == 'true'
+              continue-on-error: true
+              uses: actions/cache/restore@v6
+              with:
+                  path: ${{ runner.temp }}/next-static-uploaded.txt
+                  key: next-static-uploaded-${{ github.run_id }}-${{ github.run_attempt }}
+                  restore-keys: next-static-uploaded-
+
+            - name: Copy this build's files to R2
+              id: upload
+              if: env.HAS_CF_TOKEN == 'true'
+              continue-on-error: true
+              env:
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+              run: >-
+                  node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/upload-static-files.ts
+                  --list "${{ runner.temp }}/next-static-uploaded.txt"
+                  --assets .open-next/assets
+
+            # The list holds only files that reached R2, so it is saved whatever
+            # the upload step's outcome.
+            - name: Save the list of build files in R2
+              if: ${{ !cancelled() && steps.upload.outcome != 'skipped' }}
+              continue-on-error: true
+              uses: actions/cache/save@v6
+              with:
+                  path: ${{ runner.temp }}/next-static-uploaded.txt
+                  key: next-static-uploaded-${{ github.run_id }}-${{ github.run_attempt }}
+
+            - name: Deploy
+              id: deploy
+              if: env.HAS_CF_TOKEN == 'true'
+              shell: bash
+              env:
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+              run: |
+                  npx opennextjs-cloudflare deploy 2>&1 | tee deploy.log
+                  version=$(grep -oE 'Current Version ID: [0-9a-f-]+' deploy.log | tail -1 | cut -d' ' -f4)
+                  if [ -z "$version" ]; then echo "::error::The deploy printed no Current Version ID."; exit 1; fi
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+
+            # Every edge-cached public page, as a signed-out visitor, round after
+            # round until the deploy has spread (up to five minutes). It fails the
+            # run when a visitor could get a page whose /_next/static files do not
+            # load, or another broken answer, or when the deploy never finishes
+            # spreading (scripts/check-deploy.ts, DEPLOYMENT.md "After each deploy").
+            # There is no automatic second deploy: it would only start another
+            # spreading window, and a wait repairs what it used to.
+            - name: Check the live site
+              id: check
+              if: steps.deploy.outcome == 'success'
+              run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-deploy.ts --build "${{ steps.deploy.outputs.version }}"

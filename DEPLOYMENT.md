@@ -20,7 +20,7 @@ The old Vercel address, https://net-trailers.vercel.app, now redirects to the ne
 - **Caching:** the API routes' `export const revalidate` and the revalidated TMDB fetches live in the R2 bucket `net-trailers-opennext-cache`, with a regional Cache API layer and a Durable Object queue (`DOQueueHandler`) for background revalidation (`open-next.config.ts`).
   Nothing calls `revalidateTag` or `revalidatePath`, so there is no tag cache.
 - **Edge cache:** Workers Cache sits in front of the `CachedPages` entrypoint (`exports` in `wrangler.jsonc`), and the default entrypoint sends it only what is the same for everyone who may get it: the TMDB catalogue routes, optimized images, and the public pages for signed-out visitors (`worker/edgeCache.ts`).
-  Those pages name their build's `/_next/static` files, which the next deploy removes, so a page must never be served by a build other than the one that rendered it.
+  Those pages name their build's `/_next/static` files, which only that build's static assets have (other versions answer them from R2, best effort: "Build files in R2" below), so a cached page must never be served by a build other than the one that rendered it.
   Cloudflare keys this cache by Worker version, but that did not prevent it on 2026-11-25: right after a deploy, a call from the new version's default entrypoint ran on the previous version's `CachedPages` (Workers Logs show both versions in one request), and that old home page was stored where the new version read it, so signed-out visitors got a page without its CSS and JS for about ten minutes.
   Now the default entrypoint puts its version (`CF_VERSION_METADATA.id`) in the cache key and in the request, `CachedPages` renders only for its own version and stamps the answer with the `X-NetTrailers-Build` header, and the default entrypoint serves a cached answer only when that stamp is its own version.
   Anything else is rendered directly, uncached, and logged as `edge_cache_build_mismatch`.
@@ -103,16 +103,55 @@ Local runs and the end-to-end tests use Cloudflare's always-pass test keys.
 It needs a `CLOUDFLARE_API_TOKEN` repository secret: a Cloudflare API token made from the "Edit Cloudflare Workers" template, limited to the owner's account.
 Until that secret exists, the workflow builds and then skips the deploy with a notice.
 
+## Build files in R2
+
+Each Worker version serves only the static files uploaded with it, and a deploy takes a while to reach every location ([version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)).
+Until it has, a page rendered by one version can ask another version for its `/_next/static` files, in both directions: the previous build's page reaching a location already on the new version, and the new build's page reaching a location still on the previous one.
+A page left open in a tab asks for its lazy chunks long after a deploy, days later if need be.
+On 2026-12-01 this failed five of fourteen deploy checks: pages from the previous build kept coming for more than a minute after the deploy, their files answered 404 (and in four of the five, some of the new build's own files did too), so those visitors got pages without JavaScript or CSS.
+
+So every build's `/_next/static` files are also kept in R2, where any version can read them:
+
+- Before the deploy, the workflow copies the build's files to the `net-trailers-opennext-cache` bucket (the `NEXT_INC_CACHE_R2_BUCKET` binding) under `next-static/<path after /_next/static/>`, with each file's content type (`scripts/upload-static-files.ts`, using `wrangler r2 object put --remote`).
+  They are in R2 before any location serves the new HTML.
+- With the default asset-first routing (no `run_worker_first` or `not_found_handling` in `wrangler.jsonc`), a file the selected version's static assets do not have reaches the Worker: "a missing asset goes to the selected version's `fetch()` handler".
+  `worker/staticFallback.ts` answers a GET or HEAD for such a path from R2, early in `worker/index.ts`, with the stored content type, `Cache-Control: public, max-age=31536000, immutable` (what `public/_headers` gives these files), the `ETag`, `X-Content-Type-Options: nosniff` and `X-NetTrailers-Static: r2`.
+  A file R2 does not have gets the same plain 404 as before (`cheapAnswer` in `worker/edgeCache.ts`), and an R2 error is logged as `static_fallback_error` and also falls through to that 404.
+- Next names these files by their content (or puts them under a folder named by the build id), so one key never holds two different files.
+- The fallback reads only keys under `next-static/`, built from paths of plain file-name characters (letters, digits, `_`, `~`, `.`, `-`, and `/` between segments, never a `.` or `..` segment, never an encoded character).
+  OpenNext's own entries in that bucket (`incremental-cache/...`, which can hold rendered pages) are out of reach, and OpenNext never lists or prunes the bucket, so the two prefixes do not touch.
+- Only the build's `/_next/static` files are uploaded: never HTML, never anything from `public/`.
+
+The workflow keeps a list of the files already uploaded in the Actions cache (keys `next-static-uploaded-<run>`), so each deploy uploads only the files that are new to it, plus any it last uploaded more than 7 days ago (`REFRESH_DAYS` in `scripts/static-upload.ts`).
+Without the list (the first run, or GitHub evicted it after 7 days without a deploy) it uploads everything again, which is safe.
+Each upload is tried three times, eight at a time; the list gains only the files that went up.
+These steps fail safe: any problem gives a `::warning::` and the deploy goes ahead, and that build's files then reach only the versions that have them as static assets, as before this change.
+
+Nothing deletes from `next-static/`.
+A build is about 125 files and 4 to 6 MB, and a deploy uploads only the files it changed, so the prefix grows by at most about 6 MB a deploy (a few hundred MB after a hundred deploys); R2 storage is billed per GB-month after the free 10 GB.
+A lifecycle rule on the `next-static/` prefix, deleting objects older than some number of days, is the owner's to add.
+Make it well over 7 days plus the longest gap between deploys and how long a tab may stay open (90 days, say): the refresh keeps the live build's files younger than 7 days only while deploys keep happening.
+
+The known limit: the version that was live before this change has no fallback, so the first deploy of it was still exposed in the new-page, old-location direction (its pages are covered the other way).
+Every deploy after it is covered both ways, as long as the upload step worked.
+
 ## After each deploy
 
 The deploy workflow then checks the live site as a signed-out visitor (`scripts/check-deploy.ts`).
-It waits 15 seconds for the deploy to reach every location, then requests the home page and every edge-cached public page six times, ten seconds apart.
-Each answer must be a 200 stamped with the version the deploy printed (`X-NetTrailers-Build`), and every `/_next/static` file it names must load.
-If the check fails, the workflow deploys the same build once more, which starts a fresh cache, checks again, and then fails the run either way, saying whether the second deploy repaired the site.
-The second deploy is there so visitors stop getting broken pages at once; the failed run is there so the cause still gets a look.
+After 15 seconds it requests the home page and every edge-cached public page every ten seconds, and sends two uncached requests with a cookie each round.
+A page from an earlier build is expected while the deploy spreads, and with its files in R2 it loads fine.
+What fails the check at any time is what a visitor notices: a page that is not a 200, has no `X-NetTrailers-Build` stamp, names no `/_next/static` files, or names one that does not load, or a cookie request with the wrong status.
+The deploy counts as spread once every page is stamped with the version the deploy printed in two rounds in a row; if that has not happened within five minutes, the check fails too.
+That is how the 2026-11-25 failure looked (an earlier build's page stored where the new build read it, `worker/edgeCache.ts`), so look for `edge_cache_build_mismatch` in Workers Logs.
+
+Each round prints how many pages came from the deployed build and how many from an earlier one, how many build files failed to load, and how many loaded from R2 (the `X-NetTrailers-Static: r2` answers, counted when each file first loads); the end says how many seconds the deploy took to converge (also on the run's summary page).
+A failed check fails the run.
+There is no automatic second deploy any more: it only started another spreading window, and the files it was meant to repair now come from R2.
+When a run fails, read the problems the check lists: a missing file on a page from either build means R2 did not have it either (see the "Copy this build's files to R2" step of the run that built that page), or the answering version has no fallback yet (the first deploy of it).
+If visitors still get broken pages after the deploy has spread, roll back (below) or run the workflow again from the Actions tab.
 
 To run the check by hand, read the live version with `npx wrangler deployments status`, then run `node scripts/check-deploy.ts --build <version id>`.
-`--base`, `--settle`, `--rounds` and `--interval` change the address and timing.
+`--base` changes the address; `--settle`, `--interval` and `--limit` (seconds) and `--stable` (rounds in a row) change the timing.
 It only sends GET requests.
 
 ## Deploy by hand
@@ -139,6 +178,11 @@ Anything that writes (uploads, cron runs, sign-ups) is tested against a throwawa
 
 Run `npx wrangler deployments list`, then `npx wrangler rollback` (or `npx wrangler rollback <version-id>`).
 Fix forward afterwards by reverting the commit and deploying again.
+
+A rollback has the mirror problem of a deploy: pages the newer version rendered (open tabs, and locations the rollback has not reached yet) ask for the newer build's files, which the restored version's static assets do not have.
+The R2 fallback covers this too when the restored version has it (any version deployed after this change): the newer build's files were uploaded before it went live, and nothing deletes them.
+Rolling back to a version from before the fallback leaves open pages of newer builds without their lazy chunks until they are reloaded.
+The deploy check does not run for a rollback; check by hand with `node scripts/check-deploy.ts --build <restored version id>`.
 
 ## Moving off Vercel
 
