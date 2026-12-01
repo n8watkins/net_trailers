@@ -1,337 +1,269 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import {
-    LinkIcon,
-    UserIcon,
-    EyeIcon,
-    ClockIcon,
-    PlusCircleIcon,
-    ArrowLeftIcon,
-} from '@heroicons/react/24/outline'
-import { SharedCollectionData } from '../../../types/sharing'
-import { Content } from '../../../typings'
+import { LinkIcon, RectangleStackIcon } from '@heroicons/react/24/solid'
+import { CheckIcon, PlusIcon, UserIcon } from '@heroicons/react/24/outline'
+
+import SubPageLayout from '../../../components/layout/SubPageLayout'
+import PageHeader from '../../../components/layout/PageHeader'
+import PageEmptyState, { emptyStateActionClass } from '../../../components/layout/PageEmptyState'
+import PageLoader from '../../../components/common/PageLoader'
 import ContentCard from '../../../components/common/ContentCard'
-import ContentGridSpacer from '../../../components/common/ContentGridSpacer'
+import ContentGrid from '../../../components/common/ContentGrid'
+import Link from '../../../components/common/Link'
 import { useToast } from '../../../hooks/useToast'
-import { useSessionStore } from '../../../stores/sessionStore'
 import { authenticatedFetch } from '../../../lib/authenticatedFetch'
+import { useAuthStore } from '../../../stores/authStore'
+import { useModalStore } from '../../../stores/modalStore'
+import { useSessionStore } from '../../../stores/sessionStore'
+import { COLLECTION_CONSTRAINTS, type UserList } from '../../../types/collections'
+import { SHARE_CONSTRAINTS, type SharedCollectionData } from '../../../types/sharing'
+import type { Content } from '../../../typings'
+
+/** The header's action button: the same pill as "New collection" on Collections. */
+const ACTION_BUTTON =
+    'inline-flex h-9 items-center gap-2 rounded-full bg-brand-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-400 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black'
+
+type LoadState =
+    | { kind: 'loading' }
+    | { kind: 'missing' }
+    | { kind: 'error' }
+    | { kind: 'ready'; data: SharedCollectionData }
+
+function titlesLabel(count: number): string {
+    return `${count} ${count === 1 ? 'title' : 'titles'}`
+}
+
+/** "(Copy)" added without going past the longest name a collection may have. */
+function copyName(name: string): string {
+    const suffix = ' (Copy)'
+    return `${name.slice(0, COLLECTION_CONSTRAINTS.MAX_NAME_LENGTH - suffix.length)}${suffix}`
+}
 
 /**
  * SharedCollectionViewPage
  *
- * Public page for viewing shared collections via a share link.
- * No authentication required for viewing. The share is validated
- * server-side (isActive + expiry).
+ * Public page for a collection shared by link. Anyone with the link sees it,
+ * signed in or not. The API returns the titles saved in the link (card fields
+ * only, Child Safety Mode applied for this visitor) in one request.
  *
- * Duplication ("Save to My Collections") requires an Auth.js session and
- * calls the authenticated /api/collections/duplicate endpoint via
- * authenticatedFetch (cookie-based - no bearer token).
+ * "Save to My Collections" copies those titles into the signed-in visitor's
+ * account through /api/collections/duplicate when the owner allows copies.
  */
 export default function SharedCollectionViewPage() {
     const params = useParams()
     const router = useRouter()
-    const shareId = params?.shareId as string
+    const shareId = (params?.shareId as string) ?? ''
 
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
-    const [shareData, setShareData] = useState<SharedCollectionData | null>(null)
-    const [collectionItems, setCollectionItems] = useState<Content[]>([])
-    const [isDuplicating, setIsDuplicating] = useState(false)
+    const [state, setState] = useState<LoadState>({ kind: 'loading' })
+    const [isSaving, setIsSaving] = useState(false)
+    const [savedId, setSavedId] = useState<string | null>(null)
 
     const { showSuccess, showError } = useToast()
-    const sessionType = useSessionStore((state) => state.sessionType)
-    const getUserId = useSessionStore((state) => state.getUserId)
+    const sessionType = useSessionStore((s) => s.sessionType)
+    const openAuthModal = useModalStore((s) => s.openAuthModal)
+    const isSignedIn = sessionType === 'authenticated'
 
-    const isAuthenticated = sessionType !== null && sessionType !== 'guest'
-    const userId = getUserId()
-
-    useEffect(() => {
-        loadSharedCollection()
-    }, [shareId])
-
-    const loadSharedCollection = async () => {
+    const load = useCallback(async () => {
+        setState({ kind: 'loading' })
         try {
-            setIsLoading(true)
-            setError(null)
-
-            // Public GET - no auth required.
-            const response = await fetch(`/api/shares/${shareId}`)
-            const data = await response.json()
-
-            if (!data.success) {
-                setError(data.error || 'Failed to load shared collection')
+            const response = await fetch(`/api/shares/${encodeURIComponent(shareId)}`)
+            if (response.status === 404) {
+                setState({ kind: 'missing' })
                 return
             }
+            const body = await response.json()
+            if (!response.ok || !body.success) {
+                setState({ kind: 'error' })
+                return
+            }
+            setState({ kind: 'ready', data: body.data as SharedCollectionData })
 
-            setShareData(data.data)
-
-            // Track view via POST (CSRF-protected by proxy.ts, fire-and-forget).
-            fetch(`/api/shares/${shareId}`, { method: 'POST' }).catch(() => {
-                // Silently ignore view tracking errors.
-            })
-
-            // Load full content details from TMDB for each item in the snapshot.
-            await loadCollectionItems(data.data.contentIds)
-        } catch (err) {
-            console.error('Error loading shared collection:', err)
-            setError('Failed to load shared collection')
-        } finally {
-            setIsLoading(false)
+            // Count the view (POST, same origin only); never blocks the page.
+            fetch(`/api/shares/${encodeURIComponent(shareId)}`, { method: 'POST' }).catch(
+                () => undefined
+            )
+        } catch {
+            setState({ kind: 'error' })
         }
-    }
+    }, [shareId])
 
-    const loadCollectionItems = async (contentIds: number[]) => {
-        try {
-            // Fetch content details from TMDB (movie first, then TV fallback).
-            const itemPromises = contentIds.slice(0, 50).map(async (id) => {
-                try {
-                    const movieRes = await fetch(`/api/movies/${id}`)
-                    if (movieRes.ok) {
-                        const movie = await movieRes.json()
-                        return { ...movie, media_type: 'movie' } as Content
-                    }
-                } catch {
-                    // Fall through to TV attempt.
-                }
+    useEffect(() => {
+        load()
+    }, [load])
 
-                try {
-                    const tvRes = await fetch(`/api/movies/${id}`)
-                    if (tvRes.ok) {
-                        const show = await tvRes.json()
-                        return { ...show, media_type: 'tv' } as Content
-                    }
-                } catch {
-                    // Item not found.
-                }
-
-                return null
-            })
-
-            const items = await Promise.all(itemPromises)
-            const validItems = items.filter((item): item is Content => item !== null)
-            setCollectionItems(validItems)
-        } catch (err) {
-            console.error('Error loading collection items:', err)
-        }
-    }
-
-    const handleDuplicateCollection = async () => {
-        if (!isAuthenticated || !userId) {
-            showError('Sign in required', 'Please sign in to save collections')
+    const handleSave = async () => {
+        if (state.kind !== 'ready') return
+        if (!isSignedIn) {
+            openAuthModal('signin')
             return
         }
-
-        if (!shareData || !shareData.canDuplicate) {
-            showError('Not allowed', 'The owner has disabled duplication for this collection')
-            return
-        }
-
-        setIsDuplicating(true)
-
+        const { share, titles } = state.data
+        setIsSaving(true)
         try {
-            // Auth.js session cookie is sent automatically by authenticatedFetch.
             const response = await authenticatedFetch('/api/collections/duplicate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: `${shareData.share.collectionName} (Copy)`,
-                    items: collectionItems,
-                }),
+                body: JSON.stringify({ name: copyName(share.collectionName), items: titles }),
             })
-
-            const data = await response.json()
-
-            if (data.success) {
-                showSuccess(
-                    'Collection saved!',
-                    `"${shareData.share.collectionName}" has been added to your collections`
-                )
-                setTimeout(() => {
-                    router.push('/collections')
-                }, 2000)
-            } else {
-                showError('Failed to save collection', data.error)
+            const body = await response.json().catch(() => ({}))
+            if (!response.ok || !body.success) {
+                showError('Could not save the collection', body.error || 'Please try again.')
+                return
             }
-        } catch (err) {
-            console.error('Error duplicating collection:', err)
-            showError('Failed to save collection', 'Please try again later')
+            const collection = body.collection as UserList
+            // The server saved it; add it to this page's copy of the account so a
+            // later save from this tab keeps it, and its page can open straight away.
+            useAuthStore.setState((s) => ({
+                userCreatedWatchlists: [
+                    ...s.userCreatedWatchlists.filter((list) => list.id !== collection.id),
+                    collection,
+                ],
+            }))
+            setSavedId(collection.id)
+            showSuccess('Saved to your collections', `"${collection.name}" is in Collections`)
+        } catch {
+            showError('Could not save the collection', 'Please check your connection.')
         } finally {
-            setIsDuplicating(false)
+            setIsSaving(false)
         }
     }
 
-    const formatExpirationDate = (timestamp: number | null): string => {
-        if (!timestamp) return 'Never expires'
-        const date = new Date(timestamp)
-        const now = new Date()
-        const daysLeft = Math.ceil((date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-
-        if (daysLeft < 0) return 'Expired'
-        if (daysLeft === 0) return 'Expires today'
-        if (daysLeft === 1) return 'Expires tomorrow'
-        return `Expires in ${daysLeft} days`
-    }
-
-    // Loading state
-    if (isLoading) {
+    if (state.kind === 'loading') {
         return (
-            <div className="min-h-screen bg-black flex items-center justify-center">
-                <div className="text-center">
-                    <div className="h-12 w-12 animate-spin rounded-full border-4 border-brand-500 border-t-transparent mx-auto mb-4" />
-                    <p className="text-white text-lg">Loading shared collection...</p>
+            <SubPageLayout>
+                <div className="py-16">
+                    <PageLoader inline message="Loading shared collection..." />
                 </div>
-            </div>
+            </SubPageLayout>
         )
     }
 
-    // Error state
-    if (error || !shareData) {
+    if (state.kind !== 'ready') {
+        const missing = state.kind === 'missing'
         return (
-            <div className="min-h-screen bg-black flex items-center justify-center">
-                <div className="text-center max-w-md mx-auto px-4">
-                    <div className="rounded-full bg-brand-500/20 p-4 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-                        <LinkIcon className="h-8 w-8 text-brand-400" />
-                    </div>
-                    <h1 className="text-2xl font-bold text-white mb-2">Share Link Not Found</h1>
-                    <p className="text-gray-400 mb-6">
-                        {error ||
-                            'This share link may have been deleted, deactivated, or has expired.'}
-                    </p>
-                    <button
-                        onClick={() => router.push('/')}
-                        className="px-6 py-3 rounded-md bg-brand-500 text-white font-medium hover:bg-brand-600 transition inline-flex items-center gap-2"
-                    >
-                        <ArrowLeftIcon className="h-5 w-5" />
-                        Go to Home
-                    </button>
-                </div>
-            </div>
+            <SubPageLayout>
+                <PageEmptyState
+                    icon={<LinkIcon />}
+                    title={missing ? 'This link does not work' : 'Could not load this collection'}
+                    description={
+                        missing
+                            ? 'The owner may have turned it off or deleted it, or it has expired.'
+                            : 'Something went wrong on our side. Please try again.'
+                    }
+                    action={
+                        missing ? (
+                            <Link href="/" className={emptyStateActionClass}>
+                                Go to Home
+                            </Link>
+                        ) : (
+                            <button type="button" onClick={load} className={emptyStateActionClass}>
+                                Try again
+                            </button>
+                        )
+                    }
+                />
+            </SubPageLayout>
         )
     }
 
-    const { share, ownerName, canDuplicate } = shareData
+    const { share, titles, ownerName, canDuplicate } = state.data
+    const shownCap = Math.min(share.itemCount, SHARE_CONSTRAINTS.MAX_SHARED_TITLES)
+    const hiddenByChildSafety = Math.max(0, shownCap - titles.length)
+    const isTruncated = share.itemCount > SHARE_CONSTRAINTS.MAX_SHARED_TITLES
+
+    const saveAction =
+        canDuplicate && titles.length > 0 ? (
+            savedId ? (
+                <button
+                    type="button"
+                    onClick={() => router.push(`/collections/${savedId}`)}
+                    className={ACTION_BUTTON}
+                >
+                    <CheckIcon aria-hidden className="h-4 w-4" />
+                    Open my copy
+                </button>
+            ) : (
+                <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={isSaving || sessionType === 'initializing'}
+                    className={ACTION_BUTTON}
+                >
+                    {isSaving ? (
+                        <span
+                            aria-hidden
+                            className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                        />
+                    ) : (
+                        <PlusIcon aria-hidden className="h-4 w-4" />
+                    )}
+                    {isSignedIn ? 'Save to My Collections' : 'Sign in to save a copy'}
+                </button>
+            )
+        ) : undefined
 
     return (
-        <div className="min-h-screen bg-black text-white">
-            {/* Header */}
-            <div className="bg-gradient-to-b from-[#1a1a1a] to-black border-b border-[#313131]">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    {/* Back button */}
-                    <button
-                        onClick={() => router.push('/')}
-                        className="flex items-center gap-2 text-gray-400 hover:text-white transition mb-6"
-                    >
-                        <ArrowLeftIcon className="h-5 w-5" />
-                        Back to Home
-                    </button>
-
-                    {/* Collection header */}
-                    <div className="flex items-start justify-between gap-6">
-                        <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                                <div className="rounded-full bg-blue-600/20 p-2">
-                                    <LinkIcon className="h-6 w-6 text-blue-600" />
-                                </div>
-                                <h1 className="text-3xl font-bold">{share.collectionName}</h1>
-                            </div>
-
-                            {/* Metadata */}
-                            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-400 mt-4">
-                                {ownerName && (
-                                    <div className="flex items-center gap-2">
-                                        <UserIcon className="h-4 w-4" />
-                                        <span>Shared by {ownerName}</span>
-                                    </div>
-                                )}
-                                <div className="flex items-center gap-2">
-                                    <EyeIcon className="h-4 w-4" />
-                                    <span>{share.viewCount} views</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <ClockIcon className="h-4 w-4" />
-                                    <span>{formatExpirationDate(share.expiresAt)}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span>•</span>
-                                    <span>{share.itemCount} items</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Duplicate button */}
-                        {canDuplicate && (
-                            <button
-                                onClick={handleDuplicateCollection}
-                                disabled={!isAuthenticated || isDuplicating}
-                                className="px-6 py-3 rounded-md bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2"
-                                title={
-                                    !isAuthenticated
-                                        ? 'Sign in to save this collection'
-                                        : 'Save this collection to your account'
-                                }
-                            >
-                                {isDuplicating ? (
-                                    <>
-                                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                        Saving...
-                                    </>
-                                ) : (
-                                    <>
-                                        <PlusCircleIcon className="h-5 w-5" />
-                                        {isAuthenticated
-                                            ? 'Save to My Collections'
-                                            : 'Sign In to Save'}
-                                    </>
-                                )}
-                            </button>
+        <SubPageLayout hideHeader>
+            <div className="space-y-6">
+                <PageHeader
+                    title={share.collectionName}
+                    icon={<RectangleStackIcon />}
+                    actions={saveAction}
+                    titleLines={2}
+                >
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-400">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-gray-300">
+                            <LinkIcon aria-hidden className="h-4 w-4 text-brand-400" />
+                            Shared collection
+                        </span>
+                        {ownerName && (
+                            <span className="inline-flex min-w-0 items-center gap-1.5">
+                                <UserIcon aria-hidden className="h-4 w-4 shrink-0" />
+                                <span className="truncate">Shared by {ownerName}</span>
+                            </span>
                         )}
-                    </div>
+                        <span>{titlesLabel(share.itemCount)}</span>
+                    </p>
+                </PageHeader>
 
-                    {/* Info banner if duplication disabled */}
-                    {!canDuplicate && (
-                        <div className="mt-4 rounded-md bg-amber-500/10 border border-amber-500/30 px-4 py-3">
-                            <p className="text-sm text-amber-200">
-                                <strong>Note:</strong> The owner has disabled saving this
-                                collection. You can only view the contents.
-                            </p>
-                        </div>
-                    )}
-                </div>
-            </div>
+                {(isTruncated || hiddenByChildSafety > 0) && titles.length > 0 && (
+                    <p className="text-sm text-gray-400">
+                        {isTruncated &&
+                            `Showing the first ${SHARE_CONSTRAINTS.MAX_SHARED_TITLES} titles. `}
+                        {hiddenByChildSafety > 0 &&
+                            `Child Safety Mode hides ${titlesLabel(hiddenByChildSafety)}.`}
+                    </p>
+                )}
 
-            {/* Collection grid */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                {collectionItems.length === 0 ? (
-                    <div className="text-center py-12">
-                        <p className="text-gray-400">This collection is empty</p>
-                    </div>
+                {titles.length === 0 ? (
+                    <PageEmptyState
+                        icon={<RectangleStackIcon />}
+                        title="No titles to show"
+                        description={
+                            hiddenByChildSafety > 0
+                                ? 'Child Safety Mode hides every title in this collection.'
+                                : 'This collection has no titles.'
+                        }
+                        action={
+                            <Link href="/" className={emptyStateActionClass}>
+                                Go to Home
+                            </Link>
+                        }
+                    />
                 ) : (
-                    <div className="flex flex-wrap justify-between gap-x-6 sm:gap-x-8 md:gap-x-10 lg:gap-x-12 gap-y-3 sm:gap-y-4 md:gap-y-5 [&>*]:flex-none">
-                        {collectionItems.map((item) => (
-                            <ContentCard key={item.id} content={item} />
+                    <ContentGrid>
+                        {titles.map((title) => (
+                            <ContentCard
+                                key={`${title.media_type}-${title.id}`}
+                                content={title as unknown as Content}
+                                fluid
+                            />
                         ))}
-                        <ContentGridSpacer />
-                    </div>
+                    </ContentGrid>
                 )}
             </div>
-
-            {/* Footer info */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-[#313131]">
-                <div className="rounded-md bg-[#1a1a1a] border border-[#313131] px-6 py-4">
-                    <p className="text-sm text-gray-400 text-center">
-                        Shared via{' '}
-                        <button
-                            onClick={() => router.push('/')}
-                            className="text-blue-400 hover:text-blue-300 transition"
-                        >
-                            NetTrailers
-                        </button>{' '}
-                        • Discover and share your favorite movies and TV shows
-                    </p>
-                </div>
-            </div>
-        </div>
+        </SubPageLayout>
     )
 }

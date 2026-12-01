@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                 const ownerName = shareData.ownerName || ''
 
                 description = ownerName
-                    ? `${ownerName} shared "${collectionName}" with ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`
-                    : `"${collectionName}" - ${itemCount} ${itemCount === 1 ? 'item' : 'items'}`
+                    ? `${ownerName} shared "${collectionName}" with ${itemCount} ${itemCount === 1 ? 'title' : 'titles'}`
+                    : `"${collectionName}" - ${itemCount} ${itemCount === 1 ? 'title' : 'titles'}`
             }
         }
     } catch (error) {

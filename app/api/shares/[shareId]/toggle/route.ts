@@ -2,7 +2,9 @@
  * PATCH /api/shares/[shareId]/toggle
  *
  * Activate or deactivate a share link. Auth.js session required.
- * Only the owner may toggle (enforced in the query layer).
+ * Only the owner may toggle (enforced in the query layer). Switching a link
+ * back on answers 409 when the owner already has the most active links
+ * allowed (SHARE_CONSTRAINTS.MAX_ACTIVE_SHARES), as making a new one does.
  *
  * Request body:
  * {
@@ -20,7 +22,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
-import { toggleShare } from '@/db/queries/shares'
+import { ShareRequestError, toggleShare } from '@/db/queries/shares'
 import { apiError } from '@/utils/debugLogger'
 
 interface RouteContext {
@@ -42,15 +44,16 @@ async function handleToggleShare(
 
         const { shareId } = await context.params
 
-        if (!shareId) {
+        let body: unknown
+        try {
+            body = await request.json()
+        } catch {
             return NextResponse.json(
-                { success: false, error: 'Share ID is required' },
+                { success: false, error: 'Invalid JSON body' },
                 { status: 400 }
             )
         }
-
-        const body = await request.json()
-        const { isActive } = body
+        const isActive = (body as { isActive?: unknown } | null)?.isActive
 
         if (typeof isActive !== 'boolean') {
             return NextResponse.json(
@@ -59,7 +62,7 @@ async function handleToggleShare(
             )
         }
 
-        // Ownership is enforced inside toggleShare (throws on mismatch).
+        // Ownership and the active-link limit are enforced inside toggleShare.
         await toggleShare(shareId, userId, isActive)
 
         return NextResponse.json({
@@ -67,14 +70,17 @@ async function handleToggleShare(
             message: `Share link ${isActive ? 'activated' : 'deactivated'} successfully`,
         })
     } catch (error) {
+        if (error instanceof ShareRequestError) {
+            return NextResponse.json(
+                { success: false, error: error.message },
+                { status: error.status }
+            )
+        }
         apiError('Error toggling share status:', error)
-
-        const errorMessage =
-            error instanceof Error ? error.message : 'Failed to toggle share status'
-
-        const status = errorMessage.includes('Only the owner') ? 403 : 500
-
-        return NextResponse.json({ success: false, error: errorMessage }, { status })
+        return NextResponse.json(
+            { success: false, error: 'Failed to update the share link' },
+            { status: 500 }
+        )
     }
 }
 

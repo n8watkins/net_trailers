@@ -209,7 +209,8 @@ describe('share owner name', () => {
 
         await db.delete(profiles).where(eq(profiles.userId, 'owner'))
         const noName = await getSharedCollectionData('share-aaaa1')
-        expect(noName?.ownerName).toBe('Anonymous')
+        // No real name anywhere: left out, never made up
+        expect(noName?.ownerName).toBeUndefined()
         expect(JSON.stringify(noName)).not.toContain('@test.dev')
     })
 })

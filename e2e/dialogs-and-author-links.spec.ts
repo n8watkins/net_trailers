@@ -68,20 +68,48 @@ test('Tab moves through a dialog opened from another dialog', async ({ baseURL }
     await page.goto('/settings/share')
     await expect(page.getByRole('button', { name: 'Manage Sharing' })).toBeVisible()
 
-    // One share to manage: of the account's first collection. A new account's
-    // built-in collections are saved by its first page load, so wait for them.
-    let collectionId = ''
+    // One share to manage, of a collection with saved titles (a link holds a
+    // collection's saved titles, so one without any cannot be shared). A new
+    // account's built-in collections are saved by its first page load, so wait
+    // for them before adding one next to them.
+    let preferences: { userCreatedWatchlists?: unknown[] } | undefined
     await expect
         .poll(
             async () => {
                 const res = await page.request.get('/api/user/preferences')
-                const lists = (await res.json()).preferences?.userCreatedWatchlists ?? []
-                collectionId = lists[0]?.id ?? ''
-                return collectionId
+                preferences = (await res.json()).preferences
+                return preferences?.userCreatedWatchlists?.length ?? 0
             },
             { timeout: 20_000 }
         )
-        .not.toBe('')
+        .toBeGreaterThan(0)
+    const movies = await (await page.request.get('/api/movies/trending')).json()
+    const collectionId = `dialogs-${stamp}`
+    const saved = await page.request.put('/api/user/preferences', {
+        headers,
+        data: {
+            preferences: {
+                ...preferences,
+                userCreatedWatchlists: [
+                    ...(preferences?.userCreatedWatchlists ?? []),
+                    {
+                        id: collectionId,
+                        name: 'Dialog check',
+                        items: movies.results
+                            .slice(0, 2)
+                            .map((m: object) => ({ ...m, media_type: 'movie' })),
+                        createdAt: Date.now(),
+                        updatedAt: Date.now(),
+                        collectionType: 'manual',
+                        displayAsRow: false,
+                        order: 99,
+                        enabled: true,
+                    },
+                ],
+            },
+        },
+    })
+    expect(saved.ok(), await saved.text()).toBe(true)
     const created = await page.request.post('/api/shares/create', {
         headers,
         data: { collectionId },

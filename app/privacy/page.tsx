@@ -114,6 +114,14 @@ export default function PrivacyPage() {
                             sections it shows: rankings, collections, liked titles, watch history,
                             threads and polls. The rest is visible only to you.
                         </p>
+                        <p className="mb-4">
+                            If you make a share link for a collection, anyone who has the link can
+                            see that collection&apos;s name and its titles, and your display name
+                            unless you switch that off when you make it. This works even while your
+                            profile is private. The link never shows your email address. You can
+                            turn a link off or delete it at any time in Settings, Share &amp;
+                            Export.
+                        </p>
 
                         <h3 className="text-xl font-semibold text-white mb-3">
                             2.3 Requests and limits

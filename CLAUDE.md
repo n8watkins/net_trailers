@@ -133,7 +133,8 @@ The app handles both movies and TV shows through a unified type system:
 **Sharing & Social**:
 
 - `/api/shares/create` - Create share link
-- `/api/shares/[shareId]` - Get shared content
+- `/api/shares/[shareId]` - Get shared content (public), count a view, delete
+- `/api/shares/[shareId]/toggle`, `/api/shares/[shareId]/refresh` - Turn a link off or on, update its titles
 - `/api/public-profile/[userId]` - Public profile data
 
 **Moderation** (content reports):
@@ -170,7 +171,12 @@ The app handles both movies and TV shows through a unified type system:
 - **Public Profiles**: `/users/[userId]` routes show public profiles; the owner chooses which sections show (rankings, collections, liked titles, watch history, threads, polls; see `types/profile.ts`, `lib/publicProfile.ts`)
     - A profile is private until its owner switches it on, and `db/queries/profileVisibility.ts` is the one place that decides "public or not" (only a saved `true` counts); every route and the author links on rankings (`authorProfilePublic`) use it
     - A new account has no row in `profiles`: the owner's first save through `PATCH /api/profiles/[userId]` creates it (`createProfileForAccount` in `db/queries/profiles.ts`), with the account's name or "User" as the display name, never one made from the email address
-    - Collection share links (`/shared/[shareId]`, `app/api/shares`) are not usable end to end; see `docs/HANDOFF.md` before touching them
+- **Collection share links** (`/shared/[shareId]`, `app/api/shares`, `db/queries/shares.ts`), separate from the public profile and working while it is private:
+    - A signed-in owner makes one with Share on the collection's page (`components/sharing/ShareModal.tsx`); it is offered only for a saved collection with saved titles (`canShareCollection` in `utils/sharedTitles.ts`), never for guests or Watch Later
+    - The link holds a snapshot of the saved titles (card fields only, `toSharedTitles`), taken from the owner's stored data; "Update titles" (`POST /api/shares/[shareId]/refresh`) replaces it with the collection as it is now
+    - `GET /api/shares/[shareId]` answers anyone: the name, the owner's display name when the owner leaves it on (from the profile, never the email), and at most `SHARE_CONSTRAINTS.MAX_SHARED_TITLES` titles with Child Safety Mode applied for the visitor; no owner id
+    - Ids are UUIDs, or 8 to 32 URL-safe characters for old links (`isValidShareId` in `types/sharing.ts`); a malformed, unknown, switched-off or expired link answers 404
+    - 50 links per user, 25 active; making one and switching one back on both check the active limit
 
 **Turso tables**: see `db/schema.ts` (the Auth.js adapter tables, user preferences and profiles, interactions, notifications, rankings, forum, shares, activity, signup logs, the admin audit log, cron runs, the AI usage and rate-limit counters); queries are in `db/queries/*.ts`.
 
@@ -233,7 +239,7 @@ The app handles both movies and TV shows through a unified type system:
 - **Visual indicators**: "Auto" badge, "+N" new items badge, "Updated X ago" timestamp
 - **Limits**: 20 collections for authenticated users, 3 for guests
 - **Advanced filters**: Year range, rating, cast, director, popularity, vote count
-- **Sharing**: Generate shareable links with public view pages
+- **Sharing**: Share on a collection's page makes a link anyone can open (`/shared/[shareId]`); it shows the collection's saved titles, so a genre collection without saved titles cannot be shared
 
 #### Unified Genre System
 
