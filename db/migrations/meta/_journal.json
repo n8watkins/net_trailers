@@ -1,48 +1,48 @@
 {
-  "version": "7",
-  "dialect": "sqlite",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "6",
-      "when": 1782014279260,
-      "tag": "0000_perfect_wolfsbane",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1782040070491,
-      "tag": "0001_mean_shadowcat",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1794193763647,
-      "tag": "0002_ai_usage_and_health",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1794324044151,
-      "tag": "0003_rate_limits",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1794368993462,
-      "tag": "0004_admin_audit_and_user_dates",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "6",
-      "when": 1796088790849,
-      "tag": "0005_drop_follows_and_badges",
-      "breakpoints": true
-    }
-  ]
+    "version": "7",
+    "dialect": "sqlite",
+    "entries": [
+        {
+            "idx": 0,
+            "version": "6",
+            "when": 1782014279260,
+            "tag": "0000_perfect_wolfsbane",
+            "breakpoints": true
+        },
+        {
+            "idx": 1,
+            "version": "6",
+            "when": 1782040070491,
+            "tag": "0001_mean_shadowcat",
+            "breakpoints": true
+        },
+        {
+            "idx": 2,
+            "version": "6",
+            "when": 1794193763647,
+            "tag": "0002_ai_usage_and_health",
+            "breakpoints": true
+        },
+        {
+            "idx": 3,
+            "version": "6",
+            "when": 1794324044151,
+            "tag": "0003_rate_limits",
+            "breakpoints": true
+        },
+        {
+            "idx": 4,
+            "version": "6",
+            "when": 1794368993462,
+            "tag": "0004_admin_audit_and_user_dates",
+            "breakpoints": true
+        },
+        {
+            "idx": 5,
+            "version": "6",
+            "when": 1796088790849,
+            "tag": "0005_drop_follows_and_badges",
+            "breakpoints": true
+        }
+    ]
 }
