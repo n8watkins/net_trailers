@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { stubExternalMedia } from './stub-media'
+import { titleWindow } from './title-window'
 
 /**
  * Trailers set no YouTube cookies (audit K2). Nothing from YouTube loads until
@@ -58,7 +59,7 @@ test('a trailer loads its player API from this site, nothing from youtube.com', 
     expect(relayed).toBe(0)
 
     // A click before hydration (or mid slide change) does nothing: retry until it opens.
-    const title = page.locator('.MuiModal-root h3').first()
+    const title = titleWindow(page).locator('h3').first()
     await expect(async () => {
         await page
             .getByRole('button', { name: /More Info/i })

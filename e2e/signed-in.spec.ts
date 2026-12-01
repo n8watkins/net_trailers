@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 
 import { stubExternalMedia } from './stub-media'
+import { titleWindow } from './title-window'
 
 /**
  * Signed-in flows through the real email magic-link sign-in (test-mode
@@ -27,7 +28,7 @@ async function readMagicLink(): Promise<string> {
 async function openHeroTitle(page: Page): Promise<string> {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
-    const title = page.locator('.MuiModal-root h3').first()
+    const title = titleWindow(page).locator('h3').first()
     // A click before hydration (or mid slide change) does nothing: retry until it opens
     await expect(async () => {
         await page
@@ -49,7 +50,7 @@ async function openHeroSlide(page: Page, index: number): Promise<string> {
     const thumb = page.getByRole('button', { name: new RegExp(`^Go to slide ${index}: `) })
     const label = (await thumb.getAttribute('aria-label')) ?? ''
     const slideTitle = label.replace(/^Go to slide \d+: /, '')
-    const title = page.locator('.MuiModal-root h3').first()
+    const title = titleWindow(page).locator('h3').first()
     await expect(async () => {
         if (await title.isVisible()) await page.keyboard.press('Escape')
         await thumb.click()
@@ -99,11 +100,7 @@ test('signs in with an emailed magic link', async () => {
 
 test('adds a title to My List and removes it', async () => {
     heroTitle = await openHeroTitle(page)
-    await page
-        .locator('.MuiModal-root')
-        .getByRole('button', { name: 'Add to lists' })
-        .first()
-        .click()
+    await titleWindow(page).getByRole('button', { name: 'Add to lists' }).first().click()
     // The default list is called "Watch Later" for everyone
     const watchlist = page.getByRole('button', { name: /^Watch Later/ })
     await watchlist.click()
@@ -116,7 +113,7 @@ test('adds a title to My List and removes it', async () => {
 
 test('likes a title, and the like shows in My Ratings', async () => {
     heroTitle = await openHeroTitle(page)
-    const modal = page.locator('.MuiModal-root')
+    const modal = titleWindow(page)
     // The title's own Like comes first; More Like cards below have their own
     await modal
         .getByRole('button', { name: /^Like$/ })
@@ -134,7 +131,7 @@ test('likes a title, and the like shows in My Ratings', async () => {
 
 test('hides a title and shows it again', async () => {
     const title = await openHeroTitle(page)
-    const modal = page.locator('.MuiModal-root')
+    const modal = titleWindow(page)
     await modal.getByRole('button', { name: 'Hide from recommendations' }).click()
     await expect(page.getByText(`${title} Hidden`)).toBeVisible()
     await modal.getByRole('button', { name: 'Show in recommendations' }).click()
@@ -146,7 +143,7 @@ test('hiding a liked title keeps the like', async () => {
     // heroTitle was liked above; hiding it must not remove the like
     await page.goto('/ratings')
     await page.getByText(heroTitle).first().click()
-    const modal = page.locator('.MuiModal-root')
+    const modal = titleWindow(page)
     await modal.getByRole('button', { name: 'Hide from recommendations' }).click()
     await expect(page.getByText(`${heroTitle} Hidden`)).toBeVisible()
     await closeModal(page)
@@ -161,7 +158,7 @@ test('creates a collection and adds a title to it', async () => {
     // "More Like <title>  + New Collection" needs similar titles, which the
     // recorded TMDB fixtures have for some hero titles only: take the first
     // slide that has them, instead of whichever slide the carousel is on.
-    const modal = page.locator('.MuiModal-root')
+    const modal = titleWindow(page)
     const newCollection = modal.getByRole('button', { name: /New Collection/ }).first()
     for (let slide = 1; slide <= 5; slide++) {
         heroTitle = await openHeroSlide(page, slide)
@@ -185,7 +182,7 @@ test('creates a collection and adds a title to it', async () => {
     // Change the new collection straight away, with no reload. It starts with this
     // title, so take it out and put it back. The collection used to lose such edits
     // when its ~14 per-title saves landed after them; it now saves in one write.
-    const titleModal = page.locator('.MuiModal-root')
+    const titleModal = titleWindow(page)
     await titleModal.getByRole('button', { name: 'Add to lists' }).first().click()
     const favorites = titleModal.getByRole('button', { name: /E2E Favorites/ })
     await favorites.click()
