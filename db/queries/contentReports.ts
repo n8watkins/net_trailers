@@ -111,7 +111,12 @@ export type ReviewResult =
           /** Images of the removed posts; the route deletes the files (lib/postUploads.ts). */
           removedImages?: PostImage[]
       }
-    | { ok: false; error: 'not_found' | 'already_reviewed' }
+    | {
+          ok: false
+          error: 'not_found' | 'already_reviewed'
+          /** Images this call deleted before it lost the race; the route still deletes the files. */
+          removedImages?: PostImage[]
+      }
 
 async function getReport(reportId: string) {
     const [row] = await db
@@ -178,7 +183,13 @@ export async function removeReportedContent(
         removedImages = deleted?.images ?? []
     } else if (contentType === 'poll') {
         if (await getPollById(contentId)) {
-            await deletePoll(contentId, adminId)
+            try {
+                await deletePoll(contentId, adminId)
+            } catch (error) {
+                // Its owner may delete it between the check and here: that is content gone.
+                if (await getPollById(contentId)) throw error
+                contentGone = true
+            }
         } else {
             contentGone = true
         }
@@ -188,6 +199,7 @@ export async function removeReportedContent(
 
     const reviewedAt = Date.now()
     let closed = 0
+    let closedThisReport = false
     for (const [type, ids] of closeTargets) {
         for (let i = 0; i < ids.length; i += 50) {
             const rows = await db
@@ -202,8 +214,13 @@ export async function removeReportedContent(
                 )
                 .returning({ id: contentReports.id })
             closed += rows.length
+            if (rows.some((r) => r.id === reportId)) closedThisReport = true
         }
     }
+
+    // Two admins removing at once: only the one whose update closed this report wins,
+    // so only one audit entry is written. The loser still hands back the images it deleted.
+    if (!closedThisReport) return { ok: false, error: 'already_reviewed', removedImages }
 
     return {
         ok: true,

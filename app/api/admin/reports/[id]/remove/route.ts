@@ -23,6 +23,7 @@ export async function POST(_request: NextRequest, context: { params: Promise<{ i
 
     const result = await removeReportedContent(id.data, guard.actor.userId)
     if (!result.ok) {
+        await deletePostImages(result.removedImages ?? [])
         return result.error === 'not_found'
             ? NextResponse.json({ error: 'Report not found' }, { status: 404 })
             : NextResponse.json({ error: 'This report was already reviewed' }, { status: 409 })
