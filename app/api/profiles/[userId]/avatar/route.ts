@@ -16,7 +16,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
 import { isCurrentUserAdmin } from '@/db/queries/_helpers'
-import { updateProfileAvatar } from '@/db/queries/profiles'
+import { createProfileForAccount, getProfile, updateProfileAvatar } from '@/db/queries/profiles'
 import { allowedAvatarUrl } from '@/lib/uploads'
 
 type RouteContext = { params: Promise<{ userId: string }> }
@@ -79,6 +79,17 @@ export const PUT = withAuth(
             avatarSource === 'google' || avatarSource === 'generated' ? avatarSource : 'custom'
 
         try {
+            // A new account has no profile row yet: its owner's first save creates it.
+            if (!(await getProfile(targetUserId))) {
+                const created =
+                    targetUserId === sessionUserId && (await createProfileForAccount(targetUserId))
+                if (!created) {
+                    return NextResponse.json(
+                        { success: false, error: 'Profile not found' },
+                        { status: 404 }
+                    )
+                }
+            }
             await updateProfileAvatar(targetUserId, storedUrl, source)
 
             return NextResponse.json({ success: true, avatarUrl: storedUrl })

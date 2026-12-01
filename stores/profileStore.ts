@@ -26,7 +26,7 @@ import {
     type UserProfile,
     type UsernameAvailability,
 } from '@/types/profile'
-import { validateDisplayName, createDisplayNameFromEmail } from '@/utils/displayNameValidation'
+import { validateDisplayName } from '@/utils/displayNameValidation'
 
 const GUEST_ID_PREFIX = 'guest_'
 
@@ -165,7 +165,9 @@ export const useProfileStore = create<ProfileState>()(
                         }
                     }
 
-                    const finalDisplayName = displayName || createDisplayNameFromEmail(email)
+                    // Never a name made from the email address: the display
+                    // name is public on everything the person posts.
+                    const finalDisplayName = displayName || 'User'
 
                     const nameValidation = validateDisplayName(finalDisplayName)
                     if (!nameValidation.isValid) {

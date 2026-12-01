@@ -153,7 +153,8 @@ test('an author name links to the profile only while it is public', async ({ bas
     await expect(page.locator(`main a[href^="/users/"]`)).toHaveCount(0)
     await shot(page, 'ranking-author-private')
 
-    // Switched on: the name becomes a link, and the profile opens
+    // Switched on (the first save of a new account also creates its profile):
+    // the name becomes a link, and the profile opens
     const patched = await page.request.patch(`/api/profiles/${userId}`, {
         headers,
         data: { visibility: { enablePublicProfile: true, showRankings: true } },

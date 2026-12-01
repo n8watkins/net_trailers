@@ -129,29 +129,6 @@ export function sanitizeDisplayNameInput(input: string): string {
 }
 
 /**
- * Create a display name from an email address
- * Useful for initial signup
- */
-export function createDisplayNameFromEmail(email: string): string {
-    // Extract username part before @
-    const username = email.split('@')[0]
-
-    // Remove special characters but keep spaces and basic punctuation
-    const cleaned = username
-        .replace(/[._-]/g, ' ')
-        .replace(/[^a-zA-Z0-9\s]/g, '')
-        .trim()
-
-    // Capitalize first letter of each word
-    const capitalized = cleaned
-        .split(' ')
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-        .join(' ')
-
-    return capitalized || 'User'
-}
-
-/**
  * Suggest alternative display names if validation fails
  * Less strict than username suggestions
  */
