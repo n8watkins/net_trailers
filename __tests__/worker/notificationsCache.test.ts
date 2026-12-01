@@ -137,7 +137,7 @@ describe('withNotificationsCache', () => {
                 new Request(`http://localhost:3000${POLL}`, { headers: { cookie } }),
                 next,
                 store.cache,
-                () => {}
+                () => undefined
             )
         expect(await ask('authjs.session-token=a')).not.toBeNull()
         expect(await ask('__Secure-authjs.session-token=a')).toBeNull()
