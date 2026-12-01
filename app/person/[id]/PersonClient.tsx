@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useMemo, Suspense, useRef } from 'react'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import Header from '../../../components/layout/Header'
-import Modal from '../../../components/modals/Modal'
 import ContentCard from '../../../components/common/ContentCard'
 import ContentGrid from '../../../components/common/ContentGrid'
 import PageLoader from '../../../components/common/PageLoader'
@@ -597,8 +596,6 @@ function PersonPageContent() {
                     )}
                 </div>
             </main>
-
-            <Modal />
         </div>
     )
 }
