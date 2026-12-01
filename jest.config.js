@@ -29,9 +29,6 @@ const customJestConfig = {
     // e2e/ holds the Playwright suite (npm run test:e2e)
     testPathIgnorePatterns: ['/node_modules/', '<rootDir>/e2e/'],
     moduleNameMapper: {
-        // @react-email/render loads react-dom/server with a dynamic import, which
-        // Jest refuses; the shim renders with react-dom/server's static import.
-        '^@react-email/render$': '<rootDir>/jest.react-email-render.js',
         // next/image's loader (next.config.js images.loaderFile): the build aliases
         // Next's default loader to it, so the tests do the same.
         '^next/dist/shared/lib/image-loader$': '<rootDir>/lib/imageLoader.ts',

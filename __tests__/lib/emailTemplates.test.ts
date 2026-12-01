@@ -1,11 +1,11 @@
 /**
  * @jest-environment node
  *
- * The shared email layout and the sign-in template: footer links, no em
- * dashes, a text version, and no unsubscribe or preferences links.
+ * The sign-in email: footer links, no em dashes, a text version, and no
+ * unsubscribe or preferences links.
  */
 
-import { signInEmail } from '@/lib/email/templates'
+import { signInEmail } from '@/lib/email/signInEmail'
 
 const EM_DASH = '\u2014'
 const LINK = 'https://net-trailers.n8builds.dev/api/auth/callback/email?token=t&email=a%40b.c'
