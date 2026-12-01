@@ -12,7 +12,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import Link from '@/components/common/Link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -54,6 +54,28 @@ interface RankingCardProps {
     ranking: Ranking
     showAuthor?: boolean
     onLike?: (rankingId: string) => void
+}
+
+/** The author's name and avatar: a link only when their profile page is public. */
+function AuthorLabel({
+    ranking,
+    className,
+    children,
+}: {
+    ranking: Ranking
+    className: string
+    children: ReactNode
+}) {
+    if (!ranking.authorProfilePublic) return <div className={className}>{children}</div>
+    return (
+        <Link
+            href={`/users/${ranking.userUsername || ranking.userId}`}
+            onClick={(e) => e.stopPropagation()}
+            className={`${className} hover:opacity-80 transition-opacity`}
+        >
+            {children}
+        </Link>
+    )
 }
 
 export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardProps) {
@@ -147,10 +169,9 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
                     {/* Author + timestamp row */}
                     {showAuthor && (
                         <div className="flex items-center gap-2 text-xs">
-                            <Link
-                                href={`/users/${ranking.userUsername || ranking.userId}`}
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex min-w-0 items-center gap-1.5 hover:opacity-80 transition-opacity"
+                            <AuthorLabel
+                                ranking={ranking}
+                                className="flex min-w-0 items-center gap-1.5"
                             >
                                 {ranking.userAvatar ? (
                                     <Image
@@ -166,10 +187,16 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
                                         {ranking.userName?.[0]?.toUpperCase() || '?'}
                                     </div>
                                 )}
-                                <span className="text-gray-400 hover:text-gray-200 transition-colors truncate">
+                                <span
+                                    className={`text-gray-400 truncate ${
+                                        ranking.authorProfilePublic
+                                            ? 'hover:text-gray-200 transition-colors'
+                                            : ''
+                                    }`}
+                                >
                                     {ranking.userName || 'Unknown'}
                                 </span>
-                            </Link>
+                            </AuthorLabel>
                             <span className="shrink-0 text-gray-600">•</span>
                             <span className="shrink-0 whitespace-nowrap text-gray-500">
                                 {formatDistanceToNow(ranking.createdAt, { addSuffix: true })}

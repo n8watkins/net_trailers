@@ -14,7 +14,13 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
 import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
-import { checkUsernameAvailability, getProfile, updateProfile } from '@/db/queries/profiles'
+import {
+    checkUsernameAvailability,
+    createProfileForAccount,
+    getProfile,
+    updateProfile,
+} from '@/db/queries/profiles'
+import { isPublicProfileEnabled, resolveProfileVisibility } from '@/db/queries/profileVisibility'
 import { validateProfileUpdate } from '@/lib/profileValidation'
 
 type RouteContext = { params: Promise<{ userId: string }> }
@@ -49,8 +55,9 @@ export async function GET(_request: NextRequest, { params }: RouteContext): Prom
             // Respect the public-profile master toggle. When a user has disabled
             // their public profile we treat it as non-existent to anyone else -
             // avoids leaking name/avatar/bio/stats of a profile meant to be private.
-            const isPubliclyVisible =
-                profile.isPublic !== false && profile.visibility?.enablePublicProfile !== false
+            const isPubliclyVisible = isPublicProfileEnabled(
+                resolveProfileVisibility(profile.visibility)
+            )
 
             if (!isPubliclyVisible && !(await isCurrentUserAdmin())) {
                 return NextResponse.json(
@@ -133,6 +140,21 @@ export const PATCH = withAuth(
         }
 
         try {
+            // A new account has no profile row until its owner first saves
+            // something here: create it then, or the update below would change
+            // nothing and still answer success. Nobody else can create it.
+            if (!(await getProfile(targetUserId))) {
+                const created =
+                    targetUserId === sessionUserId &&
+                    (await createProfileForAccount(targetUserId, updates.displayName))
+                if (!created) {
+                    return NextResponse.json(
+                        { success: false, error: 'Profile not found' },
+                        { status: 404 }
+                    )
+                }
+            }
+
             // Always write to the target's row; session userId used only for auth.
             await updateProfile(targetUserId, updates)
 

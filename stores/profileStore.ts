@@ -20,13 +20,12 @@ import { devtools } from 'zustand/middleware'
 import { authenticatedFetch } from '@/lib/authenticatedFetch'
 import {
     DEFAULT_PROFILE_VISIBILITY,
-    createDefaultProfile,
     type ProfileVisibility,
     type UpdateProfileRequest,
     type UserProfile,
     type UsernameAvailability,
 } from '@/types/profile'
-import { validateDisplayName, createDisplayNameFromEmail } from '@/utils/displayNameValidation'
+import { validateDisplayName } from '@/utils/displayNameValidation'
 
 const GUEST_ID_PREFIX = 'guest_'
 
@@ -148,8 +147,8 @@ export const useProfileStore = create<ProfileState>()(
             // ── Create profile for new user ──────────────────────────────────
             createProfile: async (
                 userId: string,
-                email: string,
-                googlePhotoUrl?: string,
+                _email: string,
+                _googlePhotoUrl?: string,
                 displayName?: string
             ) => {
                 set({ isLoading: true, error: null })
@@ -165,30 +164,16 @@ export const useProfileStore = create<ProfileState>()(
                         }
                     }
 
-                    const finalDisplayName = displayName || createDisplayNameFromEmail(email)
-
-                    const nameValidation = validateDisplayName(finalDisplayName)
-                    if (!nameValidation.isValid) {
-                        throw new Error(nameValidation.error || 'Invalid display name')
-                    }
-
-                    // Build the default profile locally so we can send it as the
-                    // initial PATCH payload.
-                    const defaultProfile = createDefaultProfile(
-                        userId,
-                        email,
-                        finalDisplayName,
-                        googlePhotoUrl
-                    )
-
-                    // PATCH upserts - the server will insert if the row is absent.
+                    // The owner's first save creates the row on the server, from
+                    // the account's own record (its name, picture and address).
+                    // A name is sent only when the account has one: the server
+                    // never makes a display name out of the email address,
+                    // because the display name is public on every post.
                     const patchPayload: UpdateProfileRequest = {
-                        displayName: defaultProfile.displayName,
-                        description: defaultProfile.description,
-                        favoriteGenres: defaultProfile.favoriteGenres,
-                        isPublic: defaultProfile.isPublic,
-                        visibility: defaultProfile.visibility,
-                        avatarSource: defaultProfile.avatarSource,
+                        visibility: { ...DEFAULT_PROFILE_VISIBILITY },
+                    }
+                    if (displayName && validateDisplayName(displayName).isValid) {
+                        patchPayload.displayName = displayName
                     }
 
                     const patchRes = await authenticatedFetch(`/api/profiles/${userId}`, {
@@ -205,7 +190,8 @@ export const useProfileStore = create<ProfileState>()(
                     }
 
                     const created = await patchRes.json()
-                    const profile = (created.profile as UserProfile) ?? defaultProfile
+                    const profile = created.profile as UserProfile | undefined
+                    if (!profile?.userId) throw new Error('Failed to create profile')
                     set({ profile, isLoading: false })
                     return profile
                 } catch (error) {

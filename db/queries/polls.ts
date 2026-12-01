@@ -15,6 +15,7 @@
 import { and, desc, eq } from 'drizzle-orm'
 
 import { db } from '@/db'
+import { closeReportsOnDeletedContent } from '@/db/queries/reportClosing'
 import { polls, pollVotes } from '@/db/schema'
 import type { ForumCategory, PollOption } from '@/types/forum'
 import { isCurrentUserAdmin, now } from './_helpers'
@@ -527,7 +528,10 @@ export async function setPollVisibility(
  *
  * Only the poll owner OR an admin may delete.
  */
-export async function deletePoll(pollId: string, requestingUserId: string): Promise<void> {
+export async function deletePoll(
+    pollId: string,
+    requestingUserId: string
+): Promise<{ closedReportIds: string[] }> {
     const pollRows = await db.select().from(polls).where(eq(polls.id, pollId)).limit(1)
     if (pollRows.length === 0) throw new Error('Poll not found')
 
@@ -536,9 +540,17 @@ export async function deletePoll(pollId: string, requestingUserId: string): Prom
         throw new Error('Unauthorized')
     }
 
-    await db.transaction(async (tx) => {
+    // An admin deleting someone else's poll is the reviewer of its open reports.
+    const reviewer = isAdmin && pollRows[0].userId !== requestingUserId ? requestingUserId : null
+    return db.transaction(async (tx) => {
         await tx.delete(pollVotes).where(eq(pollVotes.pollId, pollId))
         await tx.delete(polls).where(eq(polls.id, pollId))
+        const closedReportIds = await closeReportsOnDeletedContent(
+            tx,
+            [['poll', [pollId]]],
+            reviewer
+        )
+        return { closedReportIds }
     })
 }
 

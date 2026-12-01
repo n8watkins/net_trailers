@@ -8,6 +8,8 @@
 import { eq, inArray } from 'drizzle-orm'
 
 import { db } from '@/db'
+import { closeReportsOnDeletedContent } from '@/db/queries/reportClosing'
+import type { PostImage } from '@/db/queries/threads'
 import {
     accounts,
     childSafetyPins,
@@ -49,8 +51,14 @@ function unique(...lists: string[][]): string[] {
  * parents. We therefore collect the user's parent ids first and delete every
  * dependent row by parent id (regardless of who authored it), in one
  * transaction.
+ *
+ * Returns the images of other users' replies that went with the user's threads, each paired with
+ * its reply's author. The caller deletes those files after the transaction
+ * (`deletePostImages`, lib/postUploads.ts), which keeps to the author's own files and to files
+ * none of their remaining posts shows.
  */
-export async function deleteUserAccount(userId: string): Promise<void> {
+export async function deleteUserAccount(userId: string): Promise<PostImage[]> {
+    const otherUsersImages: PostImage[] = []
     await db.transaction(async (tx) => {
         /* ---------------------------------------------------------------- */
         /*  Forum: threads (+ replies, likes, reply-likes) and polls (+votes) */
@@ -62,14 +70,24 @@ export async function deleteUserAccount(userId: string): Promise<void> {
             await tx.select({ id: threads.id }).from(threads).where(eq(threads.userId, userId))
         ).map((r) => r.id)
 
-        const repliesOnOwnThreads = ownThreadIds.length
-            ? (
-                  await tx
-                      .select({ id: threadReplies.id })
-                      .from(threadReplies)
-                      .where(inArray(threadReplies.threadId, ownThreadIds))
-              ).map((r) => r.id)
+        const replyRowsOnOwnThreads = ownThreadIds.length
+            ? await tx
+                  .select({
+                      id: threadReplies.id,
+                      userId: threadReplies.userId,
+                      images: threadReplies.images,
+                  })
+                  .from(threadReplies)
+                  .where(inArray(threadReplies.threadId, ownThreadIds))
             : []
+        const repliesOnOwnThreads = replyRowsOnOwnThreads.map((r) => r.id)
+        // Other users' replies go with the thread; their uploaded files must go too (the
+        // account's own files are swept by prefix).
+        for (const r of replyRowsOnOwnThreads) {
+            if (r.userId !== userId) {
+                for (const url of r.images ?? []) otherUsersImages.push({ userId: r.userId, url })
+            }
+        }
 
         const ownReplyIds = (
             await tx
@@ -105,6 +123,13 @@ export async function deleteUserAccount(userId: string): Promise<void> {
         const ownPollIds = (
             await tx.select({ id: polls.id }).from(polls).where(eq(polls.userId, userId))
         ).map((r) => r.id)
+
+        // Open reports on everything about to go: the content is gone, so they close as `removed`.
+        await closeReportsOnDeletedContent(tx, [
+            ['thread', ownThreadIds],
+            ['reply', allReplyIds],
+            ['poll', ownPollIds],
+        ])
 
         if (ownPollIds.length) {
             await tx.delete(pollVotes).where(inArray(pollVotes.pollId, ownPollIds))
@@ -186,4 +211,5 @@ export async function deleteUserAccount(userId: string): Promise<void> {
         // Finally the user
         await tx.delete(users).where(eq(users.id, userId))
     })
+    return otherUsersImages
 }

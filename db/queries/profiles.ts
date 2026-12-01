@@ -164,6 +164,41 @@ export async function ensureProfile(
 }
 
 /**
+ * Create the profile row of an account that has none, from the account's own
+ * record: its name and picture (GitHub sign-in gives both) and its address,
+ * which stays private. The display name is the one asked for, else the account
+ * name, else "User"; it is never made out of the email address, because the
+ * display name is public on everything the person posts.
+ *
+ * Returns false when there is no such account.
+ */
+export async function createProfileForAccount(
+    userId: string,
+    displayName?: string
+): Promise<boolean> {
+    const [account] = await db
+        .select({ email: users.email, name: users.name, image: users.image })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1)
+    if (!account) return false
+
+    const name = displayName?.trim() || account.name?.trim() || 'User'
+    const profile = createDefaultProfile(
+        userId,
+        account.email ?? '',
+        name,
+        account.image ?? undefined
+    )
+    if (!account.image) {
+        // The generated picture is seeded by the account id, not by the name.
+        profile.avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(userId)}`
+    }
+    await upsertProfile(profile)
+    return true
+}
+
+/**
  * Apply a partial `UpdateProfileRequest` to an existing profile row.
  * When `username` is included the uniqueness constraint (enforced by the
  * `username UNIQUE` index in the schema) will surface as a conflict error -

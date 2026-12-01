@@ -14,6 +14,7 @@
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 
 import { db } from '@/db'
+import { closeReportsOnDeletedContent } from '@/db/queries/reportClosing'
 import { threadLikes, threadReplies, threads, replyLikes } from '@/db/schema'
 import { ownedUploadKey } from '@/lib/uploads'
 import type { ForumCategory, ForumSortBy } from '@/types/forum'
@@ -27,6 +28,8 @@ export interface PostImage {
 /** What a delete removed: the images the deleted posts carried. */
 export interface DeletedPost {
     images: PostImage[]
+    /** Pending reports that were closed because the content is gone. */
+    closedReportIds: string[]
 }
 
 const imagesOf = (userId: string, images: string[] | null): PostImage[] =>
@@ -309,6 +312,9 @@ export async function deleteThread(
     // Drizzle / SQLite's FK cascade should handle threadReplies -> replyLikes
     // and threads -> threadLikes, but we delete explicitly for clarity and
     // because the test database may have FK pragma off.
+    // An admin deleting someone else's thread is the reviewer of its open reports.
+    const reviewer = isAdmin && existing.userId !== requestorId ? requestorId : null
+    let closedReportIds: string[] = []
     await db.transaction(async (tx) => {
         // 1. Collect reply ids so we can remove their reply_likes
         const replyRows = await tx
@@ -336,9 +342,19 @@ export async function deleteThread(
 
         // 4. Delete the thread itself
         await tx.delete(threads).where(eq(threads.id, id))
+
+        // 5. Close the open reports on the thread and its replies: the content is gone
+        closedReportIds = await closeReportsOnDeletedContent(
+            tx,
+            [
+                ['thread', [id]],
+                ['reply', replyRows.map((r) => r.id)],
+            ],
+            reviewer
+        )
     })
 
-    return { images }
+    return { images, closedReportIds }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -533,6 +549,9 @@ export async function deleteReply(
         }
     }
 
+    // An admin deleting someone else's reply is the reviewer of its open reports.
+    const reviewer = isAdmin && reply.userId !== requestorId ? requestorId : null
+    let closedReportIds: string[] = []
     await db.transaction(async (tx) => {
         // 1. Remove reply likes
         await tx.delete(replyLikes).where(eq(replyLikes.replyId, replyId))
@@ -548,9 +567,12 @@ export async function deleteReply(
                 updatedAt: Date.now(),
             })
             .where(eq(threads.id, reply.threadId))
+
+        // 4. Close the open reports on the reply: the content is gone
+        closedReportIds = await closeReportsOnDeletedContent(tx, [['reply', [replyId]]], reviewer)
     })
 
-    return { images: imagesOf(reply.userId, reply.images) }
+    return { images: imagesOf(reply.userId, reply.images), closedReportIds }
 }
 
 /* -------------------------------------------------------------------------- */
