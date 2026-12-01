@@ -15,7 +15,66 @@ import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
 
 import { db } from '@/db'
 import { threadLikes, threadReplies, threads, replyLikes } from '@/db/schema'
+import { ownedUploadKey } from '@/lib/uploads'
 import type { ForumCategory, ForumSortBy } from '@/types/forum'
+
+/** An image URL stored on a post, with the id of the post's author (who owns the file). */
+export interface PostImage {
+    userId: string
+    url: string
+}
+
+/** What a delete removed: the images the deleted posts carried. */
+export interface DeletedPost {
+    images: PostImage[]
+}
+
+const imagesOf = (userId: string, images: string[] | null): PostImage[] =>
+    (images ?? []).map((url) => ({ userId, url }))
+
+/**
+ * The upload keys among `images` that no remaining thread or reply of the same
+ * author still shows (the same file can be attached twice). A key is derived
+ * with the post author's id, so only that author's own uploads can come back;
+ * anything else is dropped. Call it after the database delete or edit.
+ */
+export async function unreferencedUploadKeys(images: PostImage[]): Promise<string[]> {
+    const seen = new Set<string>()
+    const result: string[] = []
+    for (const { userId, url } of images) {
+        const key = ownedUploadKey(url, userId)
+        if (!key || seen.has(`${userId}\n${key}`)) continue
+        seen.add(`${userId}\n${key}`)
+        const [t] = await db
+            .select({ id: threads.id })
+            .from(threads)
+            .where(and(eq(threads.userId, userId), sql`instr(${threads.images}, ${key}) > 0`))
+            .limit(1)
+        if (t) continue
+        const [r] = await db
+            .select({ id: threadReplies.id })
+            .from(threadReplies)
+            .where(
+                and(
+                    eq(threadReplies.userId, userId),
+                    sql`instr(${threadReplies.images}, ${key}) > 0`
+                )
+            )
+            .limit(1)
+        if (!r) result.push(key)
+    }
+    return result
+}
+
+/** Images in `before` that `after` no longer lists (by upload key), all owned by `userId`. */
+export function droppedImages(
+    userId: string,
+    before: string[] | null,
+    after: string[]
+): PostImage[] {
+    const kept = new Set(after.map((url) => ownedUploadKey(url, userId)))
+    return imagesOf(userId, before).filter(({ url }) => !kept.has(ownedUploadKey(url, userId)))
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Shape helpers                                                               */
@@ -231,16 +290,19 @@ export async function updateThread(
  * Delete a thread and ALL its replies (cascades in the query layer since
  * SQLite FK cascade is enabled for the replies table via schema).
  *
- * Returns false if thread not found or caller lacks permission.
+ * Returns null if thread not found or caller lacks permission, otherwise the
+ * images of the thread and its replies, so the caller can delete the files
+ * (`deletePostImages` in lib/postUploads.ts).
  */
 export async function deleteThread(
     id: string,
     requestorId: string,
     isAdmin: boolean
-): Promise<boolean> {
+): Promise<DeletedPost | null> {
     const existing = await getThreadById(id)
-    if (!existing) return false
-    if (existing.userId !== requestorId && !isAdmin) return false
+    if (!existing) return null
+    if (existing.userId !== requestorId && !isAdmin) return null
+    const images = imagesOf(existing.userId, existing.images)
 
     // Delete associated replies, likes, reply-likes in the query layer so
     // the ON DELETE CASCADE on FK constraints cleans them up automatically.
@@ -250,9 +312,15 @@ export async function deleteThread(
     await db.transaction(async (tx) => {
         // 1. Collect reply ids so we can remove their reply_likes
         const replyRows = await tx
-            .select({ id: threadReplies.id })
+            .select({
+                id: threadReplies.id,
+                userId: threadReplies.userId,
+                images: threadReplies.images,
+            })
             .from(threadReplies)
             .where(eq(threadReplies.threadId, id))
+
+        for (const r of replyRows) images.push(...imagesOf(r.userId, r.images))
 
         if (replyRows.length > 0) {
             for (const r of replyRows) {
@@ -270,7 +338,7 @@ export async function deleteThread(
         await tx.delete(threads).where(eq(threads.id, id))
     })
 
-    return true
+    return { images }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -445,22 +513,23 @@ export async function createReply(input: CreateReplyInput): Promise<ThreadReplyR
  * Delete a reply. Permission: the reply's author, the thread's author, or an admin.
  * Also decrements the thread's replyCount.
  *
- * Returns false if the reply is not found or caller lacks permission.
+ * Returns null if the reply is not found or caller lacks permission, otherwise
+ * the reply's own images (replies to it are not deleted with it).
  */
 export async function deleteReply(
     replyId: string,
     requestorId: string,
     isAdmin: boolean
-): Promise<boolean> {
+): Promise<DeletedPost | null> {
     const reply = await getReplyById(replyId)
-    if (!reply) return false
+    if (!reply) return null
 
     // Check reply ownership first
     if (reply.userId !== requestorId) {
         // Check if requestor owns the parent thread
         if (!isAdmin) {
             const thread = await getThreadById(reply.threadId)
-            if (!thread || thread.userId !== requestorId) return false
+            if (!thread || thread.userId !== requestorId) return null
         }
     }
 
@@ -481,7 +550,7 @@ export async function deleteReply(
             .where(eq(threads.id, reply.threadId))
     })
 
-    return true
+    return { images: imagesOf(reply.userId, reply.images) }
 }
 
 /* -------------------------------------------------------------------------- */

@@ -33,6 +33,8 @@ import { POST as dismissPOST } from '@/app/api/admin/reports/[id]/dismiss/route'
 import { POST as removePOST } from '@/app/api/admin/reports/[id]/remove/route'
 import { POST as reportPOST } from '@/app/api/reports/route'
 
+jest.mock('@/lib/cloudflare/env', () => ({ cloudflareEnv: () => undefined }))
+
 const mockAuth = auth as unknown as jest.Mock
 
 const ADMIN = { id: 'admin-1', email: 'admin@example.com' }

@@ -12,7 +12,13 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { db } from '@/db'
 import { contentReports, threadReplies } from '@/db/schema'
 import { canSeePoll, deletePoll, getPollById } from '@/db/queries/polls'
-import { deleteReply, deleteThread, getReplyById, getThreadById } from '@/db/queries/threads'
+import {
+    deleteReply,
+    deleteThread,
+    getReplyById,
+    getThreadById,
+    type PostImage,
+} from '@/db/queries/threads'
 import type { ReportContentType, ReportReason } from '@/types/forum'
 
 export interface CreateContentReportInput {
@@ -96,7 +102,15 @@ export async function createContentReport(
 }
 
 export type ReviewResult =
-    | { ok: true; contentType: string; contentId: string; closed: number; contentGone?: boolean }
+    | {
+          ok: true
+          contentType: string
+          contentId: string
+          closed: number
+          contentGone?: boolean
+          /** Images of the removed posts; the route deletes the files (lib/postUploads.ts). */
+          removedImages?: PostImage[]
+      }
     | { ok: false; error: 'not_found' | 'already_reviewed' }
 
 async function getReport(reportId: string) {
@@ -145,6 +159,7 @@ export async function removeReportedContent(
 
     const { contentType, contentId } = report
     let contentGone = false
+    let removedImages: PostImage[] = []
     // [type, ids] groups whose pending reports are closed along with this one.
     const closeTargets: Array<[string, string[]]> = [[contentType, [contentId]]]
 
@@ -154,9 +169,13 @@ export async function removeReportedContent(
             .from(threadReplies)
             .where(eq(threadReplies.threadId, contentId))
         if (replyRows.length > 0) closeTargets.push(['reply', replyRows.map((r) => r.id)])
-        contentGone = !(await deleteThread(contentId, adminId, true))
+        const deleted = await deleteThread(contentId, adminId, true)
+        contentGone = !deleted
+        removedImages = deleted?.images ?? []
     } else if (contentType === 'reply') {
-        contentGone = !(await deleteReply(contentId, adminId, true))
+        const deleted = await deleteReply(contentId, adminId, true)
+        contentGone = !deleted
+        removedImages = deleted?.images ?? []
     } else if (contentType === 'poll') {
         if (await getPollById(contentId)) {
             await deletePoll(contentId, adminId)
@@ -186,5 +205,12 @@ export async function removeReportedContent(
         }
     }
 
-    return { ok: true, contentType, contentId, closed, ...(contentGone && { contentGone }) }
+    return {
+        ok: true,
+        contentType,
+        contentId,
+        closed,
+        ...(contentGone && { contentGone }),
+        removedImages,
+    }
 }

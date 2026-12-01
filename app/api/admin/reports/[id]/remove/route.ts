@@ -12,6 +12,7 @@ import { removeReportedContent } from '@/db/queries/contentReports'
 import { writeAdminAudit } from '@/lib/admin/audit'
 import { requireAdmin } from '@/lib/admin/guard'
 import { reportIdParam } from '@/lib/admin/schemas'
+import { deletePostImages } from '@/lib/postUploads'
 
 export async function POST(_request: NextRequest, context: { params: Promise<{ id: string }> }) {
     const guard = await requireAdmin({ fresh: true })
@@ -26,6 +27,8 @@ export async function POST(_request: NextRequest, context: { params: Promise<{ i
             ? NextResponse.json({ error: 'Report not found' }, { status: 404 })
             : NextResponse.json({ error: 'This report was already reviewed' }, { status: 409 })
     }
+
+    await deletePostImages(result.removedImages ?? [])
 
     await writeAdminAudit(guard.actor, 'report.remove', {
         reportId: id.data,
