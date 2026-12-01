@@ -14,9 +14,9 @@ Live at **https://net-trailers.n8builds.dev**.
 
 | Frontend          | Backend                     | Database           | APIs             | Styling             | State Management | Monitoring              | Testing           |
 | ----------------- | --------------------------- | ------------------ | ---------------- | ------------------- | ---------------- | ----------------------- | ----------------- |
-| ▲ **Next.js 16**  | 🗄️ **Turso (libSQL)**       | 🌿 **Drizzle ORM** | 🎬 **TMDB**      | 🎨 **Tailwind CSS** | 🐻 **Zustand**   |                         | 🧪 **Jest**       |
-| **TS TypeScript** | 🔐 **Auth.js (magic link)** | 📧 **CF Email**    | 🤖 **Gemini AI** | 🎭 **Material-UI**  |                  | 📊 **GA4**              | 🧪 **RTL**        |
-| ⚛️ **React 19**   | ☁️ **Cloudflare Workers**   |                    |                  | 🦸 **Heroicons**    |                  | ☁️ **CF Web Analytics** | 🎭 **Playwright** |
+| ▲ **Next.js 16**  | 🗄️ **Turso (libSQL)**       | 🌿 **Drizzle ORM** | 🎬 **TMDB**      | 🎨 **Tailwind CSS** | 🐻 **Zustand**   | 📊 **GA4**              | 🧪 **Jest**       |
+| **TS TypeScript** | 🔐 **Auth.js (magic link)** | 📧 **CF Email**    | 🤖 **Gemini AI** | 🎭 **Material-UI**  |                  | ☁️ **CF Web Analytics** | 🧪 **RTL**        |
+| ⚛️ **React 19**   | ☁️ **Cloudflare Workers**   |                    |                  | 🦸 **Heroicons**    |                  | 🪵 **CF Workers Logs**  | 🎭 **Playwright** |
 
 </div>
 
