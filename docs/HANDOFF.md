@@ -32,8 +32,9 @@ Where to read more:
 - Dependabot opens grouped update pull requests.
   `auto-merge.yml` merges patch updates once checks pass and minor updates after they have been open 3 days.
 - Releases are cut by release-kit (`npm run release`, or the Monday release train); never edit `CHANGELOG.md`, bump versions or tag by hand.
-  An agent can run `npm run release -- --dry-run` and make the local release commit, but on 2026-11-30 its permissions denied the publishing steps (amending the release commit, deleting the local tag, pushing the `release/vX.Y.Z` branch), and it did not attempt the tag push.
-  The owner ran those with the `!` prefix; the agent watched the checks, merged the release pull request and confirmed the Release workflow.
+  For v1.8.0 an agent's permissions denied the publishing steps and the owner ran them with the `!` prefix.
+  For v1.9.0, after the owner said "you can cut the next release", the agent ran `npm run release -- --push --yes --summary "..."` and nothing was denied: release-kit opened the release pull request (#143), waited for the required checks, merged it and pushed the tag.
+  Cut a release only when the owner asks for one.
 - Put worktrees in `~/n8builds/worktrees/net_trailers-<branch>` and remove them when the pull request merges.
 
 ### Audit on 2026-11-30
@@ -92,7 +93,8 @@ Owner decisions on 2026-11-30, and what was done:
    Production still has them until the owner drops them; the code no longer touches them, so nothing depends on it.
    Migration `0006_drop_admin_email` (#137) drops `admin_emails`, the composer's send history, in the same way.
    The repo does not show whether production tracks drizzle's migration table (earlier migrations were applied by hand), so the owner was given a `turso db shell net-trailers` command that drops the three tables (`user_badges`, `user_follows`, `admin_emails`), not `npm run db:migrate`.
-   Until he confirms he ran it, assume production still has them.
+   When he ran it on 2026-11-30 it stopped with "no such table: user_badges", so production never had that table and the other two statements did not run.
+   He was given the same command with `IF EXISTS` on each statement; until he confirms it ran, assume `user_follows` and `admin_emails` may still be there.
 4. **Privacy page**: the owner said to update it as the agent saw fit.
    It no longer lists follows, says the sign-in link is the only email the site sends, and says what a public profile shows (#134, #137).
 5. **Reporting works end to end** (#138), after he said: "wire up the report button with admin actions".
@@ -105,8 +107,16 @@ Owner decisions on 2026-11-30, and what was done:
 
 Follow-ups an agent can take:
 
-- Removing a thread or reply (by its owner or by an admin) deletes the rows but not the uploaded image files in R2; only account deletion removes those (`deleteUserUploads`).
-- The terms page does not mention reporting or content removal; suggested wording was given to the owner ("Signed-in users can report forum posts, replies and polls, and we may remove content that breaks these terms."), and it is legal text, so he approves it.
+- Done in #141: deleting a thread or reply (by its owner, a thread owner or an admin) and dropping an image in a thread edit also deletes the uploaded image files (`lib/postUploads.ts`), only the post author's own and not while another of their posts shows the file.
+  The terms page (5.2) now mentions reporting and content removal, with the owner's approval.
+- The signed-in parts were checked in a real browser on 2026-11-30 through the end-to-end setup, which signs in test accounts by magic link: `e2e/social-and-reports.spec.ts` (#142) covers like, reply, report, the bell and the admin's dismiss and remove, at phone width for the visitor and the admin.
+  It found the admin Reports table cutting off "Remove content" on a phone, fixed in #142.
+  To look at signed-in pages again: `npx next build`, then `npx playwright test e2e/social-and-reports.spec.ts`; screenshots land in `.e2e/shots/`.
+  If the build fails on `.next/dev/types`, an old dev server left a stale cache: trash `.next` and build again.
+- A new account with no display name shows as "User" on its posts and "Someone" in notifications until it has a name.
+- `cross-spawn` 7.0.6 (under eslint and jest, development only) has the advisory GHSA-ghv9-86vm-4v8m, a Windows-only issue, fixed in 7.1.0.
+  The OSV check fails on it but does not gate merges.
+  `npm update cross-spawn` would not move it on 2026-11-30 because the owner's npm setting holds back versions younger than 3 days (7.1.0 came out on 2026-11-28); do not bypass that, let Dependabot or a later `npm update cross-spawn --package-lock-only` pick it up.
 - The main checkout's `node_modules` still holds the removed packages until the next `npm ci`.
 
 Smaller findings not yet fixed:
@@ -117,7 +127,8 @@ Smaller findings not yet fixed:
 ### Status on 2026-11-29
 
 - The site is up; the home page answered in about 1 second.
-- The latest release is v1.8.0 (2026-11-30), published by the Release workflow after the owner pushed the tag.
+- The latest release is v1.9.0 (2026-11-30), with everything from the audit and the owner's decisions of that day.
+- Before it came v1.8.0 (2026-11-30), published by the Release workflow after the owner pushed the tag.
   Its notes leave out the #106 line (problem 2), removed with the owner's approval before the release pull request (#118).
 - `main` is green and there are no open Dependabot alerts.
 - `/api/health/ai` reports `ok`, so the Gemini key on the Worker works.
@@ -193,12 +204,10 @@ The owner gave standing permission on 2026-11-29 to delete old branches (merged,
 
 ### Next steps in order
 
-v1.8.0 is the published release, and the portfolio session (`n8builds-bf`) was told on 2026-11-30.
-The audit fixes above landed after it.
+v1.9.0 is the published release and holds everything above; nothing is in progress.
+The portfolio session (`n8builds-bf`) was told about v1.8.0 on 2026-11-30 and owns how NetTrailers is written up there.
 
-Every audit fix an agent could make is merged and live; nothing is in progress.
-
-1. Owner: drop the `user_badges`, `user_follows` and `admin_emails` tables in production (`turso db shell net-trailers "DROP TABLE user_badges; DROP TABLE user_follows; DROP TABLE admin_emails;"`).
+1. Owner: remove the leftover `user_follows` and `admin_emails` tables in production with `turso db shell net-trailers`, using `IF EXISTS` on each statement (`user_badges` was never there).
    Every decision from the audit is made and built.
-2. Owner: cut the next release when he wants the fixes in the public changelog (the agent cannot run the publishing steps).
-3. Optional for the owner: a look at the signed-in pages (problem 4), including the signed-in dialogs after #129.
+2. Agent, when the 3-day hold has passed: the `cross-spawn` update, if Dependabot has not already made it.
+3. Optional for the owner: a look at the signed-in pages on his own phone; the collection creator, list picker and row editor dialogs (#129) are still covered by unit tests only.
