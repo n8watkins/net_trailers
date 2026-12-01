@@ -16,7 +16,7 @@ Live at **https://net-trailers.n8builds.dev**.
 | ----------------- | --------------------------- | ------------------ | ---------------- | ------------------- | ---------------- | ----------------------- | ----------------- |
 | ▲ **Next.js 16**  | 🗄️ **Turso (libSQL)**       | 🌿 **Drizzle ORM** | 🎬 **TMDB**      | 🎨 **Tailwind CSS** | 🐻 **Zustand**   | 📊 **GA4**              | 🧪 **Jest**       |
 | **TS TypeScript** | 🔐 **Auth.js (magic link)** | 📧 **CF Email**    | 🤖 **Gemini AI** | 🦸 **Heroicons**    |                  | ☁️ **CF Web Analytics** | 🧪 **RTL**        |
-| ⚛️ **React 19**   | ☁️ **Cloudflare Workers**   |                    |                  | ✏️ **Lucide**       |                  | 🪵 **CF Workers Logs**  | 🎭 **Playwright** |
+| ⚛️ **React 19**   | ☁️ **Cloudflare Workers**   |                    |                  |                     |                  | 🪵 **CF Workers Logs**  | 🎭 **Playwright** |
 
 </div>
 
