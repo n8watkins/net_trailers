@@ -18,6 +18,7 @@ import { runCron, type FetchHandler, type WorkerEnv } from './crons'
 import { withNotificationsCache } from './notificationsCache'
 import { assetsWithUploads, isUploadPath, serveUpload } from './uploads'
 import { anonymousSession } from './anonymousSession'
+import { serveStaticFallback } from './staticFallback'
 
 // The ISR revalidation queue (wrangler.jsonc durable_objects).
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -69,6 +70,15 @@ export default {
                 return new Response('Not found', { status: 404 })
             if (isUploadPath(new URL(request.url).pathname))
                 return await serveUpload(request, env.UPLOADS)
+            // A build file this version's static assets do not have (another
+            // build's page, or a tab left open across deploys), from R2
+            // (worker/staticFallback.ts).
+            const staticFile = await serveStaticFallback(
+                request,
+                env.NEXT_INC_CACHE_R2_BUCKET,
+                logWarn
+            )
+            if (staticFile) return staticFile
             const cheap = cheapAnswer(request)
             if (cheap) return cheap
             // A signed-in tab's notification poll, cached a minute per session (worker/notificationsCache.ts).

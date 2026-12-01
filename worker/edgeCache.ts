@@ -30,8 +30,10 @@
  * is marked no-store for the edge, so the cache's default rules never keep it.
  *
  * One build per cached answer. The pages name their build's /_next/static
- * files, which the next deploy removes, so a page from another build renders
- * without its CSS and JS. Cloudflare keys this cache by Worker version, but
+ * files, which only that build's static assets have (other versions answer
+ * them from R2, best effort: worker/staticFallback.ts), so a page from
+ * another build can render without its CSS and JS. Cloudflare keys this
+ * cache by Worker version, but
  * that alone did not keep builds apart: on 2026-11-25, right after a deploy,
  * the new version's default entrypoint called CachedPages and the call ran on
  * the previous version (Workers Logs: the default entrypoint on 0fec2c73,
