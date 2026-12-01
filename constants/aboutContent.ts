@@ -94,7 +94,7 @@ export const ABOUT_HIGHLIGHTS: AboutHighlight[] = [
         id: 'server-side',
         title: 'Everything server-side',
         bullets: [
-            'About 100 API routes proxy TMDB with caching and rate limiting.',
+            'TMDB and Gemini are called only from server routes, with caching and rate limiting.',
             'Turso is reached only through those routes; every write checks ownership.',
             'CSRF, CSP and HSTS are on by default.',
         ],

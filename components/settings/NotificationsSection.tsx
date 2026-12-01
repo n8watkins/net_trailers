@@ -2,7 +2,7 @@
 import { devLog } from '../../utils/debugLogger'
 
 import React, { useState } from 'react'
-import { BellIcon, ComputerDesktopIcon } from '@heroicons/react/24/outline'
+import { BellIcon } from '@heroicons/react/24/outline'
 import { NotificationPreferences } from '../../types/notifications'
 import { useToast } from '../../hooks/useToast'
 import useAuth from '../../hooks/useAuth'
@@ -175,34 +175,6 @@ const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 <div>
                     <h3 className="text-lg font-semibold text-white mb-4">Notification Types</h3>
                     <div className="space-y-6 bg-[#0a0a0a] rounded-lg border border-[#313131] p-6">
-                        {/* Trending New Content */}
-                        <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                                <label className="block text-sm font-medium text-[#e5e5e5] mb-1">
-                                    New Releases
-                                </label>
-                                <p className="text-sm text-[#b3b3b3]">
-                                    Get notified about new movie and TV show releases
-                                </p>
-                            </div>
-                            <label className="relative inline-flex items-center cursor-pointer ml-4">
-                                <input
-                                    type="checkbox"
-                                    checked={notifications.types.new_release}
-                                    onChange={(e) =>
-                                        onNotificationsChange({
-                                            types: {
-                                                ...notifications.types,
-                                                new_release: e.target.checked,
-                                            },
-                                        })
-                                    }
-                                    className="sr-only peer"
-                                />
-                                <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500"></div>
-                            </label>
-                        </div>
-
                         {/* Collection Updates */}
                         <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -210,7 +182,8 @@ const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                                     Collection Updates
                                 </label>
                                 <p className="text-sm text-[#b3b3b3]">
-                                    Get notified when collections are updated with new content
+                                    Get notified when new titles match one of your collections with
+                                    an actor or director filter (checked weekly)
                                 </p>
                             </div>
                             <label className="relative inline-flex items-center cursor-pointer ml-4">
@@ -236,11 +209,11 @@ const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                             <div className="flex items-start justify-between">
                                 <div className="flex-1">
                                     <label className="block text-sm font-medium text-[#e5e5e5] mb-1">
-                                        Trending Watchlist Items
+                                        Trending This Week
                                     </label>
                                     <p className="text-sm text-[#b3b3b3]">
-                                        Get notified when items on your watchlist start trending
-                                        (checked daily)
+                                        Get notified each Monday about the movies and shows trending
+                                        that week
                                     </p>
                                 </div>
                                 <label className="relative inline-flex items-center cursor-pointer ml-4">
@@ -305,66 +278,6 @@ const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                                                 social: e.target.checked,
                                             },
                                         })
-                                    }
-                                    className="sr-only peer"
-                                />
-                                <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500"></div>
-                            </label>
-                        </div>
-
-                        {/* System Notifications */}
-                        <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                                <label className="block text-sm font-medium text-[#e5e5e5] mb-1">
-                                    System Announcements
-                                </label>
-                                <p className="text-sm text-[#b3b3b3]">
-                                    Get notified about app updates and important announcements
-                                </p>
-                            </div>
-                            <label className="relative inline-flex items-center cursor-pointer ml-4">
-                                <input
-                                    type="checkbox"
-                                    checked={notifications.types.system}
-                                    onChange={(e) =>
-                                        onNotificationsChange({
-                                            types: {
-                                                ...notifications.types,
-                                                system: e.target.checked,
-                                            },
-                                        })
-                                    }
-                                    className="sr-only peer"
-                                />
-                                <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500"></div>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Delivery Methods */}
-                <div>
-                    <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
-                        <ComputerDesktopIcon className="w-5 h-5 mr-2" />
-                        Delivery Methods
-                    </h3>
-                    <div className="space-y-6 bg-[#0a0a0a] rounded-lg border border-[#313131] p-6">
-                        {/* Browser Notifications */}
-                        <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                                <label className="block text-sm font-medium text-[#e5e5e5] mb-1">
-                                    Browser Notifications
-                                </label>
-                                <p className="text-sm text-[#b3b3b3]">
-                                    Receive push notifications in your browser (disabled by default)
-                                </p>
-                            </div>
-                            <label className="relative inline-flex items-center cursor-pointer ml-4">
-                                <input
-                                    type="checkbox"
-                                    checked={notifications.push}
-                                    onChange={(e) =>
-                                        onNotificationsChange({ push: e.target.checked })
                                     }
                                     className="sr-only peer"
                                 />

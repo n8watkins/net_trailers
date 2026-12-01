@@ -27,6 +27,9 @@ import type { UserList } from '@/types/collections'
 import type { Content } from '@/typings'
 import { apiError } from '@/utils/debugLogger'
 
+/** A title with its details is a few KB; this only stops a stuffed entry. */
+const MAX_ITEM_BYTES = 50_000
+
 async function handleDuplicate(request: NextRequest, userId: string): Promise<NextResponse> {
     try {
         // Parse and validate the request body
@@ -56,6 +59,32 @@ async function handleDuplicate(request: NextRequest, userId: string): Promise<Ne
             )
         }
 
+        const { MAX_ITEMS_PER_COLLECTION } = COLLECTION_CONSTRAINTS
+        if (items.length > MAX_ITEMS_PER_COLLECTION) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: `A collection can have at most ${MAX_ITEMS_PER_COLLECTION} titles.`,
+                },
+                { status: 400 }
+            )
+        }
+        const wellFormed = items.every(
+            (item) =>
+                typeof item === 'object' &&
+                item !== null &&
+                Number.isInteger((item as { id?: unknown }).id) &&
+                ((item as { media_type?: unknown }).media_type === 'movie' ||
+                    (item as { media_type?: unknown }).media_type === 'tv') &&
+                JSON.stringify(item).length <= MAX_ITEM_BYTES
+        )
+        if (!wellFormed) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid request. items must be movies or TV shows.' },
+                { status: 400 }
+            )
+        }
+
         // Load the session user's preferences from Turso/Drizzle
         const preferences = await loadUserPreferences(userId)
         const existingLists: UserList[] = preferences.userCreatedWatchlists ?? []
@@ -77,7 +106,7 @@ async function handleDuplicate(request: NextRequest, userId: string): Promise<Ne
         // existing list and is NOT displayed as a row by default.
         const newCollection: UserList = {
             id: nanoid(),
-            name: name.trim(),
+            name: name.trim().slice(0, COLLECTION_CONSTRAINTS.MAX_NAME_LENGTH),
             items: items as Content[],
             createdAt: ts,
             updatedAt: ts,
