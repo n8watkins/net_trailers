@@ -205,9 +205,9 @@ export function ReportModal({ isOpen, onClose, contentType, onReport }: ReportMo
                         {/* Notice */}
                         <div className="bg-zinc-800/50 border border-zinc-700 rounded-lg p-4">
                             <p className="text-sm text-gray-400">
-                                <strong className="text-white">Note:</strong> False reports may
-                                result in action against your account. Please only report content
-                                that violates our community guidelines.
+                                <strong className="text-white">Note:</strong> Reports go to the
+                                site owner, who can remove the content. Please only report posts
+                                that break the terms of use.
                             </p>
                         </div>
 
