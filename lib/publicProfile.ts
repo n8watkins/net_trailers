@@ -29,6 +29,7 @@
 import { and, desc, eq, inArray } from 'drizzle-orm'
 
 import { db } from '@/db'
+import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
 import {
     polls,
     pollVotes,
@@ -47,6 +48,7 @@ import type { ThreadSummary, PollSummary, PollOptionSummary } from '@/types/foru
 
 export interface PublicProfilePayload {
     profile: {
+        userId: string
         displayName: string
         avatarUrl?: string | null
         bio?: string | null
@@ -75,8 +77,16 @@ export interface PublicProfilePayload {
     visibility: ProfileVisibility
 }
 
+/** Whether the signed-in caller is the profile's owner or an admin. */
+export async function isOwnerOrAdmin(userId: string): Promise<boolean> {
+    if ((await currentUserId()) === userId) return true
+    return isCurrentUserAdmin()
+}
+
+// Never shared-cacheable: the answer depends on who asks (the owner and admins still get a
+// profile that is switched off), and switching a profile off must take effect at once.
 const DEFAULT_HEADERS = {
-    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+    'Cache-Control': 'private, no-store',
 } as const
 
 export function getPublicProfileCacheHeaders() {
@@ -104,7 +114,12 @@ export async function fetchUserIdForUsername(username: string): Promise<string |
  * Returns null when neither a profile row nor any rankings exist for the user.
  */
 export async function buildPublicProfilePayload(
-    userId: string
+    userId: string,
+    /**
+     * Asked only when the owner turned the public profile off: true for the
+     * owner or an admin, who still get the profile; everyone else gets null (404).
+     */
+    canViewDisabled: () => Promise<boolean> = async () => false
 ): Promise<PublicProfilePayload | null> {
     if (!userId) return null
 
@@ -138,6 +153,7 @@ export async function buildPublicProfilePayload(
         ...(rawVisibility ?? {}),
     }
     const isPublicEnabled = visibility.enablePublicProfile !== false
+    if (!isPublicEnabled && !(await canViewDisabled())) return null
 
     // ── Build profile identity ─────────────────────────────────────────────────
     const displayName = profileRow?.displayName ?? 'User'
@@ -236,27 +252,25 @@ export async function buildPublicProfilePayload(
             .orderBy(desc(threads.createdAt))
             .limit(10)
 
-        threadSummaries = threadRows.map(
-            (t): ThreadSummary => ({
-                id: t.id,
-                title: t.title,
-                content: t.content,
-                category: t.category as ThreadSummary['category'],
-                userId: t.userId,
-                userName: t.userName ?? 'Anonymous',
-                userAvatar: t.userAvatar ?? undefined,
-                likes: t.likes,
-                views: t.views,
-                replyCount: t.replyCount,
-                createdAt: t.createdAt,
-                updatedAt: t.updatedAt,
-                lastReplyAt: t.lastReplyAt ?? undefined,
-                lastReplyBy: (t.lastReplyBy as ThreadSummary['lastReplyBy']) ?? undefined,
-                tags: (t.tags as string[] | undefined) ?? undefined,
-                isPinned: t.isPinned,
-                isLocked: t.isLocked,
-            })
-        )
+        threadSummaries = threadRows.map((t): ThreadSummary => ({
+            id: t.id,
+            title: t.title,
+            content: t.content,
+            category: t.category as ThreadSummary['category'],
+            userId: t.userId,
+            userName: t.userName ?? 'Anonymous',
+            userAvatar: t.userAvatar ?? undefined,
+            likes: t.likes,
+            views: t.views,
+            replyCount: t.replyCount,
+            createdAt: t.createdAt,
+            updatedAt: t.updatedAt,
+            lastReplyAt: t.lastReplyAt ?? undefined,
+            lastReplyBy: (t.lastReplyBy as ThreadSummary['lastReplyBy']) ?? undefined,
+            tags: (t.tags as string[] | undefined) ?? undefined,
+            isPinned: t.isPinned,
+            isLocked: t.isLocked,
+        }))
     }
 
     // ── Polls created by user ──────────────────────────────────────────────────
@@ -265,37 +279,35 @@ export async function buildPublicProfilePayload(
         const pollRows = await db
             .select()
             .from(polls)
-            .where(eq(polls.userId, userId))
+            .where(and(eq(polls.userId, userId), eq(polls.isHidden, false)))
             .orderBy(desc(polls.createdAt))
             .limit(10)
 
-        pollSummaries = pollRows.map(
-            (p): PollSummary => ({
-                id: p.id,
-                question: p.question,
-                category: p.category as PollSummary['category'],
-                userId: p.userId,
-                userName: p.userName ?? 'Anonymous',
-                userAvatar: p.userAvatar ?? undefined,
-                totalVotes: p.totalVotes,
-                isMultipleChoice: p.isMultipleChoice,
-                allowAddOptions: p.allowAddOptions,
-                options: Array.isArray(p.options)
-                    ? p.options.map((o: unknown): PollOptionSummary => {
-                          const opt = o as Record<string, unknown>
-                          return {
-                              id: (opt.id as string) ?? '',
-                              text: (opt.text as string) ?? '',
-                              votes: (opt.votes as number) ?? 0,
-                              percentage: (opt.percentage as number) ?? 0,
-                          }
-                      })
-                    : [],
-                createdAt: p.createdAt,
-                expiresAt: p.expiresAt ?? null,
-                votedAt: null,
-            })
-        )
+        pollSummaries = pollRows.map((p): PollSummary => ({
+            id: p.id,
+            question: p.question,
+            category: p.category as PollSummary['category'],
+            userId: p.userId,
+            userName: p.userName ?? 'Anonymous',
+            userAvatar: p.userAvatar ?? undefined,
+            totalVotes: p.totalVotes,
+            isMultipleChoice: p.isMultipleChoice,
+            allowAddOptions: p.allowAddOptions,
+            options: Array.isArray(p.options)
+                ? p.options.map((o: unknown): PollOptionSummary => {
+                      const opt = o as Record<string, unknown>
+                      return {
+                          id: (opt.id as string) ?? '',
+                          text: (opt.text as string) ?? '',
+                          votes: (opt.votes as number) ?? 0,
+                          percentage: (opt.percentage as number) ?? 0,
+                      }
+                  })
+                : [],
+            createdAt: p.createdAt,
+            expiresAt: p.expiresAt ?? null,
+            votedAt: null,
+        }))
     }
 
     // ── Polls voted on ─────────────────────────────────────────────────────────
@@ -318,7 +330,7 @@ export async function buildPublicProfilePayload(
         const votedSummaries = voteRows
             .map((vote) => {
                 const p = votedPollById.get(vote.pollId)
-                if (!p || p.userId === userId) return null
+                if (!p || p.isHidden || p.userId === userId) return null
 
                 const summary: PollSummary = {
                     id: p.id,
@@ -425,7 +437,7 @@ export async function buildPublicProfilePayload(
     }
 
     return {
-        profile: { displayName, avatarUrl, bio, favoriteGenres },
+        profile: { userId, displayName, avatarUrl, bio, favoriteGenres },
         stats,
         rankings: publicRankings,
         likedContent: isPublicEnabled && visibility.showLikedContent ? likedContent : [],

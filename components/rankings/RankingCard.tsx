@@ -25,6 +25,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import useAuth from '@/hooks/useAuth'
 import { formatDistanceToNow } from 'date-fns'
 import type { Content } from '@/typings'
+import { activateOnKey, FOCUS_RING } from '@/components/common/activateOnKey'
 
 /** Poster that falls back to a quiet title tile when the image is missing or 404s. */
 function RankingPoster({ content }: { content: Content }) {
@@ -90,8 +91,12 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
 
     return (
         <div
+            role="link"
+            tabIndex={0}
+            aria-label={`Open ranking: ${ranking.title}`}
             onClick={handleCardClick}
-            className="group relative cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1"
+            onKeyDown={activateOnKey(handleCardClick)}
+            className={`group relative cursor-pointer rounded-xl transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1 ${FOCUS_RING}`}
         >
             {/* Main card container - clean dark background */}
             <div className="relative bg-zinc-900 rounded-xl overflow-hidden border border-zinc-800 group-hover:border-zinc-700 transition-all duration-300 shadow-lg group-hover:shadow-xl">
@@ -145,7 +150,7 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
                             <Link
                                 href={`/users/${ranking.userUsername || ranking.userId}`}
                                 onClick={(e) => e.stopPropagation()}
-                                className="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+                                className="flex min-w-0 items-center gap-1.5 hover:opacity-80 transition-opacity"
                             >
                                 {ranking.userAvatar ? (
                                     <Image
@@ -154,19 +159,19 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
                                         width={18}
                                         height={18}
                                         loading="lazy"
-                                        className="rounded-full ring-1 ring-zinc-700/50"
+                                        className="shrink-0 rounded-full ring-1 ring-zinc-700/50"
                                     />
                                 ) : (
-                                    <div className="w-[18px] h-[18px] rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-[9px] font-bold text-white">
+                                    <div className="w-[18px] h-[18px] shrink-0 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-[9px] font-bold text-white">
                                         {ranking.userName?.[0]?.toUpperCase() || '?'}
                                     </div>
                                 )}
-                                <span className="text-gray-400 hover:text-gray-200 transition-colors truncate max-w-[80px]">
+                                <span className="text-gray-400 hover:text-gray-200 transition-colors truncate">
                                     {ranking.userName || 'Unknown'}
                                 </span>
                             </Link>
-                            <span className="text-gray-600">•</span>
-                            <span className="text-gray-500 truncate">
+                            <span className="shrink-0 text-gray-600">•</span>
+                            <span className="shrink-0 whitespace-nowrap text-gray-500">
                                 {formatDistanceToNow(ranking.createdAt, { addSuffix: true })}
                             </span>
                         </div>
@@ -176,7 +181,10 @@ export function RankingCard({ ranking, showAuthor = true, onLike }: RankingCardP
                     <div className="flex items-center gap-4 pt-1 border-t border-zinc-800/50">
                         {/* Likes */}
                         <button
+                            type="button"
                             onClick={handleLike}
+                            aria-label={isLiked ? 'Unlike this ranking' : 'Like this ranking'}
+                            aria-pressed={isLiked}
                             className="group/like flex items-center gap-1 transition-all duration-200 hover:scale-105"
                         >
                             {isLiked ? (

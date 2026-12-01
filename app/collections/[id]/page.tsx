@@ -607,6 +607,7 @@ const CollectionPage = ({ params }: CollectionPageProps) => {
                                         />
                                         {searchQuery && (
                                             <button
+                                                aria-label="Clear search"
                                                 onClick={() => setSearchQuery('')}
                                                 className="absolute right-5 top-1/2 -translate-y-1/2 z-10 text-gray-400 hover:text-white transition-colors"
                                             >

@@ -138,6 +138,7 @@ export const CollectionCard = memo(function CollectionCard({
 
                         {/* Edit */}
                         <button
+                            aria-label="Edit collection"
                             onClick={() => onEdit(row)}
                             className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors shrink-0"
                             title="Edit collection"

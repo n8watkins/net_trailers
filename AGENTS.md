@@ -4,15 +4,17 @@
 
 - Next.js app lives under `app/`, with feature-specific UI in `components/`, state stores in `stores/`, hooks in `hooks/`, and shared utilities in `utils/`.
 - Data lives in Turso (libSQL) through Drizzle: schema in `db/schema.ts`, queries in `db/queries/`, migrations in `db/migrations/`. Sign-in is Auth.js (`auth.ts`), the Cloudflare Worker entry is under `worker/`, and scripts are in `scripts/`.
-- Tests sit in `__tests__/` alongside Jest config files (`jest.config.js`, `jest.setup.js`). Assets such as images and fonts are under `public/` and `styles/`, while large screenshots are kept outside the repo in `/home/natkins/win-res/screenshots` (reference this path when discussing screenshots; do not add them here).
+- Tests sit in `__tests__/` alongside Jest config files (`jest.config.js`, `jest.setup.js`). Assets such as images and fonts are under `public/` and `styles/`, while large screenshots are kept outside the repo (do not add them here).
 
 ## Build, Test, and Development Commands
 
-- `npm run dev` – launches the dev server through `scripts/dev-safe.js`, which also handles cache cleanup.
-- `npm run dev:quiet` – same as dev, but suppresses verbose Next.js request logs.
-- `npm run build` / `npm start` – production build and serve.
-- `npm test`, `npm run test:watch`, `npm run test:coverage` – run Jest suites, watch mode, and coverage reporting.
-- `npm run lint`, `npm run lint:fix`, `npm run type-check` – ESLint (with autofix) and TypeScript validation.
+- `npm run dev` - launches the dev server through `scripts/dev-safe.js`, which also handles cache cleanup.
+- `npm run dev:quiet` - same as dev, but suppresses verbose Next.js request logs.
+- `npm run build` / `npm start` - Next.js production build and serve.
+- `npm run build:worker`, `npm run preview`, `npm run deploy` - build, run locally and deploy the Cloudflare Worker (see `DEPLOYMENT.md`).
+- `npm test`, `npm run test:watch`, `npm run test:coverage` - run Jest suites, watch mode, and coverage reporting.
+- `npm run test:e2e` - the Playwright end-to-end tests in `e2e/`.
+- `npm run lint`, `npm run lint:fix`, `npm run type-check` - ESLint (with autofix) and TypeScript validation.
 
 ## Coding Style & Naming Conventions
 
@@ -23,13 +25,13 @@
 
 ## Testing Guidelines
 
-- Jest with `@testing-library/react` for UI and DOM assertions.
+- Jest with `@testing-library/react` for UI and DOM assertions, and Playwright (`e2e/`) for end-to-end flows.
 - Co-locate specs in `__tests__/`, mirroring source structure (e.g., `__tests__/hooks/useSearch.test.ts`).
 - Ensure new features ship with targeted tests; run `npm run test:coverage` if changes affect critical flows.
 
 ## Commit & Pull Request Guidelines
 
-- Commits typically use conventional prefixes (`feat:`, `fix:`, `chore:`) and concise descriptions (see git log).
+- Commits are Conventional Commits, `type(scope): subject`; the allowed types are in the release-kit block below and in `RELEASING.md`.
 - Each PR should explain scope, testing performed, and any screenshots for UI changes. Link related issues or tracking docs when possible.
 
 ## Security & Configuration Tips

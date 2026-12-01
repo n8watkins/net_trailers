@@ -10,6 +10,7 @@ import {
     InformationCircleIcon,
 } from '@heroicons/react/24/outline'
 import { useEscapeKey } from '../../hooks/useEscapeKey'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 interface WelcomeModalProps {
     isOpen: boolean
@@ -31,11 +32,10 @@ export default function WelcomeModal({
 }: WelcomeModalProps) {
     const dialogRef = useRef<HTMLDivElement>(null)
     useEscapeKey(isOpen, onClose)
+    useFocusTrap(dialogRef, isOpen)
 
     useEffect(() => {
         if (!isOpen) return
-        // Move focus into the dialog without lighting up a focus ring on the close button
-        dialogRef.current?.focus()
         const previous = document.body.style.overflow
         document.body.style.overflow = 'hidden'
         return () => {

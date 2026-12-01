@@ -31,8 +31,8 @@ export const ABOUT_STEPS: AboutStep[] = [
         action: { label: 'Browse trailers', href: '/' },
     },
     {
-        title: 'Like 5 titles',
-        body: 'Pick a few you love and get For you picks, each with the reason it was chosen.',
+        title: 'Pick 5 you love',
+        body: 'Three is enough to start. You get For you picks, each with the reason it was chosen.',
         action: { label: 'Pick 5', href: '/recommendations' },
     },
     {
@@ -85,27 +85,27 @@ export const ABOUT_HIGHLIGHTS: AboutHighlight[] = [
         id: 'recommendations',
         title: 'Recommendations with reasons',
         bullets: [
-            'Ten interaction types, weighted from +5 to -5.',
-            'Your top three genres from the last 90 days.',
-            'A 7.0 minimum rating, and titles you have seen are left out.',
+            'Start from at least three titles you love.',
+            'TMDB similar and recommended lists supply the candidates.',
+            'Gemini ranks them and writes a one-line reason for each; without it, the TMDB picks still show.',
         ],
     },
     {
         id: 'server-side',
         title: 'Everything server-side',
         bullets: [
-            '49 API routes proxy TMDB with caching and rate limiting.',
+            'About 100 API routes proxy TMDB with caching and rate limiting.',
             'Turso is reached only through those routes; every write checks ownership.',
             'CSRF, CSP and HSTS are on by default.',
         ],
     },
     {
         id: 'trending-cron',
-        title: 'Daily trending cron',
+        title: 'Weekly trending digest',
         bullets: [
-            'A Worker snapshots the top 20 trending titles every day.',
-            "It diffs the list against yesterday's.",
-            'You get a notification when a title on your watchlist starts trending.',
+            "A Worker job runs every Monday and fetches the week's trending movies and shows.",
+            'If you turned on trending updates and email, you get the top five of each.',
+            'With trending updates on, you also get a notification for the top three of each.',
         ],
     },
 ]

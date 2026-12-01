@@ -8,7 +8,8 @@
 
 'use client'
 
-import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react'
+import React, { useState, useCallback, useEffect, useMemo, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -410,6 +411,10 @@ export default function TitlePreferenceModal({
 
     const progress = content.length > 0 ? ((currentIndex + 1) / content.length) * 100 : 0
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen && mounted)
+
     if (!isOpen || !mounted) return null
 
     const modalContent = (
@@ -421,13 +426,23 @@ export default function TitlePreferenceModal({
             />
 
             {/* Modal panel */}
-            <div className="relative w-full max-w-lg overflow-hidden transition-all transform bg-[#0a0a0a] border border-gray-700/50 rounded-lg sm:rounded-xl shadow-2xl max-h-[98vh] sm:max-h-[95vh] flex flex-col">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative w-full max-w-lg overflow-hidden transition-all outline-none transform bg-[#0a0a0a] border border-gray-700/50 rounded-lg sm:rounded-xl shadow-2xl max-h-[98vh] sm:max-h-[95vh] flex flex-col"
+            >
                 {/* Header */}
                 <div className="flex items-center justify-between p-3 sm:p-4 md:p-5 border-b border-gray-700/50 shrink-0">
                     <div className="flex items-center gap-2 sm:gap-3">
                         <SparklesIcon className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400 shrink-0" />
                         <div>
-                            <h2 className="text-base sm:text-lg md:text-xl font-bold text-white">
+                            <h2
+                                id={titleId}
+                                className="text-base sm:text-lg md:text-xl font-bold text-white"
+                            >
                                 Rate Titles
                             </h2>
                             {!isLoading && content.length > 0 && (
@@ -438,6 +453,7 @@ export default function TitlePreferenceModal({
                         </div>
                     </div>
                     <button
+                        aria-label="Close"
                         onClick={handleClose}
                         className="text-gray-400 hover:text-white transition-colors duration-200 p-2 rounded-full hover:bg-white/10 -mr-2 shrink-0"
                     >

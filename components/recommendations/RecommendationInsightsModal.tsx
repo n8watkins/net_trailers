@@ -7,7 +7,8 @@
 
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import {
@@ -65,6 +66,10 @@ export default function RecommendationInsightsModal({
         return () => document.removeEventListener('keydown', handleKeyDown)
     }, [isOpen, onClose])
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen && mounted)
+
     if (!isOpen || !mounted) return null
 
     const handleGoToSettings = () => {
@@ -106,12 +111,19 @@ export default function RecommendationInsightsModal({
             />
 
             {/* Modal panel */}
-            <div className="relative w-full max-w-md overflow-hidden transition-all transform bg-[#0a0a0a] border border-gray-700/50 rounded-lg shadow-2xl">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative w-full max-w-md overflow-hidden transition-all outline-none transform bg-[#0a0a0a] border border-gray-700/50 rounded-lg shadow-2xl"
+            >
                 {/* Header */}
                 <div className="flex items-center justify-center p-4 sm:p-6 border-b border-gray-700/50">
                     <div className="flex items-center gap-3">
                         <SparklesIcon className="w-5 h-5 sm:w-6 sm:h-6 text-brand-400" />
-                        <h2 className="text-lg sm:text-xl font-bold text-white">
+                        <h2 id={titleId} className="text-lg sm:text-xl font-bold text-white">
                             Your Recommendations
                         </h2>
                     </div>

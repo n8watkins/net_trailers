@@ -15,11 +15,12 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 
 import { db } from '@/db'
 import { rankingLikes, rankings } from '@/db/schema'
-import type {
-    CreateRankingRequest,
-    RankedItem,
-    Ranking,
-    UpdateRankingRequest,
+import {
+    RANKING_CONSTRAINTS,
+    type CreateRankingRequest,
+    type RankedItem,
+    type Ranking,
+    type UpdateRankingRequest,
 } from '@/types/rankings'
 
 /* -------------------------------------------------------------------------- */
@@ -73,6 +74,20 @@ function rowToRanking(row: typeof rankings.$inferSelect): Ranking {
     }
 }
 
+/**
+ * Whether this viewer may see the ranking: it exists and is public, or the
+ * viewer is its owner. A missing and a private ranking look the same.
+ */
+export async function canViewRanking(rankingId: string, viewerId: string | null): Promise<boolean> {
+    const rows = await db
+        .select({ userId: rankings.userId, isPublic: rankings.isPublic })
+        .from(rankings)
+        .where(eq(rankings.id, rankingId))
+        .limit(1)
+    if (rows.length === 0) return false
+    return rows[0].isPublic || (viewerId !== null && rows[0].userId === viewerId)
+}
+
 /* -------------------------------------------------------------------------- */
 /*  CRUD                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -99,8 +114,10 @@ export async function createRanking(
             userName: displayName,
             userUsername: username ?? null,
             userAvatar: userAvatar ?? null,
-            title: request.title.trim(),
-            description: request.description?.trim() ?? null,
+            title: request.title.trim().slice(0, RANKING_CONSTRAINTS.MAX_TITLE_LENGTH),
+            description:
+                request.description?.trim().slice(0, RANKING_CONSTRAINTS.MAX_DESCRIPTION_LENGTH) ??
+                null,
             rankedItems: [] as RankedItem[],
             isPublic: request.isPublic ?? true,
             itemCount: request.itemCount,
@@ -211,8 +228,14 @@ export async function updateRanking(
             updatedAt: Date.now(),
         }
 
-        if (updates.title !== undefined) patch.title = updates.title.trim()
-        if (updates.description !== undefined) patch.description = updates.description.trim()
+        if (typeof updates.title === 'string') {
+            patch.title = updates.title.trim().slice(0, RANKING_CONSTRAINTS.MAX_TITLE_LENGTH)
+        }
+        if (typeof updates.description === 'string') {
+            patch.description = updates.description
+                .trim()
+                .slice(0, RANKING_CONSTRAINTS.MAX_DESCRIPTION_LENGTH)
+        }
         if (updates.isPublic !== undefined) patch.isPublic = updates.isPublic
         if (updates.itemCount !== undefined) patch.itemCount = updates.itemCount
 
@@ -300,6 +323,15 @@ export async function deleteRankingWithCascade(rankingId: string): Promise<{
  */
 export async function likeRanking(userId: string, rankingId: string): Promise<boolean> {
     return await db.transaction(async (tx) => {
+        const target = await tx
+            .select({ userId: rankings.userId, isPublic: rankings.isPublic })
+            .from(rankings)
+            .where(eq(rankings.id, rankingId))
+            .limit(1)
+        if (target.length === 0 || (!target[0].isPublic && target[0].userId !== userId)) {
+            throw new Error(`Ranking not found: ${rankingId}`)
+        }
+
         // Insert-or-noop on the unique (rankingId, userId) index. This is
         // race-safe: two concurrent likes can't both insert, so the counter
         // (bumped only when a row was actually inserted) stays consistent with

@@ -102,13 +102,12 @@ Elements that must render above the fixed header.
 
 | Constant                | Value | Components                         |
 | ----------------------- | ----- | ---------------------------------- |
-| `DROPDOWN_ABOVE_HEADER` | 250   | MyListsDropdown, ProfileDropdown   |
+| `DROPDOWN_ABOVE_HEADER` | 250   | ProfileDropdown                    |
 | `RANKING_CREATOR`       | 250   | RankingCreator full-screen overlay |
 
 **Files:**
 
 - `components/rankings/RankingCreator.tsx`
-- `components/content/MyListsDropdown.tsx`
 - `components/content/ProfileDropdown.tsx`
 - `components/content/Row.tsx` (edit buttons)
 
@@ -149,12 +148,11 @@ Development and debugging overlays (production: hidden or minimal).
 
 | Constant      | Value | Components                              |
 | ------------- | ----- | --------------------------------------- |
-| `DEBUG_BADGE` | 9998  | FirebaseCallTracker badge               |
+| `DEBUG_BADGE` | 9998  | (no component uses it today)            |
 | `DEBUG_PANEL` | 9999  | DebugControls, WebVitalsHUD, PageLoader |
 
 **Files:**
 
-- `components/debug/FirebaseCallTracker.tsx`
 - `components/debug/DebugControls.tsx`
 - `components/debug/WebVitalsHUD.tsx`
 - `components/common/PageLoader.tsx`
@@ -163,15 +161,11 @@ Development and debugging overlays (production: hidden or minimal).
 
 ### Layer 9: Settings Modal (10000)
 
-User settings modal needs to be above debug tools.
+Reserved for a settings modal that needs to be above debug tools (no component uses it now).
 
-| Constant         | Value | Components        |
-| ---------------- | ----- | ----------------- |
-| `SETTINGS_MODAL` | 10000 | UserSettingsModal |
-
-**Files:**
-
-- `components/modals/UserSettingsModal.tsx`
+| Constant         | Value | Components |
+| ---------------- | ----- | ---------- |
+| `SETTINGS_MODAL` | 10000 | none       |
 
 ---
 
@@ -201,15 +195,14 @@ Most application modals for viewing information.
 
 List and collection selection workflows.
 
-| Constant               | Value | Components                                                                 |
-| ---------------------- | ----- | -------------------------------------------------------------------------- |
-| `MODAL_LIST_SELECTION` | 55000 | ListSelectionModal, CollectionCreatorModal base, FirebaseCallTracker panel |
+| Constant               | Value | Components                                      |
+| ---------------------- | ----- | ----------------------------------------------- |
+| `MODAL_LIST_SELECTION` | 55000 | ListSelectionModal, CollectionCreatorModal base |
 
 **Files:**
 
 - `components/modals/ListSelectionModal.tsx`
 - `components/modals/CollectionCreatorModal.tsx`
-- `components/debug/FirebaseCallTracker.tsx` (expanded panel)
 
 ---
 

@@ -1,5 +1,6 @@
 import ErrorNote from '@/components/common/ErrorNote'
-import React from 'react'
+import React, { useRef } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { XMarkIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline'
 import useAuth from '../../hooks/useAuth'
 import { isInAppBrowser } from '../../utils/isInAppBrowser'
@@ -101,6 +102,9 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     return (
@@ -109,7 +113,12 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             onClick={onClose}
         >
             <div
-                className="bg-[#181818] rounded-lg max-w-md w-full p-6 border border-gray-600/50 relative"
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Sign in"
+                tabIndex={-1}
+                className="bg-[#181818] rounded-lg max-w-md w-full p-6 outline-none border border-gray-600/50 relative"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button

@@ -323,6 +323,7 @@ export default function TrendingActorsRow({
                 {/* Edit button - signed-in users only */}
                 {isAuthenticated && (
                     <button
+                        aria-label="Edit this row"
                         onClick={handleEdit}
                         className="opacity-40 hover:opacity-100 transition-opacity duration-200 p-1.5 rounded-md hover:bg-gray-700/50 text-gray-400 hover:text-gray-200"
                         title="Edit this row"

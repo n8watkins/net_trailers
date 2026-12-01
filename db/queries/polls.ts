@@ -207,19 +207,31 @@ export async function listPolls(opts: {
     })
 }
 
+/** A hidden poll is visible only to its owner and to admins. */
+export function canSeePoll(
+    poll: { isHidden: boolean; userId: string },
+    viewerId: string | null | undefined,
+    isAdmin = false
+): boolean {
+    return !poll.isHidden || isAdmin || (!!viewerId && viewerId === poll.userId)
+}
+
 /**
  * Fetch all polls owned by a specific user (for public profile pages).
- * Hidden polls ARE included so the owner's profile page can show them.
+ * Hidden polls are only included for the owner (so their own profile page
+ * can show them) and for admins.
  */
 export async function listPollsByUser(
     userId: string,
-    viewerId?: string | null
+    viewerId?: string | null,
+    isAdmin = false
 ): Promise<PollRowWithVote[]> {
-    const rows = await db
+    const allRows = await db
         .select()
         .from(polls)
         .where(eq(polls.userId, userId))
         .orderBy(desc(polls.createdAt))
+    const rows = allRows.filter((r) => canSeePoll(r, viewerId, isAdmin))
 
     const pollIds = rows.map((r) => r.id)
     const voteMap = viewerId ? await batchGetUserVotes(pollIds, viewerId) : {}
@@ -354,6 +366,8 @@ export async function castVote(
         const pollRows = await tx.select().from(polls).where(eq(polls.id, pollId)).limit(1)
         if (pollRows.length === 0) throw new Error('Poll not found')
         const poll = pollRows[0]
+        // A hidden poll cannot be voted on by anyone but its owner.
+        if (poll.isHidden && poll.userId !== userId) throw new Error('Poll not found')
 
         // 1a. Validate the requested option ids against the poll's own options.
         //     Drop unknown ids (a malicious client could send arbitrary strings),

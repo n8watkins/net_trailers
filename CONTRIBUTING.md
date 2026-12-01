@@ -6,9 +6,9 @@ Thank you for your interest in contributing to NetTrailers! This document provid
 
 1. **Fork the repository** and clone it locally
 2. **Install dependencies**: `npm install`
-3. **Set up environment variables**: Copy `.env.local.example` to `.env.local` and fill in required values
+3. **Set up environment variables**: Copy `.env.example` to `.env.local` and fill in required values
 4. **Run the development server**: `npm run dev`
-5. **Run tests**: `npm test`
+5. **Run tests**: `npm test` (Jest) and `npm run test:e2e` (Playwright)
 
 ## Development Workflow
 
@@ -32,7 +32,10 @@ type(scope): description
 [optional footer]
 ```
 
-Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `security`
+Types: `feat`, `fix`, `perf`, `security`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style`, `revert`.
+A hook and a CI check reject anything else.
+`feat` and `fix` become the public release notes, so write those subjects as patch notes for users.
+See `RELEASING.md` for the rest of the commit and release rules.
 
 ### Pull Requests
 
@@ -102,7 +105,7 @@ For authenticated endpoints, use the `withAuth` middleware:
 import { withAuth } from '@/lib/auth-middleware'
 
 async function handler(request: NextRequest, userId: string) {
-    // userId is verified via Firebase Admin SDK
+    // userId comes from the Auth.js session cookie, never from the request body
 }
 
 export const POST = withAuth(handler)
@@ -113,13 +116,13 @@ export const POST = withAuth(handler)
 - Always validate and sanitize user input
 - Use parameterized queries for database operations
 - Escape output to prevent XSS
-- For AI-related endpoints, use `isomorphic-dompurify` for sanitization
+- For AI-related endpoints, use `utils/inputSanitization.ts`; for HTML in emails, use `sanitize-html` (`lib/email/email-validation.ts`)
 
 ### Secrets Management
 
 - Never commit secrets to the repository
 - Use environment variables for all sensitive values
-- Document required environment variables in `.env.local.example`
+- Document required environment variables in `.env.example`
 - Never log sensitive values
 
 ## Testing
@@ -130,6 +133,7 @@ export const POST = withAuth(handler)
 npm test                      # Run all tests
 npm run test:watch           # Watch mode
 npm run test:coverage        # With coverage report
+npm run test:e2e             # Playwright end-to-end tests (e2e/)
 npm test -- --testPathPatterns=security  # Security tests only
 ```
 
@@ -147,7 +151,7 @@ Security-related tests are located in:
 
 - Test both success and error paths
 - Include edge cases for security-sensitive code
-- Mock external services (Firebase, TMDB, etc.)
+- Mock external services (TMDB, Gemini) and the database layer (`db/queries/*`, or use an in-memory libSQL database)
 - Use `@jest-environment node` for API route tests
 
 ## Code Style

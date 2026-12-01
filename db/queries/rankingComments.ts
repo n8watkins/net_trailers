@@ -80,6 +80,16 @@ export async function createComment(
     const ts = Date.now()
 
     const inserted = await db.transaction(async (tx) => {
+        // ---- The ranking must exist and be visible to the commenter ----
+        const target = await tx
+            .select({ userId: rankings.userId, isPublic: rankings.isPublic })
+            .from(rankings)
+            .where(eq(rankings.id, request.rankingId))
+            .limit(1)
+        if (target.length === 0 || (!target[0].isPublic && target[0].userId !== userId)) {
+            throw new Error(`Ranking not found: ${request.rankingId}`)
+        }
+
         // ---- Validate parent comment (replies only) ----
         if (request.parentCommentId) {
             const parent = await tx
@@ -88,7 +98,12 @@ export async function createComment(
                     parentCommentId: rankingComments.parentCommentId,
                 })
                 .from(rankingComments)
-                .where(eq(rankingComments.id, request.parentCommentId))
+                .where(
+                    and(
+                        eq(rankingComments.id, request.parentCommentId),
+                        eq(rankingComments.rankingId, request.rankingId)
+                    )
+                )
                 .limit(1)
 
             if (parent.length === 0) {

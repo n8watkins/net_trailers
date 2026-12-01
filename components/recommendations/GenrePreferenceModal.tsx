@@ -8,7 +8,8 @@
 
 'use client'
 
-import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+import React, { useState, useCallback, useMemo, useEffect, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { XMarkIcon } from '@heroicons/react/24/outline'
@@ -350,6 +351,10 @@ export default function GenrePreferenceModal({
 
     const progress = ((currentIndex + 1) / quizGenres.length) * 100
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen && mounted)
+
     if (!isOpen || !mounted) return null
 
     const modalContent = (
@@ -361,13 +366,20 @@ export default function GenrePreferenceModal({
             />
 
             {/* Modal panel */}
-            <div className="relative w-full max-w-md overflow-hidden transition-all transform bg-[#0a0a0a] border border-gray-700/50 rounded-xl shadow-2xl max-h-[95vh] flex flex-col">
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="relative w-full max-w-md overflow-hidden transition-all outline-none transform bg-[#0a0a0a] border border-gray-700/50 rounded-xl shadow-2xl max-h-[95vh] flex flex-col"
+            >
                 {/* Header */}
                 <div className="flex items-center justify-between p-3 sm:p-4 border-b border-gray-700/50 shrink-0">
                     <div className="flex items-center gap-2 sm:gap-3">
                         <SparklesIcon className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400" />
                         <div>
-                            <h2 className="text-base sm:text-lg font-bold text-white">
+                            <h2 id={titleId} className="text-base sm:text-lg font-bold text-white">
                                 Rate Genres
                             </h2>
                             <p className="text-xs text-gray-400">
@@ -376,6 +388,7 @@ export default function GenrePreferenceModal({
                         </div>
                     </div>
                     <button
+                        aria-label="Close"
                         onClick={handleClose}
                         className="text-gray-400 hover:text-white transition-colors duration-200 p-2 rounded-full hover:bg-white/10 -mr-2"
                     >

@@ -1,6 +1,8 @@
 'use client'
 
-import React from 'react'
+import React, { useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useEscapeKey } from '@/hooks/useEscapeKey'
 import { XMarkIcon } from '@heroicons/react/24/solid'
 import { Content } from '../../../typings'
 
@@ -11,6 +13,11 @@ interface JsonDebugModalProps {
 }
 
 function JsonDebugModal({ isOpen, onClose, data }: JsonDebugModalProps) {
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+    useEscapeKey(isOpen, onClose)
+
     if (!isOpen) return null
 
     const handleCopyJson = () => {
@@ -25,11 +32,18 @@ function JsonDebugModal({ isOpen, onClose, data }: JsonDebugModalProps) {
             onClick={onClose}
         >
             <div
-                className="bg-gray-900 rounded-lg max-w-4xl max-h-[80vh] w-full mx-4 flex flex-col"
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className="bg-gray-900 rounded-lg max-w-4xl outline-none max-h-[80vh] w-full mx-4 flex flex-col"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex justify-between items-center p-4 border-b border-gray-700">
-                    <h3 className="text-white text-lg font-semibold">API Response JSON</h3>
+                    <h3 id={titleId} className="text-white text-lg font-semibold">
+                        API Response JSON
+                    </h3>
                     <button
                         type="button"
                         onClick={onClose}

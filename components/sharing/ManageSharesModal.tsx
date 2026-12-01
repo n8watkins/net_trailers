@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { XMarkIcon, LinkIcon, EyeIcon, ClockIcon } from '@heroicons/react/24/outline'
 import { ShareableLink, ShareStats } from '../../types/sharing'
 import { useToast } from '../../hooks/useToast'
@@ -92,6 +93,10 @@ export default function ManageSharesModal({ isOpen, onClose }: ManageSharesModal
 
     useEscapeKey(isOpen, onClose)
 
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen)
+
     if (!isOpen) return null
 
     return (
@@ -101,7 +106,14 @@ export default function ManageSharesModal({ isOpen, onClose }: ManageSharesModal
                 <div className="absolute inset-0 bg-black/70" onClick={onClose} />
 
                 {/* Modal */}
-                <div className="relative z-10 w-full max-w-4xl rounded-lg bg-[#181818] p-8 shadow-xl mx-4 max-h-[90vh] overflow-y-auto">
+                <div
+                    ref={dialogRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={titleId}
+                    tabIndex={-1}
+                    className="relative z-10 w-full max-w-4xl rounded-lg bg-[#181818] p-8 outline-none shadow-xl mx-4 max-h-[90vh] overflow-y-auto"
+                >
                     {/* Header */}
                     <div className="mb-6 flex items-center justify-between sticky top-0 bg-[#181818] pb-4 border-b border-[#313131]">
                         <div className="flex items-center gap-3">
@@ -109,7 +121,9 @@ export default function ManageSharesModal({ isOpen, onClose }: ManageSharesModal
                                 <LinkIcon className="h-6 w-6 text-blue-600" />
                             </div>
                             <div>
-                                <h2 className="text-2xl font-bold text-white">Manage Shares</h2>
+                                <h2 id={titleId} className="text-2xl font-bold text-white">
+                                    Manage Shares
+                                </h2>
                                 <p className="text-sm text-gray-400">
                                     View and manage your shared collections
                                 </p>

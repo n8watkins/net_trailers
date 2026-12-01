@@ -1,6 +1,8 @@
 'use client'
 
-import React, { useState, useEffect, useMemo, useRef } from 'react'
+import React, { useState, useEffect, useMemo, useRef, useId } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useEscapeKey } from '@/hooks/useEscapeKey'
 import { createPortal } from 'react-dom'
 import { XMarkIcon, FilmIcon, TvIcon } from '@heroicons/react/24/outline'
 import { SystemRecommendation, DEFAULT_SYSTEM_RECOMMENDATIONS } from '../../types/recommendations'
@@ -124,24 +126,14 @@ export default function SystemRecommendationEditorModal({
         }
     }, [isMovieEnabled, isTVEnabled, displayAsRow])
 
-    // Handle escape key to close modal (respecting nested modals)
-    useEffect(() => {
-        if (!isOpen) return
+    // Escape closes the genre picker first, then this window (and not the window under it)
+    useEscapeKey(isOpen && !!recommendation, () =>
+        showGenreModal ? setShowGenreModal(false) : onClose()
+    )
 
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                e.preventDefault()
-                if (showGenreModal) {
-                    setShowGenreModal(false)
-                } else {
-                    onClose()
-                }
-            }
-        }
-
-        document.addEventListener('keydown', handleKeyDown)
-        return () => document.removeEventListener('keydown', handleKeyDown)
-    }, [isOpen, showGenreModal, onClose])
+    const dialogRef = useRef<HTMLDivElement>(null)
+    const titleId = useId()
+    useFocusTrap(dialogRef, isOpen && !!recommendation, { paused: showGenreModal })
 
     if (!isOpen || !recommendation) return null
 
@@ -271,12 +263,19 @@ export default function SystemRecommendationEditorModal({
                 }}
             >
                 <div
-                    className="relative z-modal-editor bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460] rounded-lg shadow-2xl w-full max-w-xl border border-gray-700"
+                    ref={dialogRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={titleId}
+                    tabIndex={-1}
+                    className="relative z-modal-editor bg-gradient-to-br from-[#1a1a2e] outline-none via-[#16213e] to-[#0f3460] rounded-lg shadow-2xl w-full max-w-xl border border-gray-700"
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header */}
                     <div className="flex items-center justify-between p-6 border-b border-gray-700">
-                        <h2 className="text-2xl font-bold text-white">{getModalTitle()}</h2>
+                        <h2 id={titleId} className="text-2xl font-bold text-white">
+                            {getModalTitle()}
+                        </h2>
 
                         <div className="flex items-center gap-3">
                             <button
@@ -286,6 +285,7 @@ export default function SystemRecommendationEditorModal({
                                 Reset to Default
                             </button>
                             <button
+                                aria-label="Close"
                                 type="button"
                                 onClick={() => handleClose()}
                                 className="text-gray-400 hover:text-white transition-colors"
@@ -413,6 +413,7 @@ export default function SystemRecommendationEditorModal({
                                                 >
                                                     {selectedGenreNames[index]}
                                                     <button
+                                                        aria-label="Remove genre"
                                                         type="button"
                                                         onClick={() =>
                                                             setSelectedGenres(
@@ -473,6 +474,7 @@ export default function SystemRecommendationEditorModal({
                             <h3 className="text-xl font-bold text-white">Filter by Genres</h3>
                         </div>
                         <button
+                            aria-label="Close genre picker"
                             onClick={() => setShowGenreModal(false)}
                             className="text-gray-400 hover:text-white transition-colors"
                         >

@@ -1,6 +1,6 @@
 # NetTrailers handoff
 
-## Current state and open work (2026-11-29): start here
+## Current state and open work (2026-11-30): start here
 
 This section is the entry point for a fresh session.
 Where older docs disagree with it, this section wins.
@@ -8,7 +8,7 @@ Where older docs disagree with it, this section wins.
 ### What this is and where it lives
 
 NetTrailers is a Netflix-style movie and TV discovery app: TMDB browsing and trailers, Gemini-powered smart search, collections, rankings, threads, polls and notifications.
-Stack: Next.js 16, React 19, Turso (libSQL) with Drizzle, Auth.js (email magic link, Turnstile on the form), Sentry, Tailwind 4 plus MUI.
+Stack: Next.js 16, React 19, Turso (libSQL) with Drizzle, Auth.js (email magic link and GitHub, both live; Turnstile on the email form), Sentry, Tailwind 4 plus MUI.
 Live at https://net-trailers.n8builds.dev, a Cloudflare Worker built with the OpenNext adapter.
 The old addresses `nettrailers.n8builds.dev` and `net-trailers.vercel.app` both redirect there.
 The repo is public: `n8watkins/net_trailers`.
@@ -35,6 +35,53 @@ Where to read more:
   An agent can run `npm run release -- --dry-run` and make the local release commit, but on 2026-11-30 its permissions denied the publishing steps (amending the release commit, deleting the local tag, pushing the `release/vX.Y.Z` branch), and it did not attempt the tag push.
   The owner ran those with the `!` prefix; the agent watched the checks, merged the release pull request and confirmed the Release workflow.
 - Put worktrees in `~/n8builds/worktrees/net_trailers-<branch>` and remove them when the pull request merges.
+
+### Audit on 2026-11-30
+
+The owner asked for a full audit after v1.8.0: security, features, UX, caching and docs.
+The report is at https://claude.ai/artifact/71XNDuTwfEmRJqSGcg52X6 (private to the owner).
+It found no critical or high security problem and no way for one user to read another's private data.
+
+Fixed, merged and checked on the live site the same day (not yet in a release; the next release is the owner's to cut):
+
+- Visitor bugs (#121): a profile opened by username (`/users/picks/...`) now loads its sub pages through `utils/publicProfileClient.ts`; a missing thread or poll shows a not found page; old thread links and `/threads`, `/polls` redirect; pages have their own tab titles (`lib/pageTitles.ts`).
+- Caching (#122): `public/_headers` gives `/_next/static/*` a one-year immutable cache; TMDB catalogue fetches revalidate hourly.
+  Search routes are deliberately not cached, because each distinct phrase would add an entry that never expires.
+- Security (#123): a switched-off profile answers 404 on every route to anyone but its owner or an admin (`lib/publicProfile.ts`); profile answers are `private, no-store`; hourly limits on uploads, rankings, threads, replies, polls, comments and reports; a thread edit can only attach the editor's own uploads; hidden polls and private rankings cannot be read, voted on or commented on by others; numeric ids are checked (`lib/numericId.ts`); the unsubscribe token lookup is rate limited.
+- Seed (#124): the house account's profile visibility is saved explicitly, so it does not follow the default for new accounts.
+- Docs (#127): README, `.env.example`, CLAUDE.md, DEPLOYMENT.md, the Gemini reference and the security docs were corrected against the code.
+
+- Accessibility (#129): ranking cards, search results and thread images work from the keyboard (`components/common/activateOnKey.ts`); icon-only buttons have names; dialogs have `role="dialog"`, a name, a focus trap (`hooks/useFocusTrap.ts`) and layered Escape (`hooks/useEscapeKey.ts`).
+  Checked on the live site signed out: a ranking card by Tab and Enter, and the sign-in window's name, trap, Escape and focus return.
+  The signed-in dialogs (collection creator, list picker, row editor) are covered by unit tests and CI only.
+  Escape does nothing while focus is inside the Turnstile box in the sign-in window, because that box is another site's frame.
+- Unused code (#130): about 100 files nothing imported or called, five API routes with no caller (`/api/discover/by-actor`, `/api/content/[id]`, `/api/rankings/[id]/delete`, `/api/admin/init-stats`, `/api/activity`) and a home page effect that never ran.
+  `ReportModal` was kept on purpose (decision 2 below).
+- Small fixes: the About text matches how For you picks work, a shared collection's tab title is `<name> - NetTrailers`, and the author name on a ranking card uses the room it has.
+
+Still open on 2026-11-30:
+
+- **New accounts private by default (#125, draft).**
+  The owner decided on 2026-11-30 that a new account shows nothing publicly until its owner switches sections on (`DEFAULT_PROFILE_VISIBILITY` in `types/profile.ts`).
+  Existing accounts keep what they have, because the visibility is saved when a profile is created.
+  Merge it only after the owner has run the seed once more against production (the command is under "Blocked on the owner"), so the Picks profile has its saved "everything public" setting; then check `/users/picks` on the live site.
+  The live site cannot show whether that run happened; the seed's `--dry-run` can ("Nothing to do" means it did).
+- A local dev server (`next dev` with a file database) did not load community content in the test browser on 2026-11-30, on `main` as well, so browser checks that day were done on the live site.
+
+Found and left for the owner to decide:
+
+1. Like and comment notifications: the settings switches and the social digest exist, but nothing creates those notifications.
+   Build them (the agent's pick) or remove the switches and the digest.
+2. Reporting: `ReportModal` exists but no button opens it, and admins have no actions on a report.
+   Attach it and add admin actions (the agent's pick) or stop claiming it.
+3. `/api/follows` and `/api/badges` have no UI.
+   The agent's pick is to remove them; do not remove them before he says so.
+
+Smaller findings not yet fixed:
+
+- The privacy page does not say what a public profile shows; that is legal text, so the owner approves the wording.
+- 5 search tests are skipped, and the seed script has no tests.
+- Dependabot's #120 (13 minor updates) is open and waits for its 3 days.
 
 ### Status on 2026-11-29
 
@@ -72,7 +119,7 @@ Where to read more:
    The cascading fetch (`utils/unifiedCascadingFetch.ts`) sends the director as TMDB's `with_crew`, so a Christopher Nolan filter also returns films he produced.
    Seen on the live site on 2026-11-29; not changed, because narrowing it means a credits lookup per title.
 4. **Signed-in pages have not been checked by an agent.**
-   Sign-in is by emailed link, so every browser check in this file is signed out.
+   Sign-in needs the owner's inbox or his GitHub account, so every browser check in this file is signed out.
    Worth a look by the owner after #112 and #113: a saved collection with an actor filter, and the profile pages at phone width.
 5. **Code and dependency debt**, lowest priority:
     1. `@mui/material` sits alongside Tailwind and is a candidate for removal.
@@ -91,7 +138,10 @@ The old `TODO.md` list of keys that need new values is closed except for one ite
   The owner decided on 2026-11-29 not to replace it unless there is a need; do not rotate it without his word.
   If that changes: the `turso` CLI on the owner's PC is signed in and can mint a token, which goes to the Worker with `pass-env pipe`, but the old tokens only stop working when they are invalidated, and that takes the site's database connection down until the new token is live.
 - Closed: `TMDB_API_KEY` (replaced by the owner), `GEMINI_API_KEY` (set; `/api/health/ai` reports `ok`), `AUTH_SECRET` and `CRON_SECRET` (set on the Worker).
-- No longer needed: `AUTH_GITHUB_SECRET` (sign-in is by emailed link only), `BREVO_API_KEY` and `RESEND_API_KEY` (email goes through the Worker's Cloudflare email binding, which has no key).
+- In use: `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET`.
+  GitHub sign-in is live next to the emailed link (`/api/auth/providers` lists both, checked 2026-11-30), and the owner wants it kept.
+  An earlier version of this file said sign-in was by emailed link only; that was wrong.
+- No longer needed: `BREVO_API_KEY` and `RESEND_API_KEY` (email goes through the Worker's Cloudflare email binding, which has no key).
 
 ### Blocked on the owner
 
@@ -112,5 +162,11 @@ The owner gave standing permission on 2026-11-29 to delete old branches (merged,
 
 ### Next steps in order
 
-The project is final as of v1.8.0, and the portfolio session (`n8builds-bf`) was told on 2026-11-30.
-One optional check remains for the owner: a look at the signed-in pages (problem 4).
+v1.8.0 is the published release, and the portfolio session (`n8builds-bf`) was told on 2026-11-30.
+The audit fixes above landed after it.
+
+1. Owner: run the seed against production once more, then the agent merges #125 and checks `/users/picks`.
+2. Done: the accessibility and unused code pull requests are merged.
+3. Owner: the three decisions under "Audit on 2026-11-30".
+4. Owner: cut the next release when he wants the fixes in the public changelog (the agent cannot run the publishing steps).
+5. Optional for the owner: a look at the signed-in pages (problem 4).

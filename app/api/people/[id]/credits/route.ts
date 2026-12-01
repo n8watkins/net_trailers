@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { isNumericId } from '@/lib/numericId'
 import { apiError } from '../../../../../utils/debugLogger'
 import { childSafetyForRequest } from '@/lib/childSafetyServer'
 import { filterWhenChildSafe } from '@/utils/childSafetyFilter'
 
 const API_KEY = process.env.TMDB_API_KEY
 const BASE_URL = 'https://api.themoviedb.org/3'
-
-// Cache this route for 6 hours (person credits don't change often)
-export const revalidate = 21600
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     if (!API_KEY) {
@@ -18,6 +16,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     if (!personId) {
         return NextResponse.json({ message: 'Person ID is required' }, { status: 400 })
+    }
+    if (!isNumericId(personId)) {
+        return NextResponse.json({ message: 'Person ID must be numeric' }, { status: 400 })
     }
 
     try {

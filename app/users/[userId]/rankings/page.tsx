@@ -14,7 +14,7 @@ import { RankingGrid } from '../../../../components/rankings/RankingGrid'
 import PageLoader from '../../../../components/common/PageLoader'
 import { TrophyIcon, UserIcon } from '@heroicons/react/24/outline'
 import type { Ranking } from '../../../../types/rankings'
-import type { PublicProfilePayload } from '@/lib/publicProfile'
+import { loadPublicProfile } from '@/utils/publicProfileClient'
 import Link from '@/components/common/Link'
 
 export default function UserRankingsPage() {
@@ -38,13 +38,7 @@ export default function UserRankingsPage() {
             try {
                 // Fetch aggregated public profile from the Turso-backed API.
                 // The payload already includes filtered public rankings sorted by recency.
-                const response = await fetch(`/api/public-profile/${userId}`)
-                if (!response.ok) {
-                    const body = await response.json().catch(() => null)
-                    throw new Error(body?.error || 'Failed to load rankings')
-                }
-
-                const payload = (await response.json()) as PublicProfilePayload
+                const { payload } = await loadPublicProfile(userId, 'Failed to load rankings')
 
                 if (!isMounted) return
 

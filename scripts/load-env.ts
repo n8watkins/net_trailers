@@ -2,7 +2,7 @@
  * Load environment variables from .env.local for Node.js scripts.
  *
  * Variables already set in the environment win, so a script can also run with
- * `vercel env run -- npx tsx scripts/<name>.ts` and no .env.local at all.
+ * `pass-env run -- npx tsx scripts/<name>.ts` and no .env.local at all.
  * Values are never printed.
  */
 

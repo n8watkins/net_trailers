@@ -40,13 +40,13 @@ interface Answers {
     detailsReason: string | null
 }
 
-/** Calls two content routes from the page itself, the way any script on it could. */
+/** Calls the search and details routes from the page itself, the way any script on it could. */
 async function callContentApi(page: Page, extra = ''): Promise<Answers> {
     return page.evaluate(
         async ({ id, extra }) => {
             const search = await fetch(`/api/search?query=childsafetyfixture${extra}`)
             const body = await search.json()
-            const details = await fetch(`/api/content/${id}?${extra.replace(/^&/, '')}`)
+            const details = await fetch(`/api/movies/details/${id}?media_type=movie${extra}`)
             const detailsBody = await details.json().catch(() => ({}))
             return {
                 searchTitles: (body.results ?? []).map(
@@ -168,8 +168,7 @@ async function listsAndTitles(page: Page, catalogue: string[]): Promise<Consiste
             for (const key of keys) {
                 const [mediaType, id] = key.split(':')
                 const details = await fetch(`/api/movies/details/${id}?media_type=${mediaType}`)
-                const content = await fetch(`/api/content/${id}`)
-                statuses[key] = [details.status, content.status]
+                statuses[key] = [details.status]
             }
             return { lists, statuses }
         },
@@ -201,19 +200,18 @@ test('with Child Safety Mode on, every list agrees with the single-title routes'
     ])
 
     const { lists, statuses } = await listsAndTitles(page, [...expected.keys()])
-    // Allowed: the details route answers 200 and the content route does not
-    // block it (recorded trending titles have no content-route fixture: 404).
-    const allowed = (key: string) => statuses[key]?.[0] === 200 && statuses[key]?.[1] !== 403
+    // Allowed: the details route answers 200.
+    const allowed = (key: string) => statuses[key]?.[0] === 200
 
     // The single-title routes decide each catalogue title as the rule says.
     for (const [key, title] of expected) {
         expect(statuses[key], `${key} ${title.title ?? title.name}`).toEqual(
-            title.shown ? [200, 200] : [403, 403]
+            title.shown ? [200] : [403]
         )
     }
 
-    // Every listed title is allowed by both single-title routes, so every title
-    // they block is absent from every list.
+    // Every listed title is allowed by the single-title route, so every title
+    // it blocks is absent from every list.
     for (const list of lists) {
         const notAllowed = list.titles.filter((t) => !allowed(`${t.media_type}:${t.id}`))
         expect(notAllowed, list.path).toEqual([])

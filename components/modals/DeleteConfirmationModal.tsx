@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { createPortal } from 'react-dom'
 import { ClipboardDocumentIcon, CheckIcon } from '@heroicons/react/24/outline'
 import { TrashIcon } from '@heroicons/react/24/outline'
@@ -64,6 +65,8 @@ export function DeleteConfirmationModal({
     const inputRef = useRef<HTMLInputElement>(null)
     const modalRef = useRef<HTMLDivElement>(null)
     const mouseDownTargetRef = useRef<EventTarget | null>(null)
+
+    useFocusTrap(modalRef, isOpen)
 
     const isDeleteEnabled = confirmation === itemName && !isDeleting
     const zIndex = Z_INDEX[zIndexLayer]
@@ -186,7 +189,8 @@ export function DeleteConfirmationModal({
         >
             <div
                 ref={modalRef}
-                className="bg-gray-800 border border-gray-600 rounded-xl p-6 max-w-md w-full shadow-2xl"
+                tabIndex={-1}
+                className="bg-gray-800 border border-gray-600 rounded-xl p-6 max-w-md w-full shadow-2xl outline-none"
                 onClick={(e) => e.stopPropagation()}
                 onMouseDown={(e) => e.stopPropagation()}
                 onMouseUp={(e) => e.stopPropagation()}

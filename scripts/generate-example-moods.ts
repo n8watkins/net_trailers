@@ -3,7 +3,7 @@
  * (constants/exampleMoods.ts) into public/example-moods/<id>.json.
  *
  *   TMDB_API_KEY=... npx tsx scripts/generate-example-moods.ts
- *   vercel env run -- npx tsx scripts/generate-example-moods.ts   # or with the Vercel env
+ *   pass-env run -- npx tsx scripts/generate-example-moods.ts     # or with the secrets store
  *
  * Each curated pick is resolved on TMDB (title + year), so the files hold real
  * ids, posters and ratings. No AI call is involved, so the examples work with no
