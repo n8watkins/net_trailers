@@ -76,7 +76,12 @@ Owner decisions on 2026-11-30, and what was done:
    Guests must keep using the app without an account.
    Done in #134: the weekly social digest (job, cron route and Wednesday trigger), the thread reply email and the weekly trending email are removed, with their templates and the email switch in settings.
    There are now two crons: trending on Monday (in-app notifications only) and the collection cache on Sunday.
-   The only code that can send email is the sign-in link and the admin composer, both through `lib/email/gate.ts`.
+   The admin email composer went too (#137), after he said: "I don't think there should be a way for me to be able to send emails to people through NetTrailers."
+   That removed the composer pages and routes, the announcement templates, the unsubscribe tokens and the `@tiptap/*` and `sanitize-html` packages.
+   The only code that can send email is now the sign-in link: `deliver()` in `lib/email/gate.ts` is private and reached only through `deliverSignInLink`, called from `auth.ts`.
+   Links in emails already sent land on a static `/unsubscribe` page (`/unsubscribed` and `/api/email/unsubscribe` redirect to it, `next.config.js`).
+   Sign-in email usage against its caps is at `/admin/system/email`.
+   Do not add another way to send email without the owner asking for it.
 2. **Like and comment notifications, in the app only** (#134, `lib/socialNotifications.ts`).
    The bell notifies on a like on your ranking, thread or reply, a comment on your ranking, and a reply to your comment, thread or reply.
    Each is created on the server in the request that performs the action, never for your own action, and once per action (a deterministic id, `createNotificationOnce`).
@@ -85,18 +90,24 @@ Owner decisions on 2026-11-30, and what was done:
 3. **Follows and badges are removed** (#133): the routes, queries and table definitions.
    Migration `0005_drop_follows_and_badges` drops the two tables.
    Production still has them until the owner drops them; the code no longer touches them, so nothing depends on it.
-   The repo does not show whether production tracks drizzle's migration table (earlier migrations were applied by hand), so the owner was given the `turso db shell net-trailers` commands to count the rows and drop the two tables, not `npm run db:migrate`.
+   Migration `0006_drop_admin_email` (#137) drops `admin_emails`, the composer's send history, in the same way.
+   The repo does not show whether production tracks drizzle's migration table (earlier migrations were applied by hand), so the owner was given a `turso db shell net-trailers` command that drops the three tables (`user_badges`, `user_follows`, `admin_emails`), not `npm run db:migrate`.
+   Until he confirms he ran it, assume production still has them.
 4. **Privacy page**: the owner said to update it as the agent saw fit.
-   It no longer lists follows, says the site sends no automatic emails about activity, and says what a public profile shows (#134).
+   It no longer lists follows, says the sign-in link is the only email the site sends, and says what a public profile shows (#134, #137).
+5. **Reporting works end to end** (#138), after he said: "wire up the report button with admin actions".
+   A signed-in user sees a flag on a thread, each reply and a poll that is not their own (`components/forum/ReportButton.tsx`, `ReportModal`), sent through `forumStore.reportContent` to `POST /api/reports`.
+   The server refuses a missing item, the reporter's own item and anything they cannot see, and a second pending report on the same item creates no new row.
+   On Admin, Content, an open report can be dismissed or its content removed (`POST /api/admin/reports/[id]/dismiss` and `/remove`, `requireAdmin`, remove needs a fresh sign-in); remove reuses the owner's delete queries and closes every pending report on the item.
+   Both are written to the admin audit log (`report.dismiss`, `report.remove`), and nothing is emailed or notified.
+   Covered by tests on the routes and the window; not seen in a browser signed in.
+   For the owner to look at on a phone: the flag next to a long poll title, and the Reports table with its two buttons per row.
 
-Still for the owner to decide:
+Follow-ups an agent can take:
 
-1. The admin email composer (`/admin`, `app/api/admin/email/**`).
-   It only emails accounts with `notifications.email === true` (`lib/admin/recipients.ts`), and the switch that set it is gone, so it reaches only accounts that opted in before 2026-11-30.
-   Options given to him: remove it (the agent's pick), keep it as it is, or keep it with one "announcements" opt-in.
-   If it is removed, the unsubscribe page and tokens and the privacy sentence about announcements go too.
-2. Reporting: `ReportModal` exists but no button opens it, and admins have no actions on a report.
-   Attach it and add admin actions (the agent's pick) or stop claiming it.
+- Removing a thread or reply (by its owner or by an admin) deletes the rows but not the uploaded image files in R2; only account deletion removes those (`deleteUserUploads`).
+- The terms page does not mention reporting or content removal; suggested wording was given to the owner ("Signed-in users can report forum posts, replies and polls, and we may remove content that breaks these terms."), and it is legal text, so he approves it.
+- The main checkout's `node_modules` still holds the removed packages until the next `npm ci`.
 
 Smaller findings not yet fixed:
 
@@ -187,6 +198,7 @@ The audit fixes above landed after it.
 
 Every audit fix an agent could make is merged and live; nothing is in progress.
 
-1. Owner: the two decisions still open under "Audit on 2026-11-30" (the admin email composer, reporting), and dropping the `user_follows` and `user_badges` tables in production.
+1. Owner: drop the `user_badges`, `user_follows` and `admin_emails` tables in production (`turso db shell net-trailers "DROP TABLE user_badges; DROP TABLE user_follows; DROP TABLE admin_emails;"`).
+   Every decision from the audit is made and built.
 2. Owner: cut the next release when he wants the fixes in the public changelog (the agent cannot run the publishing steps).
 3. Optional for the owner: a look at the signed-in pages (problem 4), including the signed-in dialogs after #129.
