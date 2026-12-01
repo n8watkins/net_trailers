@@ -233,9 +233,6 @@ export default function TermsPage() {
                                     Privacy Policy
                                 </Link>
                             </li>
-                            <li>
-                                <strong>Sentry:</strong> Error monitoring
-                            </li>
                         </ul>
                         <p className="mb-4">
                             Your use of these services is subject to their respective terms and

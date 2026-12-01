@@ -22,7 +22,7 @@ describe('buildContentSecurityPolicy', () => {
         expect(scripts).not.toContain("'unsafe-eval'")
     })
 
-    it('allows YouTube trailers (no-cookie host only), Turnstile, analytics and Sentry', () => {
+    it('allows YouTube trailers (no-cookie host only), Turnstile, and analytics', () => {
         expect(directive(policy, 'frame-src')).toEqual(
             expect.arrayContaining([
                 'https://www.youtube-nocookie.com',
@@ -32,11 +32,11 @@ describe('buildContentSecurityPolicy', () => {
         expect(directive(policy, 'frame-src')).not.toContain('https://www.youtube.com')
         expect(directive(policy, 'connect-src')).toEqual(
             expect.arrayContaining([
-                'https://*.sentry.io',
                 'https://*.google-analytics.com',
                 'https://cloudflareinsights.com',
             ])
         )
+        expect(directive(policy, 'connect-src').join(' ')).not.toContain('sentry')
     })
 
     it('locks down plugins, framing and base URLs', () => {

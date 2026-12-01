@@ -48,10 +48,5 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 
-# Written by @sentry/nextjs during `next build` when a VERCEL variable is set
-# (a leftover local Vercel link does that). The site runs on Cloudflare and
-# never serves this route; untracked, it left the tree dirty and blocked releases.
-/app/sentry-tunnel/
-
 # Copies of rows removed by scripts/seed.ts
 /.seed-backups/

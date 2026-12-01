@@ -42,7 +42,6 @@ const LINKS = [
         label: 'The net-trailers Worker on Cloudflare',
         href: 'https://dash.cloudflare.com/?to=/:account/workers/services/view/net-trailers/production',
     },
-    { label: 'Errors on Sentry', href: 'https://sentry.io/issues/' },
 ]
 
 export default function SystemConfigPage() {
