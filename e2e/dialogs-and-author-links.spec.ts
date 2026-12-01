@@ -68,12 +68,23 @@ test('Tab moves through a dialog opened from another dialog', async ({ baseURL }
     await page.goto('/settings/share')
     await expect(page.getByRole('button', { name: 'Manage Sharing' })).toBeVisible()
 
-    // One share to manage: of the account's first collection
-    const prefs = (await (await page.request.get('/api/user/preferences')).json()).preferences
-    const collection = prefs.userCreatedWatchlists[0]
+    // One share to manage: of the account's first collection. A new account's
+    // built-in collections are saved by its first page load, so wait for them.
+    let collectionId = ''
+    await expect
+        .poll(
+            async () => {
+                const res = await page.request.get('/api/user/preferences')
+                const lists = (await res.json()).preferences?.userCreatedWatchlists ?? []
+                collectionId = lists[0]?.id ?? ''
+                return collectionId
+            },
+            { timeout: 20_000 }
+        )
+        .not.toBe('')
     const created = await page.request.post('/api/shares/create', {
         headers,
-        data: { collectionId: collection.id },
+        data: { collectionId },
     })
     expect(created.ok(), await created.text()).toBe(true)
 
