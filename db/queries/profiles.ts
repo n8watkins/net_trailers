@@ -1,7 +1,7 @@
 /**
  * Profile domain queries (Drizzle / Turso).
  *
- * Covers: profiles, user_follows, user_badges, user_activity.
+ * Covers: profiles, user_activity.
  * All writes derive the acting user from the Auth.js session (via currentUserId
  * from _helpers) - client-supplied user IDs are never trusted for ownership.
  *
@@ -12,7 +12,7 @@
 import { and, desc, eq, sql } from 'drizzle-orm'
 
 import { db } from '@/db'
-import { profiles, userActivity, userBadges, userFollows, users } from '@/db/schema'
+import { profiles, userActivity, users } from '@/db/schema'
 import {
     DEFAULT_PROFILE_VISIBILITY,
     createDefaultProfile,
@@ -334,175 +334,6 @@ export async function updateProfileVisibility(
         .where(eq(profiles.userId, userId))
 
     return merged
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Follows                                                                    */
-/* -------------------------------------------------------------------------- */
-
-/**
- * Follow a user. Silently no-ops if the follow relationship already exists
- * (via `onConflictDoNothing` on the unique pair index).
- *
- * @throws When `followerId === followingId` (self-follow guard).
- */
-export async function followUser(followerId: string, followingId: string): Promise<void> {
-    if (followerId === followingId) {
-        throw new Error('A user cannot follow themselves')
-    }
-
-    await db
-        .insert(userFollows)
-        .values({
-            followerId,
-            followingId,
-            createdAt: now(),
-        })
-        .onConflictDoNothing()
-}
-
-/**
- * Remove a follow relationship. Safe to call even when the relationship does
- * not exist.
- */
-export async function unfollowUser(followerId: string, followingId: string): Promise<void> {
-    await db
-        .delete(userFollows)
-        .where(
-            and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId))
-        )
-}
-
-/** Whether `followerId` currently follows `followingId`. */
-export async function isFollowing(followerId: string, followingId: string): Promise<boolean> {
-    const rows = await db
-        .select({ id: userFollows.id })
-        .from(userFollows)
-        .where(
-            and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId))
-        )
-        .limit(1)
-
-    return rows.length > 0
-}
-
-/** Count how many users are following `userId`. */
-export async function getFollowerCount(userId: string): Promise<number> {
-    const rows = await db
-        .select({ count: sql<number>`count(*)` })
-        .from(userFollows)
-        .where(eq(userFollows.followingId, userId))
-
-    return rows[0]?.count ?? 0
-}
-
-/** Count how many users `userId` is following. */
-export async function getFollowingCount(userId: string): Promise<number> {
-    const rows = await db
-        .select({ count: sql<number>`count(*)` })
-        .from(userFollows)
-        .where(eq(userFollows.followerId, userId))
-
-    return rows[0]?.count ?? 0
-}
-
-/** Follower and following counts bundled together. */
-export async function getFollowCounts(
-    userId: string
-): Promise<{ followers: number; following: number }> {
-    const [followers, following] = await Promise.all([
-        getFollowerCount(userId),
-        getFollowingCount(userId),
-    ])
-    return { followers, following }
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Badges                                                                     */
-/* -------------------------------------------------------------------------- */
-
-export interface Badge {
-    id: string
-    userId: string
-    name: string
-    description?: string | null
-    icon?: string | null
-    color?: string | null
-    unlockedAt: number
-}
-
-/** List all badges for a user, most-recently-unlocked first. */
-export async function listBadges(userId: string): Promise<Badge[]> {
-    const rows = await db
-        .select()
-        .from(userBadges)
-        .where(eq(userBadges.userId, userId))
-        .orderBy(desc(userBadges.unlockedAt))
-
-    return rows.map((r) => ({
-        id: r.id,
-        userId: r.userId,
-        name: r.name,
-        description: r.description,
-        icon: r.icon,
-        color: r.color,
-        unlockedAt: r.unlockedAt,
-    }))
-}
-
-/**
- * Award a badge. Idempotent - if the user already has a badge with the same
- * `name`, the existing row is returned unchanged.
- */
-export async function awardBadge(
-    userId: string,
-    badge: Omit<Badge, 'id' | 'userId' | 'unlockedAt'>
-): Promise<Badge> {
-    // Check if badge already exists.
-    const existing = await db
-        .select()
-        .from(userBadges)
-        .where(and(eq(userBadges.userId, userId), eq(userBadges.name, badge.name)))
-        .limit(1)
-
-    if (existing.length > 0) {
-        return {
-            id: existing[0].id,
-            userId: existing[0].userId,
-            name: existing[0].name,
-            description: existing[0].description,
-            icon: existing[0].icon,
-            color: existing[0].color,
-            unlockedAt: existing[0].unlockedAt,
-        }
-    }
-
-    const unlockedAt = now()
-    await db.insert(userBadges).values({
-        userId,
-        name: badge.name,
-        description: badge.description ?? null,
-        icon: badge.icon ?? null,
-        color: badge.color ?? null,
-        unlockedAt,
-    })
-
-    // Re-fetch to get the generated id.
-    const inserted = await db
-        .select()
-        .from(userBadges)
-        .where(and(eq(userBadges.userId, userId), eq(userBadges.name, badge.name)))
-        .limit(1)
-
-    return {
-        id: inserted[0].id,
-        userId: inserted[0].userId,
-        name: inserted[0].name,
-        description: inserted[0].description,
-        icon: inserted[0].icon,
-        color: inserted[0].color,
-        unlockedAt: inserted[0].unlockedAt,
-    }
 }
 
 /* -------------------------------------------------------------------------- */

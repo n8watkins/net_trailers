@@ -36,6 +36,13 @@
             "when": 1794368993462,
             "tag": "0004_admin_audit_and_user_dates",
             "breakpoints": true
+        },
+        {
+            "idx": 5,
+            "version": "6",
+            "when": 1796088790849,
+            "tag": "0005_drop_follows_and_badges",
+            "breakpoints": true
         }
     ]
 }
