@@ -11,7 +11,6 @@ import ts from 'typescript'
 import { db } from '@/db'
 import { userActivity, users } from '@/db/schema'
 import { FRESH_SIGN_IN_MS, isFreshSignIn } from '@/lib/admin/guard'
-import { canReceiveAdminEmail } from '@/lib/admin/recipients'
 import { allowedOrigins } from '@/lib/csrfProtection'
 import { csvCell, toCsv } from '@/lib/csv'
 import { JOBS, nextWeeklyRun } from '@/lib/jobs'
@@ -32,16 +31,6 @@ describe('isFreshSignIn', () => {
         expect(isFreshSignIn(null, now)).toBe(false)
         expect(isFreshSignIn(undefined, now)).toBe(false)
         expect(isFreshSignIn(now + 10 * 60_000, now)).toBe(false)
-    })
-})
-
-describe('canReceiveAdminEmail', () => {
-    it('is true only when email is explicitly on', () => {
-        expect(canReceiveAdminEmail({ notifications: { email: true } })).toBe(true)
-        expect(canReceiveAdminEmail({ notifications: { email: false } })).toBe(false)
-        expect(canReceiveAdminEmail({ notifications: {} })).toBe(false)
-        expect(canReceiveAdminEmail(null)).toBe(false)
-        expect(canReceiveAdminEmail({ notifications: { email: 'true' } })).toBe(false)
     })
 })
 

@@ -7,9 +7,9 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { stubExternalMedia } from './stub-media'
 
 /**
- * The admin area end to end: the server gate (redirect, 403), the opt-out
- * filter, the confirm step, the test send, the fresh sign-in check, the audit
- * log, the cron routes, the data fixes, and every remaining admin control.
+ * The admin area end to end: the server gate (redirect, 403), the fresh
+ * sign-in check, the audit log, the cron routes, the data fixes, and every
+ * admin control. The admin cannot email anyone; only the sign-in link is sent.
  *
  * The admin is ADMIN_EMAILS in playwright.config.ts. No email leaves the
  * machine: the e2e server has no email binding.
@@ -53,11 +53,11 @@ async function newPage(browser: Browser) {
     return page
 }
 
-/** Users with email on, unsubscribed, and never asked (email off by default). */
+/** Three plain accounts for the users page: one with a name that needs CSV quoting. */
 const people = {
-    optIn: { id: `optin-${stamp}`, email: `optin-${stamp}@nettrailers.test`, email_on: true },
-    unsub: { id: `unsub-${stamp}`, email: `unsub-${stamp}@nettrailers.test`, email_on: false },
-    quiet: { id: `quiet-${stamp}`, email: `quiet-${stamp}@nettrailers.test`, email_on: null },
+    optIn: { id: `optin-${stamp}`, email: `optin-${stamp}@nettrailers.test` },
+    unsub: { id: `unsub-${stamp}`, email: `unsub-${stamp}@nettrailers.test` },
+    quiet: { id: `quiet-${stamp}`, email: `quiet-${stamp}@nettrailers.test` },
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -69,12 +69,6 @@ test.beforeAll(async () => {
             sql: 'INSERT INTO user (id, email, name, createdAt) VALUES (?, ?, ?, ?)',
             args: [p.id, p.email, p.id === people.optIn.id ? 'Opt, "In" =1' : null, now],
         })
-        if (p.email_on !== null) {
-            await db.execute({
-                sql: 'INSERT INTO user_preferences (userId, data, updatedAt) VALUES (?, ?, ?)',
-                args: [p.id, JSON.stringify({ notifications: { email: p.email_on } }), now],
-            })
-        }
     }
 })
 
@@ -96,9 +90,9 @@ test('a signed-in non-admin gets 403 on the pages and the APIs', async ({ browse
         '/admin/users',
         '/admin/activity',
         '/admin/content',
-        '/admin/email',
         '/admin/jobs',
         '/admin/system',
+        '/admin/system/email',
     ]) {
         const response = await page.goto(path)
         expect(response?.status(), path).toBe(403)
@@ -107,11 +101,15 @@ test('a signed-in non-admin gets 403 on the pages and the APIs', async ({ browse
     for (const path of ['/api/admin/users', '/api/admin/audit', '/api/admin/jobs']) {
         expect((await page.request.get(path)).status(), path).toBe(403)
     }
+    // The composer is gone: its old address no longer exists for anyone
+    for (const path of ['/admin/email', '/admin/email/usage']) {
+        expect((await page.goto(path))?.status(), path).toBe(404)
+    }
     const send = await page.request.post('/api/admin/email/send', {
         headers: { Origin: baseURL! },
         data: { mode: 'test', template: 'announcement', subject: 'x', customMessage: 'y' },
     })
-    expect(send.status()).toBe(403)
+    expect(send.status()).toBe(404)
     await page.close()
 })
 
@@ -165,7 +163,7 @@ test.describe('as the admin', () => {
             [/^Users/, /\/admin\/users$/],
             [/^New this week/, /\/admin\/activity\/signups$/],
             [/^Active this week/, /\/admin\/activity\/views$/],
-            [/^Emails this month/, /\/admin\/email\/usage$/],
+            [/^Emails this month/, /\/admin\/system\/email$/],
             [/^Jobs/, /\/admin\/jobs$/],
         ]
         for (const [name, url] of tiles) {
@@ -186,7 +184,6 @@ test.describe('as the admin', () => {
             ['Users', /\/admin\/users$/, 'Users'],
             ['Activity', /\/admin\/activity$/, 'Activity'],
             ['Content and Rankings', /\/admin\/content$/, 'Content and Rankings'],
-            ['Email', /\/admin\/email$/, 'Email'],
             ['Jobs', /\/admin\/jobs$/, 'Jobs'],
             ['System', /\/admin\/system$/, 'System'],
             ['Overview', /\/admin$/, 'Overview'],
@@ -204,8 +201,7 @@ test.describe('as the admin', () => {
         const subItems: [string, RegExp][] = [
             ['Page views', /\/admin\/activity\/views$/],
             ['Signups', /\/admin\/activity\/signups$/],
-            ['History', /\/admin\/email\/history$/],
-            ['Usage', /\/admin\/email\/usage$/],
+            ['Email', /\/admin\/system\/email$/],
             ['Config', /\/admin\/system\/config$/],
             ['Audit log', /\/admin\/system$/],
         ]
@@ -229,16 +225,15 @@ test.describe('as the admin', () => {
 
     test('the tabs inside a section switch pages and are keyboard reachable', async () => {
         await page.setViewportSize({ width: 1440, height: 900 })
-        await page.goto('/admin/email')
-        const tabs = page.getByRole('navigation', { name: 'Email tabs' })
-        await expect(tabs.getByRole('link', { name: 'Compose' })).toHaveAttribute(
+        await page.goto('/admin/system')
+        const tabs = page.getByRole('navigation', { name: 'System tabs' })
+        await expect(tabs.getByRole('link', { name: 'Audit log' })).toHaveAttribute(
             'aria-current',
             'page'
         )
-        await tabs.getByRole('link', { name: 'History' }).focus()
+        await tabs.getByRole('link', { name: 'Email' }).focus()
         await page.keyboard.press('Enter')
-        await expect(page).toHaveURL(/\/admin\/email\/history$/)
-        await tabs.getByRole('link', { name: 'Usage' }).click()
+        await expect(page).toHaveURL(/\/admin\/system\/email$/)
         await expect(page.getByTestId('email-usage')).toContainText(/\d+ \/ \d+/)
 
         await page.goto('/admin/activity')
@@ -264,16 +259,16 @@ test.describe('as the admin', () => {
         await expect(drawer).toBeHidden()
         await expect(menu).toBeFocused()
         await menu.click()
-        await drawer.getByRole('link', { name: 'Usage', exact: true }).click()
-        await expect(phone).toHaveURL(/\/admin\/email\/usage$/)
+        await drawer.getByRole('link', { name: 'Email', exact: true }).click()
+        await expect(phone).toHaveURL(/\/admin\/system\/email$/)
         await expect(drawer).toBeHidden()
-        await expect(phone.getByText('Admin · Email')).toBeVisible()
+        await expect(phone.getByText('Admin · System')).toBeVisible()
         // Nothing wider than the screen
         for (const path of [
             '/admin',
             '/admin/users',
             '/admin/activity/views',
-            '/admin/email',
+            '/admin/system/email',
             '/admin/jobs',
         ]) {
             await phone.goto(path)
@@ -392,101 +387,6 @@ test.describe('as the admin', () => {
         await expect(page.getByText('Nobody has reported anything.')).toBeVisible()
     })
 
-    test('recipients: unsubscribed users cannot be selected, no stray 0 or Anonymous User', async () => {
-        await page.goto('/admin/email')
-        const list = page.locator('label', { hasText: people.unsub.email })
-        await expect(list).toContainText('Email off')
-        await expect(list.getByRole('checkbox')).toBeDisabled()
-        await expect(
-            page.locator('label', { hasText: people.quiet.email }).getByRole('checkbox')
-        ).toBeDisabled()
-        await expect(page.getByText('Anonymous User')).toHaveCount(0)
-        await expect(page.locator('label', { hasText: people.optIn.email })).not.toContainText(
-            /^0|\s0$/
-        )
-
-        // Each filter button works
-        for (const name of [
-            /Trending Opt-in/,
-            /Social Opt-in/,
-            /Recently Active/,
-            /Inactive/,
-            /All Users/,
-        ]) {
-            await page.getByRole('button', { name }).click()
-        }
-        await page.getByPlaceholder('Search by email, name, or user ID...').fill(stamp.toString())
-        await page.getByRole('button', { name: 'Select All' }).click()
-        // Only the opted-in user is selected
-        await expect(page.getByText('1 selected')).toBeVisible()
-        await page.getByRole('button', { name: 'Deselect All' }).click()
-        await expect(page.getByText('0 selected')).toBeVisible()
-    })
-
-    test('compose: preview, test to me, confirm with count and sample, audit log', async () => {
-        await page.goto('/admin/email')
-        await page.getByRole('button', { name: /Custom Email/ }).click()
-        await page.getByRole('button', { name: /Announcement/ }).click()
-        await page.getByLabel('Email Subject').fill(`E2E ${stamp}`)
-        await page.getByLabel('Announcement Message').fill('Hello from the e2e suite')
-
-        // Unsubscribed and opted-in both checked through the API: only one gets it
-        const preview = await page.request.post('/api/admin/email/recipients', {
-            headers: { Origin: origin },
-            data: { userIds: [people.optIn.id, people.unsub.id, people.quiet.id] },
-        })
-        expect(await preview.json()).toMatchObject({ count: 1, skippedOptedOut: 2 })
-
-        await page.getByPlaceholder('Search by email, name, or user ID...').fill(stamp.toString())
-        await page.getByRole('checkbox', { name: people.optIn.email }).check()
-
-        await page.getByRole('button', { name: 'Preview Email' }).click()
-        await expect(
-            page.frameLocator('iframe').getByText('Hello from the e2e suite', { exact: true })
-        ).toBeVisible()
-        await page.getByRole('button', { name: 'Mobile' }).click()
-        await page.getByRole('button', { name: 'Desktop' }).click()
-        await page.getByRole('button', { name: 'Close Preview', exact: true }).click()
-
-        await page.getByRole('button', { name: 'Send a test to me' }).click()
-        await expect(
-            page.getByText(/Test email sent to you|No email provider|failed/i).first()
-        ).toBeVisible()
-
-        await page.getByRole('button', { name: /Send to 1 user/ }).click()
-        const dialog = page.getByRole('dialog', { name: /Send to 1 person/ })
-        await expect(dialog).toBeVisible()
-        await expect(dialog.getByTestId('confirm-sample')).toHaveText(people.optIn.email)
-        await expect(dialog.getByText(/Fresh sign-in: \d+ more minutes? to act/)).toBeVisible()
-        // Escape cancels like the button does
-        await page.keyboard.press('Escape')
-        await expect(dialog).toHaveCount(0)
-        await page.getByRole('button', { name: /Send to 1 user/ }).click()
-        await dialog.getByRole('button', { name: 'Cancel' }).click()
-        await expect(dialog).toHaveCount(0)
-
-        await page.getByRole('button', { name: /Send to 1 user/ }).click()
-        await page.getByRole('dialog').getByRole('button', { name: 'Send to 1' }).click()
-        await expect(page.getByText(/Sent \d email/)).toBeVisible()
-
-        await page.goto('/admin/system')
-        const audit = page.getByTestId('audit-log')
-        await expect(audit).toContainText('Sent an email')
-        await expect(audit).toContainText('Sent a test email to self')
-        await expect(audit).toContainText('requested: 1')
-        await expect(audit).not.toContainText(people.optIn.email)
-        await page.getByRole('button', { name: 'Jobs', exact: true }).click()
-        await expect(audit).not.toContainText('Sent an email')
-        await page.getByRole('button', { name: 'Email', exact: true }).click()
-        await expect(audit).toContainText('Sent an email')
-
-        await page.goto('/admin/email/history')
-        await expect(page.getByText(`E2E ${stamp}`).first()).toBeVisible()
-
-        await page.goto('/admin')
-        await expect(page.getByText(/Sent an email/).first()).toBeVisible()
-    })
-
     test('jobs: confirm, run for me, confirm before all users, last run recorded', async () => {
         await page.goto('/admin/jobs')
         const cache = page.getByTestId('job-cache')
@@ -543,7 +443,7 @@ test.describe('as the admin', () => {
         }
     })
 
-    test('a stale sign-in must sign in again before sending or running jobs', async () => {
+    test('a stale sign-in must sign in again before running jobs', async () => {
         await db.execute({
             sql: 'UPDATE session SET createdAt = ? WHERE userId = (SELECT id FROM user WHERE email = ?)',
             args: [Date.now() - 16 * 60 * 1000, ADMIN_EMAIL],
@@ -566,14 +466,6 @@ test.describe('as the admin', () => {
         await expect(confirm.getByRole('button', { name: 'Run for all users' })).toHaveCount(0)
         await confirm.getByRole('button', { name: 'Cancel' }).click()
 
-        await page.goto('/admin/email')
-        await page.getByLabel('Email Subject').fill('Stale')
-        await page.getByLabel('Announcement Message').fill('Should not go')
-        await page.getByRole('button', { name: 'Send a test to me' }).click()
-        const dialog = page.getByRole('dialog', { name: 'Sign in again' })
-        await expect(dialog).toBeVisible()
-        await dialog.getByRole('button', { name: 'Not now' }).click()
-
         const job = await page.request.post('/api/admin/jobs/cache', {
             headers: { Origin: origin },
             data: { scope: 'admin' },
@@ -588,9 +480,9 @@ test.describe('as the admin', () => {
             sql: 'UPDATE session SET createdAt = ? WHERE userId = (SELECT id FROM user WHERE email = ?)',
             args: [Date.now(), ADMIN_EMAIL],
         })
-        const response = await page.request.post('/api/admin/email/send', {
+        const response = await page.request.post('/api/admin/jobs/cache', {
             headers: { Origin: origin },
-            data: { mode: 'send', userIds: 'abc', template: 'announcement', subject: 's' },
+            data: { scope: 'everyone' },
         })
         expect(response.status()).toBe(400)
         expect(await response.json()).toEqual({ error: 'Invalid request body' })

@@ -26,13 +26,7 @@ export function markWelcomeSeen(storage: Pick<Storage, 'setItem'> | null): void 
 /** Pages where a pop-up would get in the way (sign-in links, legal, shared links). */
 export function isWelcomeSuppressedPath(pathname: string | null): boolean {
     if (!pathname) return true
-    return [
-        '/auth',
-        '/privacy',
-        '/terms',
-        '/unsubscribe',
-        '/unsubscribed',
-        '/shared',
-        '/admin',
-    ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
+    return ['/auth', '/privacy', '/terms', '/unsubscribe', '/shared', '/admin'].some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    )
 }

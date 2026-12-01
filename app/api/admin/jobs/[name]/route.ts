@@ -1,8 +1,9 @@
 /**
  * POST /api/admin/jobs/[name] with `{ scope: 'admin' | 'all' }` (admin only,
  * fresh sign-in): run a scheduled job now, through the same code the cron runs
- * (lib/jobs). `admin` limits it to the admin's own account; `all` emails
- * everyone opted in, and the page asks for confirmation first. Audited.
+ * (lib/jobs). `admin` limits it to the admin's own account; `all` notifies
+ * everyone opted in (in the app, never by email), and the page asks for
+ * confirmation first. Audited.
  */
 
 import { NextRequest, NextResponse } from 'next/server'

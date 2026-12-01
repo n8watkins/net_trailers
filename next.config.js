@@ -73,6 +73,18 @@ const nextConfig = {
                 destination: '/',
                 permanent: true, // 301 redirect
             },
+            // Links in emails sent before the site stopped sending announcements. The page
+            // reads no token; it only says there is nothing to unsubscribe from.
+            {
+                source: '/unsubscribed',
+                destination: '/unsubscribe',
+                permanent: true,
+            },
+            {
+                source: '/api/email/unsubscribe',
+                destination: '/unsubscribe',
+                permanent: true,
+            },
             // /settings is a page of its own (the section menu on phones), not a redirect
         ]
     },

@@ -41,7 +41,6 @@ GitHub private vulnerability reporting is not turned on for this repository.
   Only JPEG, PNG, WebP, GIF and AVIF are accepted, up to 5 MB, and SVG is refused because it could carry script.
   You can delete only your own uploads (`lib/uploads.ts`, `app/api/upload/route.ts`).
 - Collection names and descriptions have tag-shaped text stripped (`services/userListsService.ts`), emoji are validated, and React escapes what it renders.
-  Custom HTML in admin emails is cleaned with `sanitize-html` (`lib/email/email-validation.ts`).
 - Sentry reports have the email address and IP address removed (`instrumentation-client.ts`, `instrumentation.ts`).
 - `console.log` is removed from production builds (`next.config.js`, `removeConsole`).
 

@@ -181,7 +181,7 @@ Proxy executes in this order:
 
 ## Security Note
 
-The only way to skip the CSRF check is a verified `CRON_SECRET` on a cron or internal route, plus the one-click unsubscribe POST that carries its own token.
+The only way to skip the CSRF check is a verified `CRON_SECRET` on a cron or internal route.
 A fake `Authorization` header, such as `Bearer eyJfake`, does not bypass anything.
 See `docs/security/CSRF_STATUS.md`.
 

@@ -238,18 +238,7 @@ Live at **https://net-trailers.n8builds.dev**.
     - `/admin/content` - content tables
     - `/admin/jobs` - run and review the scheduled jobs
     - `/admin/system` - system configuration and health
-    - `/admin/email` - **Email Composer**, history and usage
-
-- **Email System** (Cloudflare Email Service, behind one capped email gate)
-    - **Announcement Emails** - Send plain text announcements with subject and message
-    - **Custom HTML Emails** - Rich text editor with TipTap for formatted content
-    - **User Filtering** - Send to chosen groups of users
-    - **Email Preview** - Preview emails before sending with live rendering
-    - **Limits** - 100 emails per hour per admin and 3 per day per recipient, plus the site-wide daily and monthly caps (`lib/email/gate.ts`), all counted in the database
-    - **XSS Protection** - `sanitize-html` sanitization on all custom HTML content
-    - **HTTPS-Only Links** - Security enforced on all email links
-    - **Unsubscribe links** - Automatic unsubscribe token generation
-    - **Email History** - Track sent emails with counts and metadata (PII minimized)
+    - `/admin/system/email` - sign-in email sent against its daily and monthly caps
 
 - **Security**
     - Server-side check of the Auth.js session on every admin page and API route
@@ -707,7 +696,7 @@ See [SECURITY.md](SECURITY.md) for what is protected and where, or the `/securit
 
 - **Authentication**: Auth.js (NextAuth v5) database sessions, validated server-side via the session cookie (no bearer tokens)
 - **CSRF Protection**: Global CSRF protection on all state-changing API requests (POST/PUT/DELETE/PATCH)
-- **Input Sanitization**: `sanitize-html` (admin emails) and `utils/inputSanitization.ts` (Gemini routes), control character removal, length validation
+- **Input Sanitization**: `utils/inputSanitization.ts` (Gemini routes), control character removal, length validation
 - **Rate Limiting**: Daily AI quota per visitor and site-wide; email caps; sign-in email limits; all durable counters in the database
 - **Data Protection**: Server-side ownership checks on every API route (session-derived user id), user data isolation
 - **Child Safety**: PIN-protected content filtering (bcrypt-hashed PIN)

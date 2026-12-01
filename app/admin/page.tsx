@@ -105,11 +105,15 @@ function attention(stats: AppStats): { text: string; href: string; tone: 'bad' |
     for (const q of stats.quotas) {
         const share = q.limit > 0 ? q.used / q.limit : 0
         if (share >= 1)
-            items.push({ text: `${q.label}: cap reached`, href: '/admin/email/usage', tone: 'bad' })
+            items.push({
+                text: `${q.label}: cap reached`,
+                href: '/admin/system/email',
+                tone: 'bad',
+            })
         else if (share >= 0.7)
             items.push({
                 text: `${q.label}: ${Math.round(share * 100)}% of the cap`,
-                href: '/admin/email/usage',
+                href: '/admin/system/email',
                 tone: 'warn',
             })
     }
@@ -165,7 +169,7 @@ export default async function AdminOverview() {
                     sub="signed-in users, 7 days"
                 />
                 <Tile
-                    href="/admin/email/usage"
+                    href="/admin/system/email"
                     label="Emails this month"
                     value={
                         <>

@@ -4,7 +4,7 @@
  * Email goes out through Cloudflare Email Service (lib/email/cloudflare.ts),
  * which bills past its included monthly amount and has no per-app cap of its
  * own, so the app's own cap is the hard stop. Each send spends one unit from:
- *  - any per-caller rules the sender passes (per address, per IP, per user),
+ *  - the per-caller rules the sender passes (per address and per IP),
  *  - the site-wide daily cap (EMAIL_DAILY_CAP, default 200),
  *  - the site-wide monthly cap (EMAIL_MONTHLY_CAP, default 2,000).
  * If any is used up, nothing is sent and nothing is spent. Counters live in
@@ -13,9 +13,9 @@
  * It also keeps per-kind daily counts of sent and refused emails (never the
  * address or the body) for `getEmailUsage`.
  *
- * Sign-in links are reserved in auth.ts's signIn callback, where a refusal can
- * be shown to the visitor, and delivered right after by `deliverSignInLink`;
- * every other email goes through `sendEmail`, which reserves and delivers.
+ * The sign-in link is the only email the app sends. It is reserved in auth.ts's
+ * signIn callback, where a refusal can be shown to the visitor, and delivered
+ * right after by `deliverSignInLink`.
  */
 
 import { toPlainText } from '@react-email/render'
@@ -28,13 +28,12 @@ import {
     type LimitResult,
     type LimitRule,
 } from '@/lib/durableLimit'
-import { oneClickUnsubscribeUrl } from './brand'
 import { EMAIL_FROM, emailBinding } from './cloudflare'
 import { signInEmail } from './templates'
 
-export type EmailKind = 'sign-in' | 'announcement' | 'custom'
+export type EmailKind = 'sign-in'
 
-export const EMAIL_KINDS: EmailKind[] = ['sign-in', 'announcement', 'custom']
+export const EMAIL_KINDS: EmailKind[] = ['sign-in']
 
 /** Emails the whole site may send per UTC day. */
 export function emailDailyCap(): number {
@@ -61,18 +60,6 @@ export type RefusedReservation = Extract<LimitResult, { allowed: false }> & {
     siteCap: boolean
 }
 
-/** Thrown by `sendEmail` when a limit refuses the send. */
-export class EmailLimitError extends Error {
-    constructor(readonly refusal: RefusedReservation) {
-        super(
-            refusal.siteCap
-                ? 'The site has reached its email limit for now'
-                : 'Email limit reached for this sender or recipient'
-        )
-        this.name = 'EmailLimitError'
-    }
-}
-
 /**
  * Spend one email from the caller's rules and the site-wide caps. Refused
  * (nothing spent) when any is used up.
@@ -97,35 +84,18 @@ export async function reserveEmail(
     return { ...result, siteCap }
 }
 
-export interface EmailMessage {
+interface EmailMessage {
     to: string
     subject: string
     html: string
     /** The plain-text version; derived from the HTML when missing. */
     text?: string
-    /**
-     * The person's unsubscribe link (brand.ts unsubscribeUrl). When set, the
-     * message carries List-Unsubscribe and the one-click header, so mail
-     * clients show their own Unsubscribe button. Absent on sign-in links.
-     */
-    unsubscribeUrl?: string | null
-}
-
-/** Whether email can be sent here (the Worker's binding); otherwise nothing is reserved or sent. */
-export function emailConfigured(): boolean {
-    return emailBinding() !== undefined
 }
 
 /** Sends one message that has already been reserved. Throws when Cloudflare refuses it. */
 async function deliver(message: EmailMessage): Promise<{ id: string | null }> {
     const binding = emailBinding()
     if (!binding) throw new Error('No email binding on this deployment')
-    const headers = message.unsubscribeUrl
-        ? {
-              'List-Unsubscribe': `<${oneClickUnsubscribeUrl(message.unsubscribeUrl)}>`,
-              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-          }
-        : undefined
     const result = await binding.send({
         // The sender is always "NetTrailers", whatever the email.
         to: message.to,
@@ -133,7 +103,6 @@ async function deliver(message: EmailMessage): Promise<{ id: string | null }> {
         subject: message.subject,
         html: message.html,
         text: message.text ?? toPlainText(message.html),
-        ...(headers ? { headers } : {}),
     })
     return { id: result?.messageId ?? null }
 }
@@ -144,24 +113,6 @@ async function deliver(message: EmailMessage): Promise<{ id: string | null }> {
  */
 export async function deliverSignInLink(to: string, url: string): Promise<void> {
     await deliver({ to, ...(await signInEmail(url)) })
-}
-
-/**
- * Reserve and send one email. Returns null when no provider is configured
- * (local development); throws EmailLimitError when a limit refuses it.
- */
-export async function sendEmail(
-    kind: EmailKind,
-    message: EmailMessage,
-    rules: LimitRule[] = []
-): Promise<{ id: string | null } | null> {
-    if (!emailConfigured()) {
-        console.warn(`[email-gate] No email provider configured; ${kind} email not sent`)
-        return null
-    }
-    const reservation = await reserveEmail(kind, rules)
-    if (!reservation.allowed) throw new EmailLimitError(reservation)
-    return deliver(message)
 }
 
 export interface EmailUsage {

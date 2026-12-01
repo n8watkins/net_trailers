@@ -501,18 +501,6 @@ export const contentReports = sqliteTable(
     (t) => [index('content_reports_reporter_idx').on(t.reportedBy)]
 )
 
-/** Admin email send history (counts only - PII minimised). */
-export const adminEmails = sqliteTable('admin_emails', {
-    id: text('id').primaryKey().$defaultFn(uuid),
-    type: text('type').notNull(),
-    subject: text('subject'),
-    sentCount: integer('sentCount').notNull().default(0),
-    failedCount: integer('failedCount').notNull().default(0),
-    targetFilter: text('targetFilter'),
-    sentAt: integer('sentAt').notNull(),
-    sentBy: text('sentBy'),
-})
-
 /**
  * What admins did (lib/admin/audit.ts): who, what, when and counts. Never an
  * email body or a recipient's address; the only address kept is the admin's.

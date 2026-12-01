@@ -11,7 +11,7 @@ import { adminAudit } from '@/db/schema'
 
 import type { AdminActor } from './guard'
 
-export type AdminAction = 'email.send' | 'email.test' | 'job.run'
+export type AdminAction = 'job.run'
 
 /** Moderation of reported content (/api/admin/reports). */
 export type ReportAuditAction = 'report.dismiss' | 'report.remove'

@@ -69,8 +69,8 @@ After changing bindings in `wrangler.jsonc`, run `npm run cf-typegen` (CI checks
 
 ## Email
 
-The site sends no automatic email except the sign-in link; the admin composer sends only what an admin writes.
-Every email (sign-in links and admin email) goes through Cloudflare Email Service: the `send_email` binding `EMAIL` in `wrangler.jsonc`, from `net-trailers@n8builds.dev` (the `EMAIL_FROM` var), with the display name "NetTrailers".
+The only email the site sends is the sign-in link, and only when someone asks for one.
+It goes through Cloudflare Email Service: the `send_email` binding `EMAIL` in `wrangler.jsonc`, from `net-trailers@n8builds.dev` (the `EMAIL_FROM` var), with the display name "NetTrailers".
 `n8builds.dev` is onboarded for sending (`npx wrangler email sending list`), so there is no API key, and the binding may send from that one address only (`allowed_sender_addresses`).
 Any address on an onboarded domain can send without further setup, so changing the sender is a `wrangler.jsonc` change alone.
 Replies to the sender address are not routed anywhere unless an Email Routing rule is added for it.

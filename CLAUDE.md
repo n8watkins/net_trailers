@@ -148,13 +148,10 @@ The app handles both movies and TV shows through a unified type system:
 - `/api/cron/update-trending` - Trending digest, in-app notifications only (Monday)
 - `/api/cron/refresh-collection-cache` - Collection cache refresh (Sunday)
 
-**Admin Email System**:
+**Admin**:
 
-- `/api/admin/email/send` - Send announcement or custom HTML emails
-- `/api/admin/email/preview` - Preview email before sending
-- `/api/admin/email/history` - Get email sending history
-- `/api/admin/users/filtered` - Get filtered user list for email targeting
 - `/api/admin/check` - Server-side admin verification endpoint
+- The other `/api/admin/*` routes serve the admin portal (users, activity, audit log, jobs); the admin has no way to email users
 
 ### Authentication & User Data System
 
@@ -173,7 +170,7 @@ The app handles both movies and TV shows through a unified type system:
 - **Admin**: identified by sign-in email via `ADMIN_EMAILS` (`lib/admin.ts`, `session.user.isAdmin`)
 - **Public Profiles**: `/users/[userId]` routes show public profiles; the owner chooses which sections show (rankings, collections, liked titles, watch history, threads, polls; see `types/profile.ts`, `lib/publicProfile.ts`). Collections can also be shared by link
 
-**Turso tables**: see `db/schema.ts` (the Auth.js adapter tables, user preferences and profiles, interactions, notifications, rankings, forum, shares, activity, email and signup logs, the admin audit log, cron runs, the AI usage and rate-limit counters); queries are in `db/queries/*.ts`.
+**Turso tables**: see `db/schema.ts` (the Auth.js adapter tables, user preferences and profiles, interactions, notifications, rankings, forum, shares, activity, signup logs, the admin audit log, cron runs, the AI usage and rate-limit counters); queries are in `db/queries/*.ts`.
 
 - Nested arrays/objects (`Content[]`, `rankedItems`, poll `options`, `advancedFilters`)
   are stored as JSON text columns; timestamps are epoch-ms integers.
@@ -391,7 +388,7 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
     - Each has a deterministic id (the like, or the comment or reply plus the recipient), so a like removed and added again does not notify twice
     - Gated by the recipient's `notifications.inApp` and `notifications.types.social` (missing means on)
     - A failure is logged and never fails the like, comment or reply
-- **In-app only**: the site sends no notification emails; the only emails it sends by itself are the sign-in link (the admin composer sends only what an admin writes)
+- **In-app only**: the site sends no notification emails; the only email it sends is the sign-in link, when someone asks for one
 - **Features**:
     - Mark as read (individual or bulk)
     - Auto-dismiss after 30 days
@@ -411,7 +408,7 @@ In short:
 - `ADMIN_EMAILS` (server-side only, not NEXT_PUBLIC\* - the admin accounts' sign-in emails, comma-separated)
 - Optional GitHub sign-in: `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`; Turnstile on the sign-in form: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
 - Sentry DSN, Google Analytics measurement ID and the Cloudflare Web Analytics token (`NEXT_PUBLIC_*`, set at build time by the deploy workflow)
-- Email (the magic-link sign-in and the admin composer; nothing else sends email): Cloudflare Email Service through the Worker's `send_email` binding `EMAIL`, from `EMAIL_FROM` (`net-trailers@n8builds.dev`, a `wrangler.jsonc` var); no API key. Every send goes through the capped email gate (`lib/email/gate.ts`)
+- Email (the magic-link sign-in; nothing else sends email): Cloudflare Email Service through the Worker's `send_email` binding `EMAIL`, from `EMAIL_FROM` (`net-trailers@n8builds.dev`, a `wrangler.jsonc` var); no API key. Every send goes through the capped email gate (`lib/email/gate.ts`)
 - Image uploads: the Cloudflare R2 bucket binding `UPLOADS` (`wrangler.jsonc`, `lib/uploads.ts`); there is no variable for them
 - Limits (AI quota, email caps, sign-in limits) have defaults and can be changed with the variables in `.env.example`
 
@@ -551,7 +548,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 - `components/modals/` - Info modal and related components
     - `components/modals/list-selection/` - List selection modal sub-components
 - `components/recommendations/` and `components/forYou/` - "For you" picks
-- `components/admin/` - Admin portal and email composer
+- `components/admin/` - Admin portal
 - `components/community/`, `components/forum/` - Community and forum UI
 - `components/consent/` - Cookie consent banner
 
@@ -571,7 +568,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 - **TMDB API Key**: Never exposed to client (server-side only)
 - **Gemini API Key**: Server-side only (`GEMINI_API_KEY`, never `NEXT_PUBLIC_*`)
 - **CRON_SECRET**: Protects cron job endpoints from unauthorized access
-- **Input sanitization**: Gemini API routes sanitize input via `utils/inputSanitization.ts` (control-char removal, length limits, prompt-injection guards); admin custom-HTML emails use `sanitize-html` (serverless-safe; replaced isomorphic-dompurify)
+- **Input sanitization**: Gemini API routes sanitize input via `utils/inputSanitization.ts` (control-char removal, length limits, prompt-injection guards)
 - **Data access control**: Server-side ownership checks in API routes (session-derived user id)
 - **Security headers**: CSP, HSTS, X-Frame-Options, etc.
 
@@ -621,64 +618,6 @@ export async function myAction() {
 - **Screenshots**: large screenshots are kept outside the repo; do not add them here
 - When the user mentions screenshots, look in the screenshots folder named in their global instructions and read the most recent file
 - Screenshots may contain setup instructions, error messages, or UI mockups relevant to development tasks
-
-## Admin Email System
-
-### Features
-
-- **Two Email Templates**:
-    - **Announcement**: Plain text emails with subject and message
-    - **Custom HTML**: Rich formatted emails using TipTap rich text editor
-- **Recipients**: chosen in the composer (`/api/admin/users/filtered`, `/api/admin/email/recipients`)
-- **Email Preview**: Live preview with actual user data before sending
-- **Batch Email Sending**: Process up to 100 recipients per request
-- **Email History**: Track sent emails with counts and metadata
-
-### Security Measures
-
-- **Rate Limiting**:
-    - Admin limit: 100 emails per hour, and a recipient limit of 3 admin emails per day per user, both set in `app/api/admin/email/send/route.ts`
-    - Plus the site-wide daily and monthly caps (`lib/email/gate.ts`)
-    - All of them are durable counters in Turso (`lib/durableLimit.ts`), not in memory
-    - A send that hits a limit is refused (`EmailLimitError`)
-- **XSS Prevention**:
-    - `sanitize-html` sanitization on all custom HTML content (serverless-safe; replaced isomorphic-dompurify)
-    - Shared `CUSTOM_HTML_SANITIZE_OPTIONS` in `lib/email/email-validation.ts`
-    - Allowed tags: p, br, strong, em, u, h1-h3, ul, ol, li, a
-    - HTTPS-only links enforced via sanitize-html `allowedSchemes: ['https']`
-- **Input Validation**:
-    - Subject: max 200 characters
-    - Message: max 10,000 characters
-    - HTML: max 50,000 characters
-    - Recipient limit: max 100 per request
-- **CSRF Protection**: All endpoints use authenticatedFetch()
-- **Admin-Only Access**: `ADMIN_EMAILS` verification via session (server-side only)
-- **PII Minimization**: Email history stores counts, not recipient emails
-
-### CAN-SPAM Compliance
-
-- **Unsubscribe Tokens**: Crypto-secure 64-character hex tokens
-- **Batch Token Generation**: batchEnsureUnsubscribeTokens() for performance
-- **Transaction Safety**: Drizzle/libSQL transactions prevent race conditions
-- **Unsubscribe Links**: Automatically included in all emails
-
-### Key Files
-
-- `lib/email/email-validation.ts` - Centralized validation and sanitization config
-- `lib/email/gate.ts` - The capped email gate every send goes through
-- `lib/durableLimit.ts` - The durable counters behind the limits
-- `lib/email/unsubscribe-token.ts` - Token generation and management
-- `app/api/admin/email/send/route.ts` - Email sending endpoint
-- `app/api/admin/email/preview/route.ts` - Preview endpoint
-- `components/admin/EmailComposer.tsx` - UI for composing emails
-- `components/admin/EmailPreviewModal.tsx` - Preview modal component
-
-### Implementation Notes
-
-- **Admin templates**: only `announcement` and `custom` exist (`lib/admin/schemas.ts`); the trending digest is a cron job in `lib/jobs/` that creates in-app notifications only
-- **Batch optimization**: 100+ per-user lookups → 1 batched DB read
-- **Graceful degradation**: Returns null when there is no email binding (off Workers)
-- **Template system**: React Email components prevent injection
 
 ## Key Metrics
 
