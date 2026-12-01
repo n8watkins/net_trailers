@@ -169,3 +169,45 @@ test('an author name links to the profile only while it is public', async ({ bas
     await expect(page.getByText('Profile not available')).toHaveCount(0)
     await expect(page.getByText(title).first()).toBeVisible()
 })
+
+test('a new account switches its public profile on in settings and it stays on', async ({
+    browser,
+    baseURL,
+}) => {
+    // A fresh account, which has no profile saved yet
+    const fresh = await browser.newPage()
+    await stubExternalMedia(fresh)
+    await signIn(fresh, baseURL!, `profile-${stamp}@nettrailers.test`)
+    const freshId = (await (await fresh.request.get('/api/auth/session')).json()).user.id
+
+    await fresh.goto('/settings/profile')
+    const toggle = fresh.locator('#enablePublicProfile')
+    await expect(toggle).toBeAttached()
+    await expect(toggle).not.toBeChecked()
+    await fresh.getByText('Enable Public Profile').click()
+    await expect(toggle).toBeChecked()
+
+    // Saved on the server, not only in the page
+    await expect
+        .poll(
+            async () => {
+                const res = await fresh.request.get(`/api/profiles/${freshId}`)
+                if (!res.ok()) return null
+                return (await res.json()).profile?.visibility?.enablePublicProfile ?? null
+            },
+            { timeout: 15_000 }
+        )
+        .toBe(true)
+
+    await fresh.reload()
+    await expect(fresh.locator('#enablePublicProfile')).toBeChecked()
+    await fresh.screenshot({ path: join(SHOTS, 'profile-settings-public-on.png') })
+
+    // And a visitor can open the profile
+    const visitor = await browser.newPage()
+    await stubExternalMedia(visitor)
+    await visitor.goto(`/users/${freshId}`)
+    await expect(visitor.getByText('Profile not available')).toHaveCount(0)
+    await visitor.close()
+    await fresh.close()
+})
