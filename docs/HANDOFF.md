@@ -8,7 +8,7 @@ Where older docs disagree with it, this section wins.
 ### What this is and where it lives
 
 NetTrailers is a Netflix-style movie and TV discovery app: TMDB browsing and trailers, Gemini-powered smart search, collections, rankings, threads, polls and notifications.
-Stack: Next.js 16, React 19, Turso (libSQL) with Drizzle, Auth.js (email magic link and GitHub, both live; Turnstile on the email form), Tailwind 4 plus MUI.
+Stack: Next.js 16, React 19, Turso (libSQL) with Drizzle, Auth.js (email magic link and GitHub, both live; Turnstile on the email form), Tailwind 4, Heroicons.
 Live at https://net-trailers.n8builds.dev, a Cloudflare Worker built with the OpenNext adapter.
 The old addresses `nettrailers.n8builds.dev` and `net-trailers.vercel.app` both redirect there.
 The repo is public: `n8watkins/net_trailers`.
@@ -39,6 +39,48 @@ Where to read more:
   Cut a release only when the owner asks for one.
 - Put worktrees in `~/n8builds/worktrees/net_trailers-<branch>` and remove them when the pull request merges.
 
+### Slimming, sharing and the deploy fix on 2026-12-01
+
+After the final review the owner asked for the project to be slimmer, and decided each cut himself, most after a before and after preview (https://claude.ai/artifact/Dab5wFEAbDAp5zSFe23m6n, private to him).
+The runtime dependencies went from 27 to 19.
+
+Removed:
+
+- Sentry (#156).
+  Server errors still go to Cloudflare Workers Logs (`onRequestError` in `instrumentation.ts`, `lib/log.ts`); nothing reports from the browser.
+  The Sentry project itself is the owner's to close.
+- The `@react-email` packages (#157).
+  The sign-in email is one string template, `lib/email/signInEmail.ts`; screenshots of the old and new email were pixel-identical in dark and light at two widths.
+  A real send to a real inbox cannot be tested from CI (the end-to-end sign-in writes the link to a file), so the owner was asked to sign in once by email.
+- Material UI and Emotion (#158).
+  The title window uses `components/common/ModalShell.tsx` and the hover labels `components/common/ToolTipMod.tsx`, with the same look and behaviour; Escape closes only the top window.
+- The debug panel, the Web Vitals overlay, the title window's JSON viewer, `/api/debug/next-logs`, `/api/notifications/create`, the `web-vitals` package and `docs/archive/` (#160).
+- `lucide-react` (#161).
+  Every icon is from `@heroicons/react`, and the three with no match (cookie, spinner, dashed circle) are drawn by hand in `components/common/icons.tsx`.
+
+Kept, on the owner's word: Google Analytics (every n8builds project has it), signed-in page-view tracking with the admin Activity and Signups pages, the weekly trending notifications (in the app, never by email), and the admin Jobs page (with the debug panel gone it is the only place that shows whether the two weekly jobs ran and the only way to run one by hand).
+
+**Collection sharing works end to end** (#159), after he chose to keep it and asked for it to look right.
+A Share button on the owner's own collection page (collections with saved titles; not guests, Watch Later or collections that only find titles by genre) makes a link; anyone with it sees the collection's name and titles in the site's own layout.
+The link shows a snapshot of at most 200 titles taken on the server, "Update titles" refreshes it, Child Safety Mode applies, and the owner's name is left out when there is no real display name.
+Every window opened from Settings now renders on `document.body` (`components/common/BodyPortal.tsx`): the settings panel's blur made it the containing block for fixed elements, which pulled those windows off-centre.
+Rankings are shared by their own public address and were not part of this.
+
+**The deploy gap is fixed** (#162).
+It was version skew, as Cloudflare documents it: each Worker version serves only the static files uploaded with it, and while a deploy spreads a page from one version asks another for its `/_next/static` files and gets a 404, in both directions; a tab left open across a deploy has the same problem.
+6 of 16 deploy runs had been marked failed by it.
+Now the deploy workflow copies each build's `/_next/static` files to the cache bucket under `next-static/` before deploying, and `worker/staticFallback.ts` answers a build file from R2 when the version does not have it (DEPLOYMENT.md, "Build files in R2").
+`scripts/check-deploy.ts` fails on a page whose files do not load or a deploy that has not converged in five minutes, and prints how long convergence took; the automatic second deploy is gone.
+Evidence: the first deploy with the fix (#162 itself) was red once, as expected, because the version it replaced had no fallback; the next one (#161) passed with 0 files failing, 2 answered from R2, converged in 31 seconds, and files only the previous build had still answered 200 with `X-NetTrailers-Static: r2`.
+Nothing deletes from R2: the prefix grows by at most about 6 MB a deploy, and a lifecycle rule is the owner's to add.
+
+Open after this:
+
+- **Dependabot is the owner's decision.**
+  Recommended to him: keep auto-merge and lengthen the waits (`"autoMerge": { "patchWaitDays": 7, "minorWaitDays": 14 }` in `.release.json`, then `npx release-kit apply .`); release-kit has no monthly option.
+  Nothing was changed.
+- Leftovers an agent can take, none urgent: the gated per-area helpers in `utils/debugLogger.ts` (`authLog`, `sessionLog` and the like, called from about 50 files) can no longer be switched on by anything; the person and genre pages render a second title window next to the global one (`app/person/[id]/PersonClient.tsx`, `app/genres/[type]/[id]/GenreClient.tsx`); `components/modals/list-selection/CreateListSection.tsx` still has a blue button where the site uses red.
+
 ### Final review on 2026-12-01
 
 The owner asked for an overall view, a final security review and a final deep review.
@@ -59,14 +101,7 @@ What was found was fixed, merged and deployed the same day (after v1.9.0, so not
 - Docs and packages (#150 and the pull request that added this section): stale statements corrected, dead types removed, three unused development packages removed.
 - New end-to-end tests: `e2e/ranking-create.spec.ts` and `e2e/dialogs-and-author-links.spec.ts`.
 
-**Open: some deploys leave visitors with broken pages for about a minute.**
-3 of the last 12 deploy runs were marked failed by the check of the live site (`scripts/check-deploy.ts`): the v1.9.0 release commit on 2026-11-30, and #152 and #154 on 2026-12-01.
-Each time the site was healthy a few minutes later (one build on every page, every `/_next/static` file loading; checked by hand after #154).
-What the check saw: for more than 75 seconds after the deploy, some requests were still answered by the previous Worker version, including pages rendered fresh (`cf-cache-status` MISS), and those pages name the previous build's `/_next/static` files, which already answered 404.
-So this is the new version reaching Cloudflare's locations slowly while the old build's files are already gone, not the edge cache serving a stored page; the version checks in `worker/edgeCache.ts` cannot help with a page the old version renders itself.
-The workflow's second deploy brings the site right, and the run stays red on purpose (DEPLOYMENT.md, "After each deploy").
-A fix would be to keep the previous build's static files reachable for a while after a deploy (OpenNext calls this skew protection); it changes how deploys work, so it was not done as part of a review.
-Until then, a red deploy run with a clean "Check the live site again" at its end needs no action beyond a look at the site.
+The review also found that some deploys left visitors with broken pages for about a minute; that is fixed in #162 (see the section above).
 
 Left as they are, on purpose:
 
@@ -77,10 +112,8 @@ Left as they are, on purpose:
 - Columns nothing reads: `users.githubLogin`, `signup_log.email`, `profiles.isPublic`. Dropping them needs a migration run by the owner, for no visible gain.
 - A notification's saved `expiresAt` is not enforced; old notifications are pruned when the account next gets one.
 
-One decision is the owner's: **collection share links do not work, and never did end to end.**
-Nothing in the app creates a share (Settings, Share and Export, Manage Sharing only lists existing ones), `getSharedCollectionData` refuses the ids the database generates (`isValidShareId` allows 32 characters, the ids are 36), and `/shared/<id>` loads its titles from a route that does not exist.
-The choice is to finish it (a Share button on a collection, the id check, and the page showing the saved titles) or to remove it (the routes, the `shares` table, the settings card and the README lines).
-Until he decides, nothing was changed there.
+The review found that collection share links had never worked end to end (nothing created one, a created link answered 404, and the shared page asked a route that does not exist for its titles).
+The owner chose to keep sharing, and it was finished in #159 (see the section above).
 
 ### Audit on 2026-11-30
 
@@ -216,7 +249,7 @@ Items 1 and 4 are done; 2, 3 and 5 are still open.
    The end-to-end setup signs test accounts in by magic link against a local build, and the signed-in specs (`e2e/signed-in.spec.ts`, `collections.spec.ts`, `social-and-reports.spec.ts`, `ranking-create.spec.ts`, `dialogs-and-author-links.spec.ts`) run in CI on every pull request.
    Still worth a look by the owner on his own phone: a saved collection with an actor filter, and the profile pages.
 5. **Code and dependency debt**, lowest priority:
-    1. `@mui/material` sits alongside Tailwind and is a candidate for removal.
+    1. Done on 2026-12-01: `@mui/material` is removed (#158).
     2. Write-only state left after the lint cleanup (#107), for example `const [, setShowCreateList] = useState(false)` in `components/modals/ListSelectionModal.tsx` and `AdvancedFiltersModal.tsx`: the setters are still called but nothing reads the value.
 
 Done on 2026-11-29: Firebase names and wording (#106), all 258 lint warnings (#107), CI and deploy on Node 24 (#105).
@@ -256,11 +289,12 @@ The owner gave standing permission on 2026-11-29 to delete old branches (merged,
 
 ### Next steps in order
 
-v1.9.0 is the published release; the final review's fixes of 2026-12-01 are on `main` and live, and nothing is in progress.
+v1.9.0 is the published release; everything done on 2026-12-01 (the final review's fixes, the slimming, collection sharing and the deploy fix) is on `main` and live but not in a release, and nothing is in progress.
+The next release is the owner's to ask for.
 The portfolio session (`n8builds-bf`) was told about v1.8.0 on 2026-11-30 and owns how NetTrailers is written up there.
 
-Every decision from the audit is made and built.
-One decision from the final review is open, and it is the owner's: finish or remove collection share links (see "Final review on 2026-12-01").
+Every decision from the audit and the final review is made and built.
+One decision is open, and it is the owner's: the Dependabot setting (see "Slimming, sharing and the deploy fix on 2026-12-01").
 
 1. Dependabot's `cross-spawn` update (#144) passes its checks and `auto-merge.yml` merges it once it has been open 3 days (from 2026-12-04); it also clears the failing OSV check, so only look if it sits there after that.
    The group of 9 minor updates with `wrangler` 4.169.0 (#139) was merged on 2026-11-30 on the owner's word, after the Cloudflare types were regenerated on its branch.
