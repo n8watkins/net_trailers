@@ -2,6 +2,12 @@ import type { BrowserOptions } from '@sentry/nextjs'
 
 const IDENTIFYING_HEADERS = { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] }
 
+// Sentry always hides keys containing token, auth, secret, session and the like;
+// these add what the sign-in link carries (/api/auth/callback/email?token=...&email=...).
+const IDENTIFYING_QUERY = {
+    deny: [...IDENTIFYING_HEADERS.deny, 'token', 'email', 'identifier', 'callback'],
+}
+
 /**
  * What Sentry may attach to events: no user details, cookies, bodies, database
  * queries or AI prompts, and headers and query strings with identifying values
@@ -15,7 +21,7 @@ export const SENTRY_DATA_COLLECTION: NonNullable<BrowserOptions['dataCollection'
     cookies: false,
     httpHeaders: { request: IDENTIFYING_HEADERS, response: IDENTIFYING_HEADERS },
     httpBodies: [],
-    urlQueryParams: IDENTIFYING_HEADERS,
+    urlQueryParams: IDENTIFYING_QUERY,
     genAI: { inputs: false, outputs: false },
     databaseQueryData: false,
     queues: false,
