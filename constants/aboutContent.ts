@@ -104,8 +104,8 @@ export const ABOUT_HIGHLIGHTS: AboutHighlight[] = [
         title: 'Weekly trending digest',
         bullets: [
             "A Worker job runs every Monday and fetches the week's trending movies and shows.",
-            'If you turned on trending updates and email, you get the top five of each.',
-            'With trending updates on, you also get a notification for the top three of each.',
+            'If you turned on trending updates, you get a notification in the app for the top three of each.',
+            'It sends no email.',
         ],
     },
 ]

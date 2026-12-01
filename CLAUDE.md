@@ -139,9 +139,8 @@ The app handles both movies and TV shows through a unified type system:
 
 **Cron Jobs** (weekly, 02:00 UTC, run by the Worker's Cron Triggers):
 
-- `/api/cron/update-trending` - Trending digest (Monday)
+- `/api/cron/update-trending` - Trending digest, in-app notifications only (Monday)
 - `/api/cron/refresh-collection-cache` - Collection cache refresh (Sunday)
-- `/api/cron/social-digest` - Social digest (Wednesday)
 
 **Admin Email System**:
 
@@ -367,7 +366,16 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
     - Trending updates (the weekly trending digest)
     - System announcements
     - Collection shares
-    - Ranking comments and likes
+    - Ranking comments and likes (`ranking_comment`, `ranking_like`)
+    - Forum replies and likes (`forum_reply`, `forum_like`)
+- **Social notifications** (`lib/socialNotifications.ts`):
+    - Created on the server, in the request that performs the like, comment or reply, by a direct call to `createNotificationOnce` (never over HTTP, never from the client)
+    - Someone likes your ranking; comments on your ranking or replies to your comment; replies to your thread or your reply; likes your thread or your reply
+    - Never about your own action
+    - Each has a deterministic id (the like, or the comment or reply plus the recipient), so a like removed and added again does not notify twice
+    - Gated by the recipient's `notifications.inApp` and `notifications.types.social` (missing means on)
+    - A failure is logged and never fails the like, comment or reply
+- **In-app only**: the site sends no notification emails; the only emails it sends by itself are the sign-in link (the admin composer sends only what an admin writes)
 - **Features**:
     - Mark as read (individual or bulk)
     - Auto-dismiss after 30 days
@@ -387,7 +395,7 @@ In short:
 - `ADMIN_EMAILS` (server-side only, not NEXT_PUBLIC\* - the admin accounts' sign-in emails, comma-separated)
 - Optional GitHub sign-in: `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`; Turnstile on the sign-in form: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
 - Sentry DSN, Google Analytics measurement ID and the Cloudflare Web Analytics token (`NEXT_PUBLIC_*`, set at build time by the deploy workflow)
-- Email (magic-link sign-in and every other email): Cloudflare Email Service through the Worker's `send_email` binding `EMAIL`, from `EMAIL_FROM` (`net-trailers@n8builds.dev`, a `wrangler.jsonc` var); no API key. Every send goes through the capped email gate (`lib/email/gate.ts`)
+- Email (the magic-link sign-in and the admin composer; nothing else sends email): Cloudflare Email Service through the Worker's `send_email` binding `EMAIL`, from `EMAIL_FROM` (`net-trailers@n8builds.dev`, a `wrangler.jsonc` var); no API key. Every send goes through the capped email gate (`lib/email/gate.ts`)
 - Image uploads: the Cloudflare R2 bucket binding `UPLOADS` (`wrangler.jsonc`, `lib/uploads.ts`); there is no variable for them
 - Limits (AI quota, email caps, sign-in limits) have defaults and can be changed with the variables in `.env.example`
 
@@ -406,7 +414,7 @@ In short:
 
 ### Cron Triggers (wrangler.jsonc, worker/crons.ts)
 
-- **Three crons**, 02:00 UTC: trending (Monday), collection cache (Sunday), social digest (Wednesday), each calling its `/api/cron/*` route
+- **Two crons**, 02:00 UTC: trending (Monday) and collection cache (Sunday), each calling its `/api/cron/*` route
 - **CRON_SECRET**: Security token to prevent unauthorized cron job execution
 
 ## Key Development Patterns
@@ -496,7 +504,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 - Always clear build cache (`rm -rf .next`) if experiencing build issues
 - When working on state: Use Zustand stores directly (`useAppStore`, `useSessionStore`, etc.)
 - **Smart Search**: Requires the server-side `GEMINI_API_KEY` environment variable (not `NEXT_PUBLIC_*` - the key is never exposed to the client)
-- **Scheduled jobs** (collection cache, digests): Require the CRON_SECRET environment variable
+- **Scheduled jobs** (collection cache, trending digest): Require the CRON_SECRET environment variable
 - **Unified Genre System**: Collections use `string[]` (unified IDs) not `number[]` (TMDB IDs)
     - Always translate to TMDB IDs before making API calls
     - Use utilities from `utils/genreMapping.ts` for translation
@@ -651,7 +659,7 @@ export async function myAction() {
 
 ### Implementation Notes
 
-- **Admin templates**: only `announcement` and `custom` exist (`lib/admin/schemas.ts`); the trending and social digests are the cron jobs in `lib/jobs/`
+- **Admin templates**: only `announcement` and `custom` exist (`lib/admin/schemas.ts`); the trending digest is a cron job in `lib/jobs/` that creates in-app notifications only
 - **Batch optimization**: 100+ per-user lookups → 1 batched DB read
 - **Graceful degradation**: Returns null when there is no email binding (off Workers)
 - **Template system**: React Email components prevent injection

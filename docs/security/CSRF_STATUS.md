@@ -94,7 +94,7 @@ Do not copy a route list into this file; find the routes with a search:
 - **Signed-in routes** use `withAuth()` (`lib/auth-middleware.ts`), which takes the user id from the Auth.js session cookie: `grep -rl withAuth app/api`.
 - **Admin routes** under `app/api/admin/` check the admin session (`requireAdmin`, or `validateAdminRequest` in a few older routes), where the admin is an account whose sign-in email is in `ADMIN_EMAILS` (`lib/admin.ts`).
 - **Cron and internal routes** (`/api/cron/*`, `/api/internal/*`) need `CRON_SECRET` and an admin session is not enough (`lib/cronAuth.ts`).
-  The three crons are `update-trending`, `refresh-collection-cache` and `social-digest`.
+  The two crons are `update-trending` and `refresh-collection-cache`.
 - **Public POST routes** (no sign-in) still pass the Origin/Referer check, and carry their own limits or tokens: for example `/api/gemini/analyze`, `/api/smart-suggestions` and `/api/ai-suggestions` spend the daily AI quota (`lib/aiQuota.ts`), `/api/email/unsubscribe` checks a token, and the sign-in form is behind Turnstile (`lib/turnstile.ts`).
 
 ---
