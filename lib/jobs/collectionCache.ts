@@ -17,11 +17,25 @@ import { createNotification } from '@/db/queries/notifications'
 import { loadUserPreferences, saveUserPreferences } from '@/db/queries/userPreferences'
 import { userPreferences } from '@/db/schema'
 import type { CacheMetadata, UserList } from '@/types/collections'
+import type { NotificationPreferences } from '@/types/notifications'
 import { apiError, apiWarn } from '@/utils/debugLogger'
 import { getDirectorId } from '@/utils/peopleFilters'
 import { buildInitialCache, type CascadingConfig } from '@/utils/unifiedCascadingFetch'
 
 import { deleteOldPageViews } from './retention'
+
+/**
+ * Whether the owner wants to hear about new titles in a collection: the master
+ * in-app switch and the "Collection Updates" switch, both on unless the saved
+ * preferences say off.
+ */
+export function wantsCollectionUpdates(
+    notifications: Partial<NotificationPreferences> | null | undefined
+): boolean {
+    if (notifications?.inApp === false) return false
+    if (notifications?.types?.collection_update === false) return false
+    return true
+}
 
 export async function runCollectionCacheRefresh({ adminOnly }: { adminOnly: boolean }) {
     const API_KEY = process.env.TMDB_API_KEY
@@ -125,9 +139,10 @@ export async function runCollectionCacheRefresh({ adminOnly }: { adminOnly: bool
                     prefsChanged = true
                     collectionsUpdated++
 
-                    // Create in-app notification if there are new items.
+                    // Create an in-app notification if there are new items and
+                    // the owner has not switched these off.
                     // Uses the Drizzle-backed createNotification directly.
-                    if (newItemCount > 0) {
+                    if (newItemCount > 0 && wantsCollectionUpdates(prefRow.data?.notifications)) {
                         try {
                             await createNotification(userId, {
                                 type: 'collection_update',
