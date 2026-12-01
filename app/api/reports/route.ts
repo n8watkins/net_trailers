@@ -9,15 +9,20 @@
  *   contentType ReportContentType  - 'thread' | 'reply' | 'poll'
  *   reason      ReportReason       - one of the enum values from types/forum.ts
  *   details?    string             - optional free-text elaboration
- *   userName?   string             - display name (used as reporterName)
+ *
+ * Answers 404 when the item does not exist or the reporter cannot see it (a
+ * hidden poll), 400 for the reporter's own item, and 200 (no new row) when the
+ * reporter already has a pending report on the same item. A new report is 201.
+ * Admins review reports in /admin/content (app/api/admin/reports).
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
+import { isCurrentUserAdmin } from '@/db/queries/_helpers'
 import { getAuthorIdentity } from '@/db/queries/profiles'
 import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
-import { createContentReport } from '@/db/queries/contentReports'
+import { checkReportTarget, createContentReport } from '@/db/queries/contentReports'
 import type { ReportContentType, ReportReason } from '@/types/forum'
 
 const VALID_CONTENT_TYPES: ReportContentType[] = ['thread', 'reply', 'poll']
@@ -65,11 +70,25 @@ async function handleCreateReport(request: NextRequest, userId: string): Promise
     ])
     if (!limited.allowed) return tooManyRequests(limited)
 
+    const id = contentId.trim()
+    const problem = await checkReportTarget(
+        contentType as ReportContentType,
+        id,
+        userId,
+        await isCurrentUserAdmin()
+    )
+    if (problem === 'not_found') {
+        return NextResponse.json({ error: 'That item was not found' }, { status: 404 })
+    }
+    if (problem === 'own_content') {
+        return NextResponse.json({ error: 'You cannot report your own content' }, { status: 400 })
+    }
+
     // The reporter's name comes from their profile, never from the request.
     const reporter = await getAuthorIdentity(userId)
 
-    const reportId = await createContentReport({
-        contentId: contentId.trim(),
+    const { id: reportId, created } = await createContentReport({
+        contentId: id,
         contentType: contentType as ReportContentType,
         // userId comes from the session - never from the request body
         reportedBy: userId,
@@ -78,7 +97,7 @@ async function handleCreateReport(request: NextRequest, userId: string): Promise
         details: typeof details === 'string' ? details.trim().slice(0, 1000) : undefined,
     })
 
-    return NextResponse.json({ success: true, reportId }, { status: 201 })
+    return NextResponse.json({ success: true, reportId }, { status: created ? 201 : 200 })
 }
 
 export const POST = withAuth(handleCreateReport)

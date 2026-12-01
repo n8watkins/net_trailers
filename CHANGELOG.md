@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.9.0 - 2026-11-30
+
+In-app notifications, reporting, private profiles by default, and email is now only for signing in.
+
+### New
+
+- A new account's profile is private until its owner makes it public ([#125](https://github.com/n8watkins/net_trailers/pull/125))
+- Get notified in the app when someone likes or replies to your posts ([#134](https://github.com/n8watkins/net_trailers/pull/134))
+- Report a thread, reply or poll, and admins can act on reports ([#138](https://github.com/n8watkins/net_trailers/pull/138))
+
+### Fixed
+
+- Profile, thread and poll links no longer dead-end ([#121](https://github.com/n8watkins/net_trailers/pull/121))
+- Keyboard users can open cards and images, and dialogs trap focus and have names ([#129](https://github.com/n8watkins/net_trailers/pull/129))
+- Ranking cards show the author's full name when there is room, and a shared collection's tab shows its name
+- Deleting a thread or reply also deletes its uploaded images ([#141](https://github.com/n8watkins/net_trailers/pull/141))
+
+### Safer
+
+- A profile you switch off is now fully hidden, and uploads and new posts have sensible hourly limits
+
+### Faster
+
+- Repeat visits and catalogue pages load faster from browser and server caches ([#122](https://github.com/n8watkins/net_trailers/pull/122))
+
 ## 1.8.0 - 2026-11-30
 
 The community pages now start with real rankings, threads and polls, the phone header is slimmer, and collection filters work properly.

@@ -12,6 +12,7 @@ import { cleanTags } from '@/lib/forumInput'
 const updateThread = jest.fn().mockResolvedValue({ id: 't1' })
 
 jest.mock('@/auth', () => ({ auth: jest.fn().mockResolvedValue(null) }))
+jest.mock('@/lib/cloudflare/env', () => ({ cloudflareEnv: () => undefined }))
 jest.mock('@/lib/auth-middleware', () => ({
     withAuth:
         (handler: (r: NextRequest, userId: string, c?: unknown) => unknown) =>

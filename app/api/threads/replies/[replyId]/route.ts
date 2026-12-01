@@ -17,6 +17,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { withAuth } from '@/lib/auth-middleware'
 import { isCurrentUserAdmin } from '@/db/queries/_helpers'
 import { deleteReply } from '@/db/queries/threads'
+import { deletePostImages } from '@/lib/postUploads'
 
 interface RouteContext {
     params: Promise<{ replyId: string }>
@@ -35,6 +36,8 @@ export const DELETE = withAuth(
                 { status: 404 }
             )
         }
+
+        await deletePostImages(deleted.images)
 
         return NextResponse.json({ success: true })
     }

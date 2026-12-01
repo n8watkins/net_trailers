@@ -12,6 +12,7 @@ import { withAuth } from '@/lib/auth-middleware'
 import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
 import {
     deleteThread,
+    droppedImages,
     getThreadById,
     hasLikedThread,
     incrementThreadViews,
@@ -19,6 +20,7 @@ import {
 } from '@/db/queries/threads'
 import { consumeLimits } from '@/lib/durableLimit'
 import { cleanTags } from '@/lib/forumInput'
+import { deletePostImages } from '@/lib/postUploads'
 import { getRequestIdentity } from '@/lib/requestIdentity'
 import { ownUploads } from '@/lib/uploads'
 import type { ForumCategory } from '@/types/forum'
@@ -86,7 +88,8 @@ export const PATCH = withAuth(
 
         const isAdmin = await isCurrentUserAdmin()
         // Images must be uploads of the thread's author (an admin edits someone else's thread).
-        const imageOwnerId = isAdmin ? ((await getThreadById(id))?.userId ?? userId) : userId
+        const before = await getThreadById(id)
+        const imageOwnerId = isAdmin ? (before?.userId ?? userId) : userId
         const updated = await updateThread(id, userId, isAdmin, {
             ...(typeof title === 'string' ? { title: title.trim().slice(0, 200) } : {}),
             ...(typeof content === 'string' ? { content: content.trim().slice(0, 5000) } : {}),
@@ -101,6 +104,13 @@ export const PATCH = withAuth(
             return NextResponse.json(
                 { success: false, error: 'Thread not found or permission denied' },
                 { status: 404 }
+            )
+        }
+
+        // An edit that drops an image deletes its file (unless another post still shows it).
+        if (before && Array.isArray(images)) {
+            await deletePostImages(
+                droppedImages(before.userId, before.images, updated.images ?? [])
             )
         }
 
@@ -125,6 +135,8 @@ export const DELETE = withAuth(
                 { status: 404 }
             )
         }
+
+        await deletePostImages(deleted.images)
 
         return NextResponse.json({ success: true })
     }

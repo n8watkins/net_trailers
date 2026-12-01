@@ -141,6 +141,8 @@ Live at **https://net-trailers.n8builds.dev**.
 
 - **Moderation & Safety**
     - Thread owners can delete replies
+    - Signed-in users can report a thread, a reply or a poll with the flag button
+    - Admins review reports in the admin portal and can dismiss a report or remove the reported content
     - Authentication required for all forum features
     - Server-side ownership checks on all mutations (session-derived user id)
 

@@ -18,6 +18,7 @@ import { getCategoryInfo } from '@/utils/forumCategories'
 import PageLoader from '@/components/common/PageLoader'
 import ContentNotFound from '@/components/community/ContentNotFound'
 import ImageUpload, { ImageUploadHandle } from '@/components/forum/ImageUpload'
+import { ReportButton } from '@/components/forum/ReportButton'
 import { formatDistanceToNow } from 'date-fns'
 import {
     ChatBubbleLeftIcon,
@@ -342,6 +343,13 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
                             <EyeIcon className="w-5 h-5" />
                             <span>{currentThread.views}</span>
                         </div>
+
+                        <ReportButton
+                            contentId={currentThread.id}
+                            contentType="thread"
+                            ownerId={currentThread.userId}
+                            className="ml-auto p-1.5 text-gray-500 hover:text-gray-200 hover:bg-white/10 rounded-lg transition-colors"
+                        />
                     </div>
                 </div>
 
@@ -459,6 +467,12 @@ export default function ThreadDetailPage({ params }: ThreadDetailPageProps) {
                                                 >
                                                     Reply
                                                 </button>
+
+                                                <ReportButton
+                                                    contentId={reply.id}
+                                                    contentType="reply"
+                                                    ownerId={reply.userId}
+                                                />
                                             </div>
                                         </div>
                                     </div>
