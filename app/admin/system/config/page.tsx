@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRightIcon } from '@heroicons/react/24/outline'
 
 import { AdminPageHeader } from '@/components/admin/shell/AdminPageHeader'
 import { CARD } from '@/components/admin/shell/ui'
@@ -97,7 +97,10 @@ export default function SystemConfigPage() {
                                     className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-sm text-gray-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-brand-400"
                                 >
                                     {l.label}
-                                    <ArrowUpRight aria-hidden className="size-4 text-gray-400" />
+                                    <ArrowUpRightIcon
+                                        aria-hidden
+                                        className="size-4 text-gray-400"
+                                    />
                                 </a>
                             </li>
                         ))}

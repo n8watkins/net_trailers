@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Download } from 'lucide-react'
+import { ArrowDownTrayIcon } from '@heroicons/react/24/outline'
 
 import { AdminPageHeader } from '@/components/admin/shell/AdminPageHeader'
 import { DataTable, type FilterGroup } from '@/components/admin/shell/DataTable'
@@ -97,7 +97,7 @@ export default function UsersPage() {
                             onClick={() => exportCsv(visible)}
                             disabled={visible.length === 0}
                         >
-                            <Download aria-hidden className="size-4" />
+                            <ArrowDownTrayIcon aria-hidden className="size-4" />
                             Export CSV
                         </button>
                     )}

@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import {
-    Bell,
-    CircleAlert,
-    CircleCheck,
-    CircleDashed,
-    LoaderCircle,
-    Play,
-    RefreshCw,
-} from 'lucide-react'
+    ArrowPathIcon,
+    BellIcon,
+    CheckCircleIcon,
+    ExclamationCircleIcon,
+    PlayIcon,
+} from '@heroicons/react/24/outline'
 
+import { DashedCircleIcon, SpinnerIcon } from '@/components/common/icons'
 import { adminPost, ConfirmDialog, useReauthDialog } from '@/components/admin/AdminDialogs'
 import { AdminPageHeader } from '@/components/admin/shell/AdminPageHeader'
 import { BUTTON, CARD, ErrorNote, Loading } from '@/components/admin/shell/ui'
@@ -35,8 +34,8 @@ type JobInfo = {
 }
 
 const ICONS: Record<JobName, React.ReactNode> = {
-    trending: <Bell aria-hidden className="size-5 text-brand-400" />,
-    cache: <RefreshCw aria-hidden className="size-5 text-brand-400" />,
+    trending: <BellIcon aria-hidden className="size-5 text-brand-400" />,
+    cache: <ArrowPathIcon aria-hidden className="size-5 text-brand-400" />,
 }
 
 /** What each job does, and what "for all users" means for it. */
@@ -73,17 +72,17 @@ function LastRun({ job }: { job: JobInfo }) {
     if (!run)
         return (
             <p className="flex items-center gap-2 text-sm text-gray-400">
-                <CircleDashed aria-hidden className="size-4 text-gray-500" />
+                <DashedCircleIcon aria-hidden className="size-4 text-gray-500" />
                 No run recorded yet
             </p>
         )
     const icon =
         run.ok === null ? (
-            <LoaderCircle aria-hidden className="size-4 animate-spin text-sky-400" />
+            <SpinnerIcon aria-hidden className="size-4 animate-spin text-sky-400" />
         ) : run.ok ? (
-            <CircleCheck aria-hidden className="size-4 text-emerald-400" />
+            <CheckCircleIcon aria-hidden className="size-4 text-emerald-400" />
         ) : (
-            <CircleAlert aria-hidden className="size-4 text-red-400" />
+            <ExclamationCircleIcon aria-hidden className="size-4 text-red-400" />
         )
     const status = run.ok === null ? 'Running' : run.ok ? 'Succeeded' : 'Failed'
     return (
@@ -235,9 +234,9 @@ export default function JobsPage() {
                                     className={`${BUTTON.secondary} flex-1`}
                                 >
                                     {running === `${job.name}-admin` ? (
-                                        <LoaderCircle aria-hidden className="size-4 animate-spin" />
+                                        <SpinnerIcon aria-hidden className="size-4 animate-spin" />
                                     ) : (
-                                        <Play aria-hidden className="size-4" />
+                                        <PlayIcon aria-hidden className="size-4" />
                                     )}
                                     Run for me only
                                 </button>
@@ -248,9 +247,9 @@ export default function JobsPage() {
                                     className={`${BUTTON.danger} flex-1`}
                                 >
                                     {running === `${job.name}-all` ? (
-                                        <LoaderCircle aria-hidden className="size-4 animate-spin" />
+                                        <SpinnerIcon aria-hidden className="size-4 animate-spin" />
                                     ) : (
-                                        <Play aria-hidden className="size-4" />
+                                        <PlayIcon aria-hidden className="size-4" />
                                     )}
                                     Run for all users...
                                 </button>
