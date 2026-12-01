@@ -24,6 +24,8 @@ export function focusableWithin(root: HTMLElement): HTMLElement[] {
 
 interface TrapLayer {
     paused: boolean
+    /** The dialog this trap keeps focus in, while it is open. */
+    container: HTMLElement | null
 }
 
 /**
@@ -49,7 +51,7 @@ export function useFocusTrap(
     isOpen: boolean,
     options: { paused?: boolean } = {}
 ): void {
-    const layerRef = useRef<TrapLayer>({ paused: !!options.paused })
+    const layerRef = useRef<TrapLayer>({ paused: !!options.paused, container: null })
     useEffect(() => {
         layerRef.current.paused = !!options.paused
     }, [options.paused])
@@ -62,6 +64,7 @@ export function useFocusTrap(
         const previous =
             document.activeElement instanceof HTMLElement ? document.activeElement : null
         const layer = layerRef.current
+        layer.container = container
         trapLayers.push(layer)
         container.focus({ preventScroll: true })
 
@@ -92,7 +95,15 @@ export function useFocusTrap(
             document.removeEventListener('keydown', onKeyDown)
             const index = trapLayers.indexOf(layer)
             if (index !== -1) trapLayers.splice(index, 1)
-            if (previous && previous.isConnected) previous.focus({ preventScroll: true })
+            layer.container = null
+            if (previous && previous.isConnected) {
+                previous.focus({ preventScroll: true })
+                return
+            }
+            // What opened this dialog is gone (the dialog below re-rendered it):
+            // keep focus in the dialog below instead of dropping it on the page.
+            const below = trapLayers[trapLayers.length - 1]?.container
+            if (below && below.isConnected) below.focus({ preventScroll: true })
         }
     }, [containerRef, isOpen])
 }

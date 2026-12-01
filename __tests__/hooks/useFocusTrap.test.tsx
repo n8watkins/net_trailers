@@ -59,7 +59,15 @@ describe('useFocusTrap', () => {
 
     describe('two traps open at once', () => {
         // The inner dialog is rendered outside the outer one and is not told to pause it.
-        function Two({ outer, inner }: { outer: boolean; inner: boolean }) {
+        function Two({
+            outer,
+            inner,
+            opener = true,
+        }: {
+            outer: boolean
+            inner: boolean
+            opener?: boolean
+        }) {
             const outerRef = useRef<HTMLDivElement>(null)
             const innerRef = useRef<HTMLDivElement>(null)
             useFocusTrap(outerRef, outer)
@@ -69,7 +77,7 @@ describe('useFocusTrap', () => {
                     <button>page</button>
                     {outer && (
                         <div ref={outerRef} tabIndex={-1} role="dialog" aria-label="outer">
-                            <button>outer-open</button>
+                            {opener && <button>outer-open</button>}
                             <button>outer-last</button>
                         </div>
                     )}
@@ -119,6 +127,13 @@ describe('useFocusTrap', () => {
             screen.getByText('outer-last').focus()
             fireEvent.keyDown(document, { key: 'Tab' })
             expect(screen.getByText('outer-open')).toHaveFocus()
+        })
+
+        it('keeps focus in the outer dialog when the control that opened the inner one is gone', () => {
+            const view = openBoth()
+            // The outer dialog re-renders its list as the inner one closes
+            view.rerender(<Two outer inner={false} opener={false} />)
+            expect(screen.getByRole('dialog', { name: 'outer' })).toHaveFocus()
         })
 
         it('returns focus to the opener when the outer closes after the inner', () => {
