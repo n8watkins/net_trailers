@@ -40,7 +40,12 @@ import {
     userPreferences,
     watchHistory,
 } from '@/db/schema'
-import { DEFAULT_PROFILE_VISIBILITY, type ProfileVisibility } from '@/types/profile'
+import {
+    isProfileSectionPublic,
+    isPublicProfileEnabled,
+    resolveProfileVisibility,
+} from '@/db/queries/profileVisibility'
+import type { ProfileVisibility } from '@/types/profile'
 import type { Ranking } from '@/types/rankings'
 import type { Movie, TVShow } from '@/typings'
 import type { UserList } from '@/types/collections'
@@ -109,30 +114,12 @@ export async function fetchUserIdForUsername(username: string): Promise<string |
     return rows[0]?.userId ?? null
 }
 
-/**
- * The visibility settings of a profile row, one decision for every public
- * route: a key counts only when it is saved as a real boolean, anything else
- * (missing, null, a string, a row that is not an object) falls back to the
- * default, which is off.
- */
-export function resolveVisibility(raw: unknown): ProfileVisibility {
-    const saved = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
-    const out = { ...DEFAULT_PROFILE_VISIBILITY }
-    for (const key of Object.keys(out) as Array<keyof ProfileVisibility>) {
-        if (typeof saved[key] === 'boolean') out[key] = saved[key] as boolean
-    }
-    return out
-}
+/** The one visibility decision (db/queries/profileVisibility.ts), under the name the routes use. */
+export const resolveVisibility = resolveProfileVisibility
 
 /** Whether a user's watch history may be shown publicly (the profile page's rule). */
-export async function isWatchHistoryPublic(ownerId: string): Promise<boolean> {
-    const rows = await db
-        .select({ visibility: profiles.visibility })
-        .from(profiles)
-        .where(eq(profiles.userId, ownerId))
-        .limit(1)
-    const visibility = resolveVisibility(rows[0]?.visibility)
-    return visibility.enablePublicProfile && visibility.showWatchHistory
+export function isWatchHistoryPublic(ownerId: string): Promise<boolean> {
+    return isProfileSectionPublic(ownerId, 'showWatchHistory')
 }
 
 /**
@@ -173,8 +160,8 @@ export async function buildPublicProfilePayload(
     }
 
     // ── Resolve visibility ─────────────────────────────────────────────────────
-    const visibility = resolveVisibility(profileRow?.visibility)
-    const isPublicEnabled = visibility.enablePublicProfile
+    const visibility = resolveProfileVisibility(profileRow?.visibility)
+    const isPublicEnabled = isPublicProfileEnabled(visibility)
     if (!isPublicEnabled && !(await canViewDisabled())) return null
 
     // ── Build profile identity ─────────────────────────────────────────────────

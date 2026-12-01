@@ -24,6 +24,8 @@ import { withAuth } from '@/lib/auth-middleware'
 import { cloudflareEnv } from '@/lib/cloudflare/env'
 import { deleteUserUploads, type UploadBucket } from '@/lib/uploads'
 import { deleteUserAccount } from '@/db/queries/account'
+import type { PostImage } from '@/db/queries/threads'
+import { deletePostImages } from '@/lib/postUploads'
 
 /**
  * The uploads bucket, or null off Workers (next dev, next start, tests), where
@@ -53,8 +55,9 @@ export const DELETE = withAuth(async (_request, userId: string) => {
         )
     }
 
+    let othersImages: PostImage[]
     try {
-        await deleteUserAccount(userId)
+        othersImages = await deleteUserAccount(userId)
     } catch (error) {
         console.error('[delete-account] failed:', error)
         return NextResponse.json(
@@ -62,6 +65,10 @@ export const DELETE = withAuth(async (_request, userId: string) => {
             { status: 500 }
         )
     }
+
+    // Other users' replies on this account's threads went with them; so do their files
+    // (never throws: a failure is logged and the files stay).
+    await deletePostImages(othersImages)
 
     if (bucket) {
         try {

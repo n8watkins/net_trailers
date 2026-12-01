@@ -22,6 +22,19 @@ export function focusableWithin(root: HTMLElement): HTMLElement[] {
     )
 }
 
+interface TrapLayer {
+    paused: boolean
+    /** The dialog this trap keeps focus in, while it is open. */
+    container: HTMLElement | null
+}
+
+/**
+ * Stack of open traps. Only the most recently activated trap acts on Tab, so a
+ * dialog opened on top of another one is not fought over by the one below.
+ * If the top trap is paused, no trap acts (the window above it is not trapped).
+ */
+const trapLayers: TrapLayer[] = []
+
 /**
  * Keep Tab and Shift+Tab inside a dialog while it is open, move focus into it
  * on open, and give focus back to whatever had it before on close.
@@ -38,9 +51,9 @@ export function useFocusTrap(
     isOpen: boolean,
     options: { paused?: boolean } = {}
 ): void {
-    const pausedRef = useRef(!!options.paused)
+    const layerRef = useRef<TrapLayer>({ paused: !!options.paused, container: null })
     useEffect(() => {
-        pausedRef.current = !!options.paused
+        layerRef.current.paused = !!options.paused
     }, [options.paused])
 
     useEffect(() => {
@@ -50,10 +63,14 @@ export function useFocusTrap(
 
         const previous =
             document.activeElement instanceof HTMLElement ? document.activeElement : null
+        const layer = layerRef.current
+        layer.container = container
+        trapLayers.push(layer)
         container.focus({ preventScroll: true })
 
         const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== 'Tab' || pausedRef.current) return
+            if (event.key !== 'Tab' || layer.paused) return
+            if (trapLayers[trapLayers.length - 1] !== layer) return
             const items = focusableWithin(container)
             if (items.length === 0) {
                 event.preventDefault()
@@ -76,7 +93,17 @@ export function useFocusTrap(
         document.addEventListener('keydown', onKeyDown)
         return () => {
             document.removeEventListener('keydown', onKeyDown)
-            if (previous && previous.isConnected) previous.focus({ preventScroll: true })
+            const index = trapLayers.indexOf(layer)
+            if (index !== -1) trapLayers.splice(index, 1)
+            layer.container = null
+            if (previous && previous.isConnected) {
+                previous.focus({ preventScroll: true })
+                return
+            }
+            // What opened this dialog is gone (the dialog below re-rendered it):
+            // keep focus in the dialog below instead of dropping it on the page.
+            const below = trapLayers[trapLayers.length - 1]?.container
+            if (below && below.isConnected) below.focus({ preventScroll: true })
         }
     }, [containerRef, isOpen])
 }

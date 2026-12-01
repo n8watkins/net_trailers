@@ -88,7 +88,20 @@ describe('RankingCard keyboard behaviour', () => {
     })
 
     it('keeps the author link a separate tab stop', () => {
+        render(<RankingCard ranking={{ ...ranking, authorProfilePublic: true }} />)
+        expect(screen.getByRole('link', { name: /Someone/ })).toHaveAttribute('href', '/users/u2')
+    })
+})
+
+describe('RankingCard author name', () => {
+    it('is plain text when the author profile is not public', () => {
         render(<RankingCard ranking={ranking} />)
+        expect(screen.getByText('Someone')).toBeInTheDocument()
+        expect(screen.queryByRole('link', { name: /Someone/ })).toBeNull()
+    })
+
+    it('links to the profile when the author profile is public', () => {
+        render(<RankingCard ranking={{ ...ranking, authorProfilePublic: true }} />)
         expect(screen.getByRole('link', { name: /Someone/ })).toHaveAttribute('href', '/users/u2')
     })
 })

@@ -111,7 +111,12 @@ export type ReviewResult =
           /** Images of the removed posts; the route deletes the files (lib/postUploads.ts). */
           removedImages?: PostImage[]
       }
-    | { ok: false; error: 'not_found' | 'already_reviewed' }
+    | {
+          ok: false
+          error: 'not_found' | 'already_reviewed'
+          /** Images this call deleted before it lost the race; the route still deletes the files. */
+          removedImages?: PostImage[]
+      }
 
 async function getReport(reportId: string) {
     const [row] = await db
@@ -160,6 +165,8 @@ export async function removeReportedContent(
     const { contentType, contentId } = report
     let contentGone = false
     let removedImages: PostImage[] = []
+    // Reports the delete itself closed (db/queries/reportClosing.ts), reviewed by this admin.
+    const closedByDelete = new Set<string>()
     // [type, ids] groups whose pending reports are closed along with this one.
     const closeTargets: Array<[string, string[]]> = [[contentType, [contentId]]]
 
@@ -172,13 +179,22 @@ export async function removeReportedContent(
         const deleted = await deleteThread(contentId, adminId, true)
         contentGone = !deleted
         removedImages = deleted?.images ?? []
+        for (const id of deleted?.closedReportIds ?? []) closedByDelete.add(id)
     } else if (contentType === 'reply') {
         const deleted = await deleteReply(contentId, adminId, true)
         contentGone = !deleted
         removedImages = deleted?.images ?? []
+        for (const id of deleted?.closedReportIds ?? []) closedByDelete.add(id)
     } else if (contentType === 'poll') {
         if (await getPollById(contentId)) {
-            await deletePoll(contentId, adminId)
+            try {
+                const deleted = await deletePoll(contentId, adminId)
+                for (const id of deleted.closedReportIds) closedByDelete.add(id)
+            } catch (error) {
+                // Its owner may delete it between the check and here: that is content gone.
+                if (await getPollById(contentId)) throw error
+                contentGone = true
+            }
         } else {
             contentGone = true
         }
@@ -187,7 +203,9 @@ export async function removeReportedContent(
     }
 
     const reviewedAt = Date.now()
-    let closed = 0
+    // What the delete did not close (an item already gone) is closed here.
+    let closed = closedByDelete.size
+    let closedThisReport = closedByDelete.has(reportId)
     for (const [type, ids] of closeTargets) {
         for (let i = 0; i < ids.length; i += 50) {
             const rows = await db
@@ -202,8 +220,13 @@ export async function removeReportedContent(
                 )
                 .returning({ id: contentReports.id })
             closed += rows.length
+            if (rows.some((r) => r.id === reportId)) closedThisReport = true
         }
     }
+
+    // Two admins removing at once: only the one whose update closed this report wins,
+    // so only one audit entry is written. The loser still hands back the images it deleted.
+    if (!closedThisReport) return { ok: false, error: 'already_reviewed', removedImages }
 
     return {
         ok: true,
