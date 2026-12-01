@@ -2,7 +2,7 @@
 
 What limits NetTrailers has today, where they are set, and what they protect.
 The code is the authority; the file named next to each limit is where to change it.
-The Firebase-era cost breakdown that used to follow this section is in `docs/archive/docs/costs-and-limits-firebase-era.md`; its Firestore figures no longer apply.
+The Firebase-era cost breakdown that used to follow this section is in git history, in the commit that removed `docs/archive`; its Firestore figures no longer apply.
 
 ## Accounts
 

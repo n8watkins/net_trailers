@@ -1,6 +1,7 @@
 /**
  * Logging utilities that respect debug settings
- * Controlled via DebugControls component (Alt+Shift+Q)
+ * The per-area logs (auth, session, cache and so on) print only in development, and only after
+ * the matching flag is set to true in the `debugSettings` localStorage entry (there is no panel for it)
  */
 
 // Get debug settings from localStorage
@@ -30,17 +31,6 @@ export function devLog(...args: unknown[]): void {
     if (process.env.NODE_ENV !== 'production') {
         console.log(...args)
     }
-}
-
-export function devWarn(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production') {
-        console.warn(...args)
-    }
-}
-
-export function devError(...args: unknown[]): void {
-    // Always log errors, even in production
-    console.error(...args)
 }
 
 /**
@@ -93,10 +83,6 @@ export function cacheLog(...args: unknown[]): void {
     if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showCacheDebug')) {
         console.log(...args)
     }
-}
-
-export function cacheError(...args: unknown[]): void {
-    console.error('[Cache Error]', ...args)
 }
 
 /**
@@ -182,21 +168,6 @@ export function watchHistoryLog(...args: unknown[]): void {
     }
 }
 
-export function watchHistoryWarn(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showWatchHistoryDebug')) {
-        console.warn(...args)
-    }
-}
-
 export function watchHistoryError(...args: unknown[]): void {
     console.error('[Watch History Error]', ...args)
-}
-
-/**
- * Banner Logging (banner carousel, image loading)
- */
-export function bannerLog(...args: unknown[]): void {
-    if (process.env.NODE_ENV !== 'production' && isDebugEnabled('showBannerDebug')) {
-        console.log(...args)
-    }
 }

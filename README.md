@@ -481,7 +481,7 @@ net_trailers/
 ├── scripts/         # Development, seed and deploy-check scripts
 ├── __tests__/       # Jest tests
 ├── e2e/             # Playwright end-to-end tests
-├── docs/            # HANDOFF.md, security notes, reference and archive
+├── docs/            # HANDOFF.md, security notes and reference
 ├── auth.ts          # Auth.js configuration
 ├── proxy.ts         # Request proxy: CSRF, body limits, CSP, cron secret
 ├── typings.ts       # Content, Movie and TVShow types, type guards and helpers

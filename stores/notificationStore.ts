@@ -7,9 +7,8 @@
 import { notificationLog, notificationWarn } from '../utils/debugLogger'
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import { Notification, CreateNotificationRequest, NotificationStats } from '../types/notifications'
+import { Notification, NotificationStats } from '../types/notifications'
 import {
-    createNotification,
     getAllNotifications,
     getUnreadNotifications,
     markAsRead,
@@ -55,7 +54,6 @@ interface NotificationState {
     loadNotifications: (userId: string | null) => Promise<void>
     loadUnreadNotifications: (userId: string | null) => Promise<void>
     loadStats: (userId: string | null) => Promise<void>
-    createNotification: (userId: string | null, request: CreateNotificationRequest) => Promise<void>
     markNotificationAsRead: (userId: string | null, notificationId: string) => Promise<void>
     markAllNotificationsAsRead: (userId: string | null) => Promise<void>
     deleteNotification: (userId: string | null, notificationId: string) => Promise<void>
@@ -189,40 +187,6 @@ export const useNotificationStore = create<NotificationState>()(
                     set({ stats })
                 } catch (error) {
                     console.error('Error loading notification stats:', error)
-                }
-            },
-
-            // Create a new notification
-            createNotification: async (
-                userId: string | null,
-                request: CreateNotificationRequest
-            ) => {
-                notificationLog(
-                    '[Notifications] Creating notification:',
-                    request.type,
-                    request.title
-                )
-                if (!ensureAuthUser(userId, 'create notification')) {
-                    return
-                }
-
-                try {
-                    const notification = await createNotification(userId, request)
-                    notificationLog('[Notifications] Created notification:', notification.id)
-
-                    // Add to local state
-                    set((state) => ({
-                        notifications: [notification, ...state.notifications],
-                        unreadCount: state.unreadCount + 1,
-                    }))
-                } catch (error) {
-                    console.error('Error creating notification:', error)
-                    set({
-                        error:
-                            error instanceof Error
-                                ? error.message
-                                : 'Failed to create notification',
-                    })
                 }
             },
 

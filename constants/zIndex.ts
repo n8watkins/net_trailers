@@ -86,19 +86,8 @@ export const Z_INDEX = {
     AUTH_MODAL: 9999,
 
     // ========================================
-    // LAYER 8: Debug Tools (9998-9999)
-    // Development/debug overlays (same level as auth)
-    // ========================================
-
-    /** Debug badge (the old Firebase call tracker is removed) */
-    DEBUG_BADGE: 9998,
-
-    /** Debug controls, Web Vitals HUD, page loader */
-    DEBUG_PANEL: 9999,
-
-    // ========================================
     // LAYER 9: Settings Modal (10000)
-    // User settings needs to be above debug
+    // User settings needs to be above the auth modal
     // ========================================
 
     /** User settings modal */
@@ -117,7 +106,7 @@ export const Z_INDEX = {
     // List selection and collection creation
     // ========================================
 
-    /** List selection modal, Collection creator modal, Debug tracker panel */
+    /** List selection modal, Collection creator modal */
     MODAL_LIST_SELECTION: 55000,
 
     // ========================================

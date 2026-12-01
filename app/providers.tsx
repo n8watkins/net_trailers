@@ -6,7 +6,6 @@ import ToastManager from '../components/common/ToastManager'
 import { SessionSyncManager } from '../components/utility/SessionSyncManager'
 import { useAppStore } from '../stores/appStore'
 import { useModalStore } from '../stores/modalStore'
-import StartupHealthCheck from '../components/utility/StartupHealthCheck'
 
 // The global modals load on first open, not with every page: they are large
 // (the title modal brings the video player) and closed on first paint.
@@ -29,12 +28,6 @@ const CollectionBuilderModal = dynamic(
     () => import('../components/modals/CollectionBuilderModal'),
     { ssr: false }
 )
-// Development-only tools stay out of the production bundle
-const DevTools =
-    process.env.NODE_ENV === 'development'
-        ? dynamic(() => import('../components/debug/DevTools'), { ssr: false })
-        : () => null
-
 /**
  * Providers component wraps the entire app with necessary context providers
  * and mounts global UI components that should always be present.
@@ -49,8 +42,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
             {children}
             <ToastManager />
             <GlobalModals />
-            <DevTools />
-            <StartupHealthCheck />
         </AuthProvider>
     )
 }
