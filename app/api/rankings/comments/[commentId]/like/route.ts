@@ -8,7 +8,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
-import { likeComment, unlikeComment } from '@/db/queries/rankingComments'
+import { getCommentRankingId, likeComment, unlikeComment } from '@/db/queries/rankingComments'
+import { canViewRanking } from '@/db/queries/rankings'
 
 export const POST = withAuth(
     async (
@@ -26,6 +27,14 @@ export const POST = withAuth(
         }
 
         try {
+            // Only a comment that exists, on a ranking the caller may see.
+            const rankingId = await getCommentRankingId(commentId)
+            if (!rankingId || !(await canViewRanking(rankingId, userId))) {
+                return NextResponse.json(
+                    { success: false, error: 'Comment not found' },
+                    { status: 404 }
+                )
+            }
             const added = await likeComment(userId, commentId)
             return NextResponse.json({ success: true, added })
         } catch (error) {

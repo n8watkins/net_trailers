@@ -323,6 +323,16 @@ export async function deleteComment(userId: string, commentId: string): Promise<
 /*  Comment likes                                                              */
 /* -------------------------------------------------------------------------- */
 
+/** The ranking a comment belongs to, or null when the comment does not exist. */
+export async function getCommentRankingId(commentId: string): Promise<string | null> {
+    const rows = await db
+        .select({ rankingId: rankingComments.rankingId })
+        .from(rankingComments)
+        .where(eq(rankingComments.id, commentId))
+        .limit(1)
+    return rows[0]?.rankingId ?? null
+}
+
 /**
  * Like a comment.
  * Returns true if the like was newly added, false if already liked.

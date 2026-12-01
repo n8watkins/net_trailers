@@ -15,8 +15,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { withAuth } from '@/lib/auth-middleware'
 import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
 import { checkUsernameAvailability, getProfile, updateProfile } from '@/db/queries/profiles'
-import type { UpdateProfileRequest } from '@/types/profile'
-import { PROFILE_CONSTRAINTS } from '@/types/profile'
+import { validateProfileUpdate } from '@/lib/profileValidation'
 
 type RouteContext = { params: Promise<{ userId: string }> }
 
@@ -109,29 +108,11 @@ export const PATCH = withAuth(
             )
         }
 
-        if (!body || typeof body !== 'object') {
-            return NextResponse.json(
-                { success: false, error: 'Missing request body' },
-                { status: 400 }
-            )
+        const checked = validateProfileUpdate(body)
+        if (!checked.ok) {
+            return NextResponse.json({ success: false, error: checked.error }, { status: 400 })
         }
-
-        const updates = body as UpdateProfileRequest
-
-        // --- Validate individual fields ---
-
-        if (updates.displayName !== undefined) {
-            const trimmed = updates.displayName.trim()
-            if (
-                trimmed.length < PROFILE_CONSTRAINTS.MIN_DISPLAY_NAME_LENGTH ||
-                trimmed.length > PROFILE_CONSTRAINTS.MAX_DISPLAY_NAME_LENGTH
-            ) {
-                return NextResponse.json(
-                    { success: false, error: 'Display name length is invalid' },
-                    { status: 400 }
-                )
-            }
-        }
+        const updates = checked.value
 
         if (
             updates.username !== undefined &&
@@ -149,26 +130,6 @@ export const PATCH = withAuth(
                     { status: 409 }
                 )
             }
-        }
-
-        if (
-            updates.description !== undefined &&
-            updates.description.length > PROFILE_CONSTRAINTS.MAX_DESCRIPTION_LENGTH
-        ) {
-            return NextResponse.json(
-                { success: false, error: 'Description exceeds maximum length' },
-                { status: 400 }
-            )
-        }
-
-        if (
-            updates.favoriteGenres !== undefined &&
-            updates.favoriteGenres.length > PROFILE_CONSTRAINTS.MAX_FAVORITE_GENRES
-        ) {
-            return NextResponse.json(
-                { success: false, error: 'Too many favourite genres' },
-                { status: 400 }
-            )
         }
 
         try {
