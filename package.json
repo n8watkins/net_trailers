@@ -48,7 +48,6 @@
         "@libsql/client": "^0.18.0",
         "@mui/material": "^9.6.0",
         "@opennextjs/cloudflare": "1.20.19",
-        "@sentry/nextjs": "^11.20.0",
         "bcryptjs": "^3.0.3",
         "browser-image-compression": "^2.0.2",
         "date-fns": "^4.1.0",

@@ -1,4 +1,3 @@
-const { withSentryConfig } = require('@sentry/nextjs/config')
 const withBundleAnalyzer = require('@next/bundle-analyzer')({
     enabled: process.env.ANALYZE === 'true',
 })
@@ -127,11 +126,4 @@ const nextConfig = {
     },
 }
 
-const sentryWebpackPluginOptions = {
-    org: process.env.SENTRY_ORG,
-    project: process.env.SENTRY_PROJECT,
-    silent: true,
-    widenClientFileUpload: true,
-}
-
-module.exports = withSentryConfig(withBundleAnalyzer(nextConfig), sentryWebpackPluginOptions)
+module.exports = withBundleAnalyzer(nextConfig)
