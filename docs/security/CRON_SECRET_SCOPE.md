@@ -5,7 +5,7 @@
 The CRON_SECRET bypass was removed from `applyCsrfProtection()`.
 Today CRON_SECRET is accepted only for `/api/cron/*` and `/api/internal/*` (the service-to-service route used by `worker/adminStats.ts`), checked in `proxy.ts` with `hasCronSecret` from `lib/cronAuth.ts` (a constant-time comparison).
 The cron routes also check it themselves, and an admin session is never enough to start them.
-The three crons are now Cloudflare Cron Triggers (`worker/crons.ts`) that call the routes with the secret.
+The two crons are now Cloudflare Cron Triggers (`worker/crons.ts`) that call the routes with the secret.
 
 Everything below is the history of the 2025 fix.
 

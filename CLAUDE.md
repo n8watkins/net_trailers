@@ -96,7 +96,7 @@ The app handles both movies and TV shows through a unified type system:
 
 ### API Architecture
 
-- **About 100 API route handlers** under `app/api/` (`/api/movies/*`, `/api/search`, `/api/gemini/*`, etc.); the TMDB ones proxy TMDB API calls
+- **About 85 API route handlers** under `app/api/` (`/api/movies/*`, `/api/search`, `/api/gemini/*`, etc.); the TMDB ones proxy TMDB API calls
 - **TMDB integration** via query parameter authentication (`?api_key=...`) - TMDB API v3 requirement
 - **Gemini AI integration** through `lib/geminiRouter.ts` (3.5 Flash-Lite, 3.1 Flash-Lite as the backup) with a daily quota (`lib/aiQuota.ts`); see `docs/gemini-api-usage.md`
 - **Comprehensive error handling** via `utils/errorHandler.ts` with user-friendly messages
@@ -168,7 +168,10 @@ The app handles both movies and TV shows through a unified type system:
 - **User Isolation**: API routes derive the user id from the session (`withAuth` /
   `currentUserId()`), never from the request body - a user only ever reads/writes their own rows
 - **Admin**: identified by sign-in email via `ADMIN_EMAILS` (`lib/admin.ts`, `session.user.isAdmin`)
-- **Public Profiles**: `/users/[userId]` routes show public profiles; the owner chooses which sections show (rankings, collections, liked titles, watch history, threads, polls; see `types/profile.ts`, `lib/publicProfile.ts`). Collections can also be shared by link
+- **Public Profiles**: `/users/[userId]` routes show public profiles; the owner chooses which sections show (rankings, collections, liked titles, watch history, threads, polls; see `types/profile.ts`, `lib/publicProfile.ts`)
+    - A profile is private until its owner switches it on, and `db/queries/profileVisibility.ts` is the one place that decides "public or not" (only a saved `true` counts); every route and the author links on rankings (`authorProfilePublic`) use it
+    - A new account has no row in `profiles`: the owner's first save through `PATCH /api/profiles/[userId]` creates it (`createProfileForAccount` in `db/queries/profiles.ts`), with the account's name or "User" as the display name, never one made from the email address
+    - Collection share links (`/shared/[shareId]`, `app/api/shares`) are not usable end to end; see `docs/HANDOFF.md` before touching them
 
 **Turso tables**: see `db/schema.ts` (the Auth.js adapter tables, user preferences and profiles, interactions, notifications, rankings, forum, shares, activity, signup logs, the admin audit log, cron runs, the AI usage and rate-limit counters); queries are in `db/queries/*.ts`.
 
@@ -376,9 +379,9 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
 - **In-app notifications** with bell icon in header
 - **Polling** (`subscribeToNotifications` polls `/api/notifications` every 2 minutes, backing off to 10, paused while the tab is hidden) for updates
 - **Notification types**:
-    - Trending updates (the weekly trending digest)
-    - System announcements
-    - Collection shares
+    - Collection updates (new titles found by the weekly collection cache refresh; gated by `wantsCollectionUpdates` in `lib/jobs/collectionCache.ts`)
+    - Trending updates (the weekly trending digest, opt-in)
+    - `new_release` and `system` exist as types and can be shown, but nothing creates them
     - Ranking comments and likes (`ranking_comment`, `ranking_like`)
     - Forum replies and likes (`forum_reply`, `forum_like`)
 - **Social notifications** (`lib/socialNotifications.ts`):
@@ -391,7 +394,7 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
 - **In-app only**: the site sends no notification emails; the only email it sends is the sign-in link, when someone asks for one
 - **Features**:
     - Mark as read (individual or bulk)
-    - Auto-dismiss after 30 days
+    - Old ones are pruned when the account next gets a notification (`pruneOldNotifications` in `db/queries/notifications.ts`): older than 60 days, and beyond the newest 100; the `expiresAt` saved with a notification is not enforced
     - Click actions (navigate to content/collection)
     - Unread badge count
 
@@ -415,7 +418,7 @@ In short:
 ### Next.js Configuration
 
 - **Image optimization** configured for TMDB image domains
-- **Sentry integration** for error monitoring (errors and a small sample of traces, no Session Replay)
+- **Sentry integration** for error monitoring (errors, every server trace and a tenth of browser traces, no Session Replay)
 - **Security headers**: X-Frame-Options, CSP, HSTS, etc.
 - **Performance optimizations** with package import optimization (disabled for @heroicons/react due to runtime errors)
 
@@ -569,6 +572,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 - **Gemini API Key**: Server-side only (`GEMINI_API_KEY`, never `NEXT_PUBLIC_*`)
 - **CRON_SECRET**: Protects cron job endpoints from unauthorized access
 - **Input sanitization**: Gemini API routes sanitize input via `utils/inputSanitization.ts` (control-char removal, length limits, prompt-injection guards)
+- **Request input**: list routes read `limit` and `offset` through `lib/pagination.ts` (never a raw `Number(...)`, a negative limit means "no limit" to SQLite); ranking create and edit share `lib/rankingValidation.ts`, which rebuilds each ranked item from a whitelist; profile edits go through `lib/profileValidation.ts`, poll and thread input through `lib/forumInput.ts`
 - **Data access control**: Server-side ownership checks in API routes (session-derived user id)
 - **Security headers**: CSP, HSTS, X-Frame-Options, etc.
 
@@ -622,7 +626,7 @@ export async function myAction() {
 ## Key Metrics
 
 Counts go stale, so count from the code when you need one (for example `find app/api -name route.ts`).
-Roughly: about 100 API route handlers, 19 Zustand stores, over 200 component files and about 1,700 commits.
+Roughly: about 85 API route handlers, 19 Zustand stores, over 200 component files and about 1,700 commits.
 
 <!-- release-kit -->
 

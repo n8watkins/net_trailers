@@ -36,8 +36,8 @@ export const users = sqliteTable('user', {
     email: text('email').unique(),
     emailVerified: integer('emailVerified', { mode: 'timestamp_ms' }),
     image: text('image'),
-    // Legacy: the GitHub login of accounts made with the retired GitHub sign-in.
-    // Nothing reads it now (admins are matched by email, lib/admin.ts).
+    // Legacy: the GitHub login saved by an older version of GitHub sign-in.
+    // Nothing reads or writes it now (admins are matched by email, lib/admin.ts).
     githubLogin: text('githubLogin'),
     // When the account was made and when it last signed in (epoch ms). Set by
     // the insert ($defaultFn, so the Auth.js adapter fills it) and by the
