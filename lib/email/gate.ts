@@ -18,8 +18,6 @@
  * right after by `deliverSignInLink`.
  */
 
-import { toPlainText } from '@react-email/render'
-
 import {
     consumeLimits,
     countEvent,
@@ -29,7 +27,7 @@ import {
     type LimitRule,
 } from '@/lib/durableLimit'
 import { EMAIL_FROM, emailBinding } from './cloudflare'
-import { signInEmail } from './templates'
+import { signInEmail } from './signInEmail'
 
 export type EmailKind = 'sign-in'
 
@@ -88,8 +86,8 @@ interface EmailMessage {
     to: string
     subject: string
     html: string
-    /** The plain-text version; derived from the HTML when missing. */
-    text?: string
+    /** The plain-text version, written next to the HTML one. */
+    text: string
 }
 
 /** Sends one message that has already been reserved. Throws when Cloudflare refuses it. */
@@ -102,7 +100,7 @@ async function deliver(message: EmailMessage): Promise<{ id: string | null }> {
         from: { email: EMAIL_FROM, name: 'NetTrailers' },
         subject: message.subject,
         html: message.html,
-        text: message.text ?? toPlainText(message.html),
+        text: message.text,
     })
     return { id: result?.messageId ?? null }
 }
@@ -112,7 +110,7 @@ async function deliver(message: EmailMessage): Promise<{ id: string | null }> {
  * (lib/email/signInLimits.ts), so it spends nothing more here.
  */
 export async function deliverSignInLink(to: string, url: string): Promise<void> {
-    await deliver({ to, ...(await signInEmail(url)) })
+    await deliver({ to, ...signInEmail(url) })
 }
 
 export interface EmailUsage {

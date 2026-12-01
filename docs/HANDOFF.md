@@ -8,7 +8,7 @@ Where older docs disagree with it, this section wins.
 ### What this is and where it lives
 
 NetTrailers is a Netflix-style movie and TV discovery app: TMDB browsing and trailers, Gemini-powered smart search, collections, rankings, threads, polls and notifications.
-Stack: Next.js 16, React 19, Turso (libSQL) with Drizzle, Auth.js (email magic link and GitHub, both live; Turnstile on the email form), Sentry, Tailwind 4 plus MUI.
+Stack: Next.js 16, React 19, Turso (libSQL) with Drizzle, Auth.js (email magic link and GitHub, both live; Turnstile on the email form), Tailwind 4 plus MUI.
 Live at https://net-trailers.n8builds.dev, a Cloudflare Worker built with the OpenNext adapter.
 The old addresses `nettrailers.n8builds.dev` and `net-trailers.vercel.app` both redirect there.
 The repo is public: `n8watkins/net_trailers`.
@@ -48,7 +48,7 @@ The report is at https://claude.ai/artifact/Jv3XZ9SAoxRvT7mPcY1v84 (private to t
 Result: no critical or high security problem, and no way found for one user to read or change another's private data.
 What was found was fixed, merged and deployed the same day (after v1.9.0, so not yet in a release):
 
-- Platform (#149): the notifications cache in the Worker keys only on the session cookie Auth.js reads (`worker/notificationsCache.ts`); the Worker removes a visitor's `X-Forwarded-Host` (`worker/canonical.ts`), which OpenNext would otherwise hand to Next.js as the host; sign-in link values are hidden from Sentry; the deploy workflow gives the Cloudflare token only to the deploy steps.
+- Platform (#149): the notifications cache in the Worker keys only on the session cookie Auth.js reads (`worker/notificationsCache.ts`); the Worker removes a visitor's `X-Forwarded-Host` (`worker/canonical.ts`), which OpenNext would otherwise hand to Next.js as the host; the deploy workflow gives the Cloudflare token only to the deploy steps.
 - API (#153): PIN attempts are counted atomically before the check; ranking create and edit share one validator that rebuilds every item from a whitelist (`lib/rankingValidation.ts`); `limit` and `offset` are clamped everywhere (`lib/pagination.ts`); poll edits, profile edits, interactions, collection copies and test notifications check their input; the username check uses the session and is rate limited.
 - Profiles (#154): **a new account's profile settings never saved.**
   A new account has no row in `profiles`, and `PATCH /api/profiles/[userId]` only updated rows, so display name, username, bio, picture and the visibility switches saved nothing while answering success; the client assumed the route created the row.
@@ -74,7 +74,6 @@ Left as they are, on purpose:
   A fix would be to keep part of the cap for addresses that already have an account.
 - Public pages cached at the edge reuse one CSP nonce until the cache entry expires (`worker/edgeCache.ts` explains why that is safe today).
 - The TMDB proxy routes have no per-visitor limit; they cost Worker time only, and the AI routes are covered by the quota.
-- Server traces go to Sentry at 100% (`instrumentation.ts`); browser traces at 10%.
 - Columns nothing reads: `users.githubLogin`, `signup_log.email`, `profiles.isPublic`. Dropping them needs a migration run by the owner, for no visible gain.
 - A notification's saved `expiresAt` is not enforced; old notifications are pruned when the account next gets one.
 

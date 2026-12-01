@@ -341,11 +341,11 @@ All modals have been migrated to use the standardized Tailwind z-index classes d
 
 ### Constants File
 
-For programmatic use (e.g., MUI components), import from `constants/zIndex.ts`:
+For programmatic use (e.g., a style prop), import from `constants/zIndex.ts`:
 
 ```typescript
 import { Z_INDEX } from '@/constants/zIndex'
 
-// Usage with MUI
-sx={{ zIndex: Z_INDEX.MODAL_STANDARD }}
+// Usage in a style prop (ModalShell takes it as its zIndex prop)
+style={{ zIndex: Z_INDEX.MODAL_STANDARD }}
 ```

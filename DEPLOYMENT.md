@@ -61,7 +61,7 @@ Secrets are set with `npx wrangler secret put <NAME>` (it reads the value from s
 | `TURNSTILE_SECRET_KEY`                   | the Turnstile check on the email sign-in form (`lib/turnstile.ts`)                       |
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`   | GitHub sign-in (optional; set on the live site, "Sign-in and admin" below)               |
 
-Build-time values (inlined into the pages, all public) are set in the deploy workflow: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_SENTRY_DSN`, and `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` from a repository variable.
+Build-time values (inlined into the pages, all public) are set in the deploy workflow: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, and `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` from a repository variable.
 For a deploy by hand, export the same values in the shell first.
 Never put a `.env` file in the project when building: OpenNext would bundle it into the Worker.
 
@@ -83,7 +83,7 @@ Off Workers (`next dev`, `next start`, tests) there is no binding, so nothing is
 Every page gets a fresh script nonce and its Content-Security-Policy from the proxy (`proxy.ts`, `lib/csp.ts`).
 Scripts run only with that nonce, plus what those scripts load themselves (`'strict-dynamic'`: YouTube's player, Google Analytics, Turnstile, lazily loaded chunks), so production allows neither `'unsafe-inline'` nor `'unsafe-eval'` for scripts.
 Next puts the nonce on its own scripts; the root layout reads it (which renders every page per request) and passes it to the analytics scripts.
-Styles keep `'unsafe-inline'` for React style attributes and MUI.
+Styles keep `'unsafe-inline'` for React style attributes.
 A new third-party script must be loaded by a nonced script or get the nonce; a new host the browser talks to goes in `connect-src` or `frame-src`.
 
 ## Turnstile on sign-in

@@ -10,8 +10,8 @@
  * 'unsafe-eval' for scripts in production. The host list is only a fallback
  * for browsers too old for 'strict-dynamic'.
  *
- * Styles keep 'unsafe-inline': React style attributes and MUI/emotion's
- * runtime styles need it, and nothing user-written is rendered as HTML.
+ * Styles keep 'unsafe-inline': React style attributes need it, and nothing
+ * user-written is rendered as HTML.
  */
 
 const SCRIPT_HOSTS = [
@@ -47,7 +47,6 @@ export function buildContentSecurityPolicy({ nonce, dev = false }: CspOptions): 
             'https://*.google-analytics.com',
             'https://*.analytics.google.com',
             'https://*.googletagmanager.com',
-            'https://*.sentry.io',
             'https://cloudflareinsights.com',
             'https://www.youtube.com',
             ...(dev ? ['ws:'] : []),
