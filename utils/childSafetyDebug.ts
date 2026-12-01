@@ -1,7 +1,7 @@
 /**
  * Child Safety Debug Logger
- * Controlled via DebugControls component (Alt+Shift+Q)
- * Enable the "Child Safety" toggle in Features & Tools category
+ * Prints only in development, after `showChildSafetyDebug` is set to true in the
+ * `debugSettings` localStorage entry (there is no panel for it)
  */
 
 // Get debug settings from localStorage

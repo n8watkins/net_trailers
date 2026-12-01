@@ -13,7 +13,6 @@ This document outlines the z-index layering system used throughout the applicati
 | 5     | 250          | `DROPDOWN_ABOVE_HEADER`, `RANKING_CREATOR` | Elements above header              |
 | 6     | 1500         | `PICKER`                                   | Icon/color pickers                 |
 | 7     | 9999         | `AUTH_MODAL`                               | Authentication modal               |
-| 8     | 9998-9999    | `DEBUG_*`                                  | Debug tools                        |
 | 9     | 10000        | `SETTINGS_MODAL`                           | User settings                      |
 | 10    | 50000        | `MODAL_STANDARD`                           | Standard modals                    |
 | 11    | 55000        | `MODAL_LIST_SELECTION`                     | List selection                     |
@@ -142,26 +141,9 @@ Authentication requires high priority to ensure users can always sign in.
 
 ---
 
-### Layer 8: Debug Tools (9998-9999)
-
-Development and debugging overlays (production: hidden or minimal).
-
-| Constant      | Value | Components                              |
-| ------------- | ----- | --------------------------------------- |
-| `DEBUG_BADGE` | 9998  | (no component uses it today)            |
-| `DEBUG_PANEL` | 9999  | DebugControls, WebVitalsHUD, PageLoader |
-
-**Files:**
-
-- `components/debug/DebugControls.tsx`
-- `components/debug/WebVitalsHUD.tsx`
-- `components/common/PageLoader.tsx`
-
----
-
 ### Layer 9: Settings Modal (10000)
 
-Reserved for a settings modal that needs to be above debug tools (no component uses it now).
+Reserved for a settings modal that needs to be above the auth modal (no component uses it now).
 
 | Constant         | Value | Components |
 | ---------------- | ----- | ---------- |

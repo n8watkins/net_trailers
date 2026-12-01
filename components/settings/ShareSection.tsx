@@ -39,17 +39,18 @@ const ShareSection: React.FC<ShareSectionProps> = ({ isGuest, dataSummary, onExp
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {!isGuest && (
                         <div className="bg-[#0a0a0a] rounded-xl p-6 border border-[#313131]">
-                            <ShareIcon className="w-8 h-8 text-blue-500 mb-4" />
+                            <ShareIcon className="w-8 h-8 text-brand-400 mb-4" />
                             <h3 className="text-lg font-semibold text-white mb-2">
                                 Share Collections
                             </h3>
                             <p className="text-[#b3b3b3] mb-4">
-                                Generate shareable links for your Watch Later and custom
-                                collections.
+                                To share a collection, open it and choose Share. Your links are
+                                listed here, to copy, turn off or delete.
                             </p>
                             <button
+                                type="button"
                                 onClick={() => setIsManageSharesOpen(true)}
-                                className="bannerButton bg-blue-600 text-white hover:bg-blue-700"
+                                className="bannerButton bg-brand-500 text-white hover:bg-brand-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
                             >
                                 Manage Sharing
                             </button>

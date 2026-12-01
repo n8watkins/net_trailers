@@ -13,7 +13,7 @@ Everything below is the history of the 2025 fix.
 
 ## Original problem (2025)
 
-`docs/archive/security/CSRF_REVIEW.md` marked the CRON_SECRET bypass as fixed by limiting the check to `/api/cron/*` inside `proxy.ts`. However, the legacy bypass still lived in `applyCsrfProtection()` (`lib/csrfProtection.ts`), so any API route that used the proxy still skipped CSRF whenever the `Authorization` header contained the secret.
+The old CSRF review (in git history, in the commit that removed `docs/archive`) marked the CRON_SECRET bypass as fixed by limiting the check to `/api/cron/*` inside `proxy.ts`. However, the legacy bypass still lived in `applyCsrfProtection()` (`lib/csrfProtection.ts`), so any API route that used the proxy still skipped CSRF whenever the `Authorization` header contained the secret.
 
 **Attack Vector**: A leaked CRON_SECRET could disable CSRF on **all** POST/PUT/DELETE endpoints, not just cron jobs:
 

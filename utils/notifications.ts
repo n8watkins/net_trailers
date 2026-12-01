@@ -12,7 +12,6 @@
 import { authenticatedFetch } from '@/lib/authenticatedFetch'
 import {
     Notification,
-    CreateNotificationRequest,
     NotificationStats,
     NOTIFICATION_CONSTRAINTS,
     NOTIFICATION_TYPES,
@@ -48,32 +47,6 @@ async function apiPost(path: string, body: unknown): Promise<Response> {
 /* -------------------------------------------------------------------------- */
 /*  Public API - mirroring the old Firestore module exactly                   */
 /* -------------------------------------------------------------------------- */
-
-/**
- * Create a notification (client-side path, used by the store's
- * createNotification action). The actual DB write is done server-side via the
- * API - this function posts to a dedicated route.
- *
- * NOTE: In the Turso architecture, notifications are typically created by
- * server-side code (cron jobs, ranking comment handlers, etc.) via
- * db/queries/notifications.ts createNotification(). The client-side creation
- * path is kept for backward-compat with the store but routes through the
- * server endpoint.
- */
-export async function createNotification(
-    userId: string,
-    request: CreateNotificationRequest
-): Promise<Notification> {
-    const res = await apiPost('/api/notifications/create', { userId, ...request })
-
-    if (!res.ok) {
-        const text = await res.text().catch(() => '')
-        throw new Error(`Failed to create notification (${res.status}): ${text}`)
-    }
-
-    const json = (await res.json()) as { success: boolean; notification: Notification }
-    return json.notification
-}
 
 /**
  * Fetch all notifications for the authenticated user (paginated).

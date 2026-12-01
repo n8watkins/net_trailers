@@ -121,14 +121,49 @@ export interface CreateShareResponse {
 }
 
 /**
+ * One title as a share link shows it: only what a title card needs.
+ * `media_type` says which of `title`/`name` and `release_date`/`first_air_date` is set.
+ */
+export interface SharedTitle {
+    id: number
+    media_type: 'movie' | 'tv'
+    title?: string
+    name?: string
+    poster_path: string | null
+    backdrop_path: string | null
+    release_date?: string
+    first_air_date?: string
+    vote_average: number
+    genre_ids: number[]
+    /** Kept only when TMDB marks the title adult, so Child Safety Mode can drop it */
+    adult?: true
+}
+
+/**
+ * What anyone with the link may see about the share itself (no owner id,
+ * no collection id, no settings).
+ */
+export interface PublicShareInfo {
+    id: string
+    collectionName: string
+    /** Titles in the snapshot, before Child Safety Mode or the page bound */
+    itemCount: number
+    createdAt: number
+    expiresAt: number | null
+}
+
+/**
  * Shared collection data (for public view)
  */
 export interface SharedCollectionData {
     /** Share link metadata */
-    share: ShareableLink
+    share: PublicShareInfo
 
-    /** Collection content IDs */
-    contentIds: number[]
+    /**
+     * The snapshot's titles, at most SHARE_CONSTRAINTS.MAX_SHARED_TITLES, in the
+     * collection's order (Child Safety Mode applied by the API route)
+     */
+    titles: SharedTitle[]
 
     /** Owner display name (if settings allow) */
     ownerName?: string
@@ -182,12 +217,24 @@ export const SHARE_CONSTRAINTS = {
     /** Maximum active shares per user */
     MAX_ACTIVE_SHARES: 25,
 
-    /** Minimum shareId length */
+    /** Minimum length of an old (pre-UUID) shareId */
     MIN_SHARE_ID_LENGTH: 8,
 
-    /** Maximum shareId length */
+    /** Maximum length of an old (pre-UUID) shareId; new ids are 36-character UUIDs */
     MAX_SHARE_ID_LENGTH: 32,
 
-    /** View count increment cooldown (ms) - prevent spam */
-    VIEW_COUNT_COOLDOWN: 60 * 1000, // 1 minute
+    /** Titles a share link page shows at most */
+    MAX_SHARED_TITLES: 200,
 } as const
+
+const UUID_SHARE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const LEGACY_SHARE_ID = /^[A-Za-z0-9_-]{8,32}$/
+
+/**
+ * Whether a string has the shape of a share id: a UUID (every link made since
+ * the move to Turso) or an old 8 to 32 character URL-safe id.
+ */
+export function isValidShareId(shareId: unknown): shareId is string {
+    if (typeof shareId !== 'string') return false
+    return UUID_SHARE_ID.test(shareId) || LEGACY_SHARE_ID.test(shareId)
+}

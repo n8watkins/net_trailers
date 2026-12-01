@@ -33,24 +33,82 @@ import type {
     SharedCollectionData,
     ShareValidationResult,
 } from '@/types/sharing'
-import { DEFAULT_SHARE_SETTINGS, SHARE_EXPIRATION_DURATIONS } from '@/types/sharing'
+import {
+    DEFAULT_SHARE_SETTINGS,
+    isValidShareId,
+    SHARE_CONSTRAINTS,
+    SHARE_EXPIRATION_DURATIONS,
+} from '@/types/sharing'
 import type { Content } from '@/typings'
+import { toSharedTitles } from '@/utils/sharedTitles'
 
 /* -------------------------------------------------------------------------- */
 /*  Internal helpers                                                           */
 /* -------------------------------------------------------------------------- */
 
-/** Max shares per user (mirrors SHARE_CONSTRAINTS.MAX_SHARES_PER_USER). */
-const MAX_SHARES_PER_USER = 50
+const { MAX_SHARES_PER_USER, MAX_ACTIVE_SHARES, MAX_SHARED_TITLES } = SHARE_CONSTRAINTS
 
-/** Max active shares per user (mirrors SHARE_CONSTRAINTS.MAX_ACTIVE_SHARES). */
-const MAX_ACTIVE_SHARES = 25
+/**
+ * A request the share layer refuses, with the HTTP status the route answers:
+ * 400 for a collection with nothing to share, 404 for a missing share, 403
+ * for someone else's share, 409 for a limit.
+ */
+export class ShareRequestError extends Error {
+    constructor(
+        message: string,
+        readonly status: 400 | 403 | 404 | 409
+    ) {
+        super(message)
+        this.name = 'ShareRequestError'
+    }
+}
 
-/** Validate a share ID string (same rules as the old Firestore helper). */
-function isValidShareId(shareId: string): boolean {
-    if (!shareId || typeof shareId !== 'string') return false
-    const len = shareId.length
-    return len >= 8 && len <= 32 && /^[A-Za-z0-9_-]+$/.test(shareId)
+/** The share row, or a ShareRequestError when it is missing or not the caller's. */
+async function ownedShare(shareId: string, userId: string, verb: string) {
+    const rows = isValidShareId(shareId)
+        ? await db
+              .select({
+                  id: shares.id,
+                  userId: shares.userId,
+                  isActive: shares.isActive,
+                  collectionId: shares.collectionId,
+              })
+              .from(shares)
+              .where(eq(shares.id, shareId))
+              .limit(1)
+        : []
+    if (rows.length === 0) throw new ShareRequestError('Share link not found', 404)
+    if (rows[0].userId !== userId) {
+        throw new ShareRequestError(`Only the owner can ${verb} this share link`, 403)
+    }
+    return rows[0]
+}
+
+/**
+ * A name the owner actually has, or undefined: blank names and the "User"
+ * placeholder a new profile gets (createProfileForAccount) are not names, so
+ * a share shows no "Shared by" rather than a made-up one.
+ */
+function realName(value: string | null | undefined): string | undefined {
+    const name = value?.trim()
+    if (!name || name === 'User') return undefined
+    return name
+}
+
+/** How many of the user's links are switched on. */
+async function activeShareCount(userId: string): Promise<number> {
+    const rows = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(shares)
+        .where(and(eq(shares.userId, userId), eq(shares.isActive, true)))
+    return Number(rows[0]?.count ?? 0)
+}
+
+function activeLimitError(): ShareRequestError {
+    return new ShareRequestError(
+        `You can have at most ${MAX_ACTIVE_SHARES} active share links. Turn one off or delete it first.`,
+        409
+    )
 }
 
 /**
@@ -103,6 +161,15 @@ export async function createShare(
     collection: UserList,
     request: CreateShareRequest
 ): Promise<CreateShareResponse> {
+    // --- What the link will show: the collection's saved titles, card fields only ---
+    const titles = toSharedTitles(collection.items)
+    if (titles.length === 0) {
+        throw new ShareRequestError(
+            'This collection has no saved titles to share yet. Add a title first.',
+            400
+        )
+    }
+
     // --- Enforce per-user share limits ---
     const userShareRows = await db
         .select({ id: shares.id, isActive: shares.isActive })
@@ -110,34 +177,30 @@ export async function createShare(
         .where(eq(shares.userId, userId))
 
     if (userShareRows.length >= MAX_SHARES_PER_USER) {
-        throw new Error(
-            `Maximum ${MAX_SHARES_PER_USER} shares reached. Delete old shares to create new ones.`
+        throw new ShareRequestError(
+            `You can have at most ${MAX_SHARES_PER_USER} share links. Delete an old one first.`,
+            409
         )
     }
 
-    const activeCount = userShareRows.filter((r) => r.isActive).length
-    if (activeCount >= MAX_ACTIVE_SHARES) {
-        throw new Error(
-            `Maximum ${MAX_ACTIVE_SHARES} active shares reached. Deactivate some shares first.`
-        )
+    if (userShareRows.filter((r) => r.isActive).length >= MAX_ACTIVE_SHARES) {
+        throw activeLimitError()
     }
 
-    // --- Compute expiry ---
-    const expiresIn = request.expiresIn ?? 'never'
-    const expirationMs = SHARE_EXPIRATION_DURATIONS[expiresIn]
+    // --- Compute expiry (an unknown option means never) ---
+    const expirationMs = SHARE_EXPIRATION_DURATIONS[request.expiresIn ?? 'never'] ?? null
     const expiresAt = expirationMs ? Date.now() + expirationMs : null
 
-    // --- Merge settings ---
+    // --- Settings: the owner chooses only whether their name shows ---
     const settings: ShareSettings = {
         ...DEFAULT_SHARE_SETTINGS,
-        ...request.settings,
+        showOwnerName: request.settings?.showOwnerName !== false,
     }
 
-    // --- Build the snapshot stored for public read ---
+    // --- The snapshot stored for public read (older rows also hold the whole collection) ---
     const snapshot: NonNullable<(typeof shares.$inferSelect)['snapshot']> = {
-        items: collection.items,
-        advancedFilters: collection.advancedFilters,
-        collection,
+        // A SharedTitle is a Content with only the card fields
+        items: titles as unknown as Content[],
     }
 
     // --- Persist ---
@@ -148,7 +211,7 @@ export async function createShare(
             collectionId,
             userId,
             collectionName: collection.name,
-            itemCount: collection.items.length,
+            itemCount: titles.length,
             createdAt: ts,
             expiresAt,
             isActive: true,
@@ -207,8 +270,9 @@ export async function getShareById(shareId: string): Promise<ShareValidationResu
  * The `snapshot` column holds the collection content captured at creation time,
  * so this requires no cross-domain read into userPreferences.
  *
- * `ownerName` is resolved from the `profiles` table (displayName → username →
- * users.name → 'Anonymous'; never the email address) when `settings.showOwnerName` is true.
+ * `ownerName` is resolved from the `profiles` table (displayName, then username,
+ * then users.name; never the email address) when `settings.showOwnerName` is
+ * true. With no real name it is left out, never made up.
  */
 export async function getSharedCollectionData(
     shareId: string
@@ -226,9 +290,8 @@ export async function getSharedCollectionData(
 
     if (!share.isActive || isShareExpired(share)) return null
 
-    // Extract content IDs from the snapshot (fallback to empty if snapshot missing).
-    const snapshot = row.snapshot
-    const contentIds: number[] = snapshot?.items?.map((item: Content) => item.id) ?? []
+    // The snapshot's titles, card fields only (older rows hold whole title objects).
+    const allTitles = toSharedTitles(row.snapshot?.items)
 
     // Resolve owner name when the share settings allow it.
     let ownerName: string | undefined
@@ -245,27 +308,29 @@ export async function getSharedCollectionData(
 
         if (profileRows.length > 0) {
             const p = profileRows[0]
-            ownerName = p.displayName ?? p.username ?? undefined
+            ownerName = realName(p.displayName) ?? realName(p.username)
         }
 
-        // Fall back to the Auth.js `user` table (name / email).
+        // Fall back to the Auth.js `user` table's name (never the email).
         if (!ownerName) {
             const userRows = await db
                 .select({ name: users.name })
                 .from(users)
                 .where(eq(users.id, share.userId))
                 .limit(1)
-
-            if (userRows.length > 0) {
-                const u = userRows[0]
-                ownerName = u.name?.trim() || 'Anonymous'
-            }
+            ownerName = realName(userRows[0]?.name)
         }
     }
 
     return {
-        share,
-        contentIds,
+        share: {
+            id: share.id,
+            collectionName: share.collectionName,
+            itemCount: allTitles.length,
+            createdAt: share.createdAt,
+            expiresAt: share.expiresAt,
+        },
+        titles: allTitles.slice(0, MAX_SHARED_TITLES),
         ownerName,
         canDuplicate: share.allowDuplicates,
     }
@@ -303,18 +368,11 @@ export async function toggleShare(
     userId: string,
     isActive: boolean
 ): Promise<void> {
-    const rows = await db
-        .select({ id: shares.id, userId: shares.userId })
-        .from(shares)
-        .where(eq(shares.id, shareId))
-        .limit(1)
+    const row = await ownedShare(shareId, userId, 'change')
 
-    if (rows.length === 0) {
-        throw new Error('Share link not found')
-    }
-
-    if (rows[0].userId !== userId) {
-        throw new Error('Only the owner can modify this share link')
+    // Switching a link back on counts against the same limit as making one.
+    if (isActive && !row.isActive && (await activeShareCount(userId)) >= MAX_ACTIVE_SHARES) {
+        throw activeLimitError()
     }
 
     await db
@@ -324,25 +382,55 @@ export async function toggleShare(
 }
 
 /**
+ * Replace a link's titles and name with the collection's saved ones now, so
+ * the same address shows the owner's later changes.
+ *
+ * Only the owner (matched by userId) may call this. `findCollection` looks up
+ * the collection the link was made from in the owner's own data.
+ */
+export async function refreshShareSnapshot(
+    shareId: string,
+    userId: string,
+    findCollection: (collectionId: string) => Promise<UserList | undefined>
+): Promise<ShareableLink> {
+    const row = await ownedShare(shareId, userId, 'update')
+    const collection = await findCollection(row.collectionId)
+    if (!collection) {
+        throw new ShareRequestError('The collection this link was made from is gone.', 404)
+    }
+    const titles = toSharedTitles(collection.items)
+    if (titles.length === 0) {
+        throw new ShareRequestError(
+            'This collection has no saved titles now. Add a title, or delete the link.',
+            400
+        )
+    }
+    const updated = await db
+        .update(shares)
+        .set({
+            collectionName: collection.name,
+            itemCount: titles.length,
+            snapshot: { items: titles as unknown as Content[] },
+        })
+        .where(
+            and(
+                eq(shares.id, shareId),
+                eq(shares.userId, userId),
+                eq(shares.collectionId, collection.id)
+            )
+        )
+        .returning()
+    if (updated.length === 0) throw new ShareRequestError('Share link not found', 404)
+    return rowToShareableLink(updated[0])
+}
+
+/**
  * Permanently delete a share record.
  *
  * Only the owner (matched by userId) may call this.
  */
 export async function deleteShare(shareId: string, userId: string): Promise<void> {
-    const rows = await db
-        .select({ id: shares.id, userId: shares.userId })
-        .from(shares)
-        .where(eq(shares.id, shareId))
-        .limit(1)
-
-    if (rows.length === 0) {
-        throw new Error('Share link not found')
-    }
-
-    if (rows[0].userId !== userId) {
-        throw new Error('Only the owner can delete this share link')
-    }
-
+    await ownedShare(shareId, userId, 'delete')
     await db.delete(shares).where(and(eq(shares.id, shareId), eq(shares.userId, userId)))
 }
 

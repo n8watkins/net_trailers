@@ -23,14 +23,12 @@ import ToolTipMod from '../common/ToolTipMod'
 import SimpleLikeButton from '../content/SimpleLikeButton'
 import useUserData from '../../hooks/useUserData'
 import { useToast } from '../../hooks/useToast'
-import { useDebugSettings } from '../debug/DebugControls'
 import { useInteractionTracking } from '../../hooks/useInteractionTracking'
 import { getCachedMovieDetails } from '../../utils/prefetchCache'
 import { useWatchHistory } from '../../hooks/useWatchHistory'
 import InlineWatchlistDropdown from './modal-sections/InlineWatchlistDropdown'
 import VideoControls from './modal-sections/VideoControls'
 import ModalVideoPlayer from './modal-sections/ModalVideoPlayer'
-import JsonDebugModal from './modal-sections/JsonDebugModal'
 import MoreLikeThisSection from '../modal/MoreLikeThisSection'
 import { useChildSafety } from '../../hooks/useChildSafety'
 import { Z_INDEX } from '../../constants/zIndex'
@@ -55,9 +53,6 @@ function ActionLabel({ label, children }: { label: string; children: React.React
 }
 
 function Modal() {
-    // Debug settings
-    const debugSettings = useDebugSettings()
-
     // Zustand stores
     const { modal, closeModal, setAutoPlayWithSound, openListModal, listModal, openModal } =
         useModalStore()
@@ -103,7 +98,6 @@ function Modal() {
         [secondsPlayed]
     )
     const [loadedMovieId, setLoadedMovieId] = useState<number | null>(null)
-    const [showJsonDebug, setShowJsonDebug] = useState(false)
 
     // Inline watchlist dropdown state
     const [showInlineListDropdown, setShowInlineListDropdown] = useState(false)
@@ -456,7 +450,7 @@ function Modal() {
 
     // Handle keyboard shortcuts for modal. Escape is not one of them: ModalShell
     // closes this window on Escape only while it is the top layer (hooks/useEscapeKey),
-    // so the list picker or the JSON viewer on top of it closes on its own first.
+    // so the list picker on top of it closes on its own first.
     useEffect(() => {
         // Disable keyboard shortcuts on mobile/tablet devices
         const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0
@@ -474,13 +468,13 @@ function Modal() {
 
             if (e.key === 'm' || e.key === 'M') {
                 // Toggle mute when 'm' is pressed (only if trailer exists)
-                if (trailer && showModal && !showJsonDebug) {
+                if (trailer && showModal) {
                     e.preventDefault()
                     handleMuteToggle()
                 }
             } else if (e.key === 'f' || e.key === 'F') {
                 // Toggle fullscreen when 'f' is pressed (only if trailer exists)
-                if (trailer && showModal && !showJsonDebug) {
+                if (trailer && showModal) {
                     e.preventDefault()
 
                     // If entering fullscreen, auto-unmute
@@ -492,7 +486,7 @@ function Modal() {
                 }
             } else if (e.key === ' ' || e.code === 'Space') {
                 // Toggle play/pause when spacebar is pressed (only if trailer exists)
-                if (trailer && showModal && !showJsonDebug) {
+                if (trailer && showModal) {
                     e.preventDefault()
                     // If starting to play, also unmute
                     if (!playing) {
@@ -505,7 +499,7 @@ function Modal() {
                 }
             } else if (e.key === 'l' || e.key === 'L') {
                 // Toggle like when 'l' is pressed (only if modal is open)
-                if (currentMovie && showModal && !showJsonDebug) {
+                if (currentMovie && showModal) {
                     e.preventDefault()
 
                     // Toggle like (NEW SCHEMA)
@@ -519,7 +513,7 @@ function Modal() {
                 }
             } else if (e.key === 'h' || e.key === 'H') {
                 // Toggle hide/unhide when 'h' is pressed (only if modal is open)
-                if (currentMovie && showModal && !showJsonDebug) {
+                if (currentMovie && showModal) {
                     e.preventDefault()
 
                     // Toggle hidden (NEW SCHEMA)
@@ -543,20 +537,19 @@ function Modal() {
                 }
             } else if (e.key === 'r' || e.key === 'R') {
                 // Open YouTube when 'r' is pressed (only if modal is open and trailer exists)
-                if (trailer && showModal && !showJsonDebug) {
+                if (trailer && showModal) {
                     e.preventDefault()
                     window.open(`https://www.youtube.com/watch?v=${trailer}`, '_blank')
                 }
             }
         }
 
-        if (showModal || showJsonDebug) {
+        if (showModal) {
             document.addEventListener('keydown', handleKeyDown)
             return () => document.removeEventListener('keydown', handleKeyDown)
         }
     }, [
         showModal,
-        showJsonDebug,
         trailer,
         muted,
         playing,
@@ -634,9 +627,9 @@ function Modal() {
     }, [showVolumeSlider])
 
     // Focus moves into the window on open and back to the opener on close; Tab stays
-    // inside. Paused while the list picker or JSON viewer sits on top of this window.
+    // inside. Paused while the list picker sits on top of this window.
     useFocusTrap(panelRef, showModal && panelMounted, {
-        paused: listModal.isOpen || showJsonDebug,
+        paused: listModal.isOpen,
     })
 
     return (
@@ -954,20 +947,6 @@ function Modal() {
                             <ContentMetadata
                                 content={(enhancedMovieData || currentMovie) as Content}
                                 isLoadingEnhancedData={!enhancedMovieData}
-                                showDebugButton={
-                                    process.env.NODE_ENV === 'development' &&
-                                    debugSettings.showApiResults
-                                }
-                                onDebugClick={(e) => {
-                                    if (e.ctrlKey || e.metaKey) {
-                                        const mediaType =
-                                            currentMovie?.media_type === 'tv' ? 'tv' : 'movie'
-                                        const url = `/api/movies/details/${currentMovie?.id}?media_type=${mediaType}`
-                                        window.open(url, '_blank')
-                                    } else {
-                                        setShowJsonDebug(true)
-                                    }
-                                }}
                                 onPersonClick={handleClose}
                             />
 
@@ -985,13 +964,6 @@ function Modal() {
                         />
                     )}
                 </div>
-
-                {/* JSON Debug Modal */}
-                <JsonDebugModal
-                    isOpen={showJsonDebug}
-                    onClose={() => setShowJsonDebug(false)}
-                    data={enhancedMovieData}
-                />
             </div>
         </ModalShell>
     )

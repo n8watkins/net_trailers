@@ -25,7 +25,6 @@ import { useRouter, usePathname } from 'next/navigation'
 import Link from '@/components/common/Link'
 import Image from 'next/image'
 import SearchBar from '../search/SearchBar'
-import useAuth from '../../hooks/useAuth'
 import AuthModal from '../modals/AuthModal'
 import AvatarDropdown from '../auth/AvatarDropdown'
 import GenresDropdown from '../content/GenresDropdown'
@@ -33,7 +32,6 @@ import MobileNavMenu from './MobileNavMenu'
 import { DESKTOP_START_NAV, PRIMARY_NAV, isNavItemActive } from './navigation'
 import ProfileDropdown from '../content/ProfileDropdown'
 import { useToast } from '../../hooks/useToast'
-import { useDebugSettings } from '../debug/DebugControls'
 import { useModalStore } from '../../stores/modalStore'
 import { ChildSafetyIndicator } from '../content/ChildSafetyIndicator'
 import { useLayoutContext } from '../../contexts/LayoutContext'
@@ -120,9 +118,7 @@ function Header({ onOpenAboutModal, onOpenTutorial, onOpenKeyboardShortcuts }: H
     const { authModal, openAuthModal, closeAuthModal, openModal } = useModalStore()
     const router = useRouter()
     const pathname = usePathname()
-    const { user } = useAuth()
-    const { showSuccess, showError, showWatchlistAdd, showWatchlistRemove } = useToast()
-    const debugSettings = useDebugSettings()
+    const { showError } = useToast()
     const { isEnabled: childSafetyEnabled } = useChildSafety()
 
     // Lazy-loaded cache for random content (only initialized after first use)
@@ -197,45 +193,6 @@ function Header({ onOpenAboutModal, onOpenTutorial, onOpenKeyboardShortcuts }: H
     })()
     const showSubNav =
         subNavPaths.some((path) => pathname.startsWith(path)) || isCollectionSlugRoute
-
-    const triggerTestToasts = () => {
-        // Test all toast types with realistic messages
-        devLog('🧪 Testing all toast types...')
-
-        // Success toast
-        showSuccess(`Welcome back, ${user?.displayName || user?.email?.split('@')[0] || 'Guest'}!`)
-
-        // Watchlist add (1 second delay)
-        setTimeout(() => {
-            showWatchlistAdd('Inception', 'Added to Watchlist')
-            devLog('✅ Toast 1: Watchlist Add')
-        }, 1000)
-
-        // Error toast (2 seconds delay)
-        setTimeout(() => {
-            showError('Failed to load recommendations. Please try again.')
-            devLog('✅ Toast 2: Error')
-        }, 2000)
-
-        // Watchlist remove (3 seconds delay)
-        setTimeout(() => {
-            showWatchlistRemove('The Dark Knight', 'Removed from Watchlist')
-            devLog('✅ Toast 3: Watchlist Remove')
-        }, 3000)
-
-        // Another success (4 seconds delay)
-        setTimeout(() => {
-            showSuccess('Profile updated successfully!')
-            devLog('✅ Toast 4: Success')
-        }, 4000)
-
-        // Final error to test stacking (5 seconds delay)
-        setTimeout(() => {
-            showError('Network connection lost. Some features may be unavailable.')
-            devLog('✅ Toast 5: Network Error')
-            devLog('🎉 All toast tests complete!')
-        }, 5000)
-    }
 
     // Prefetch random content pool in background (lazy initialization)
     const prefetchRandomPool = async () => {
@@ -477,21 +434,6 @@ function Header({ onOpenAboutModal, onOpenTutorial, onOpenKeyboardShortcuts }: H
                                     </li>
                                 )
                             })}
-                            {process.env.NODE_ENV === 'development' &&
-                                debugSettings.showToastTester && (
-                                    <li>
-                                        <button
-                                            onClick={triggerTestToasts}
-                                            className="headerLink cursor-pointer flex items-center space-x-1 select-none bg-green-600/20 hover:bg-green-600/30 px-3 py-1 rounded-md border border-green-500/30 transition-all"
-                                            title="Test all toast notification types (success, error, watchlist add/remove)"
-                                        >
-                                            <span className="text-green-400">🧪</span>
-                                            <span className="text-xs font-medium text-green-400">
-                                                Test Toasts
-                                            </span>
-                                        </button>
-                                    </li>
-                                )}
                         </ul>
 
                         {/* Search Bar in Navigation */}

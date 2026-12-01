@@ -78,11 +78,14 @@ Live at **https://net-trailers.n8builds.dev**.
     - Hidden content with `/hidden` page management
 
 - **Collection Sharing**
-    - Generate unique shareable links with public view pages
-    - Open Graph meta tags for rich social media previews
-    - View analytics (view count, timestamp)
-    - Revocable share links (toggle active/inactive)
-    - Manage all share links in one interface
+    - **Share** on a collection's page makes a link; anyone who has it can open it, signed in or not
+    - The link shows the collection's name, its saved titles as they were when the link was made (or last updated), and your display name unless you switch that off
+    - Child Safety Mode applies to the titles on the shared page as everywhere else
+    - Signed-in visitors can save a copy to their own collections when you allow it
+    - Links can end after 7, 30 or 90 days, be turned off and on again, updated to the collection's current titles, or deleted
+    - Open Graph meta tags for rich social media previews, and a view count per link
+    - All your links are listed under Settings, Share & Export, Manage Sharing
+    - A collection needs saved titles to be shared; a genre collection that only finds titles live cannot be
     - **Link-only sharing**: Collections are private by default and shared with an explicit link
     - A collection also appears on your public profile when that section is switched on in settings
     - No public collection browsing or discovery
@@ -478,7 +481,7 @@ net_trailers/
 ├── scripts/         # Development, seed and deploy-check scripts
 ├── __tests__/       # Jest tests
 ├── e2e/             # Playwright end-to-end tests
-├── docs/            # HANDOFF.md, security notes, reference and archive
+├── docs/            # HANDOFF.md, security notes and reference
 ├── auth.ts          # Auth.js configuration
 ├── proxy.ts         # Request proxy: CSRF, body limits, CSP, cron secret
 ├── typings.ts       # Content, Movie and TVShow types, type guards and helpers
