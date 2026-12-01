@@ -88,8 +88,8 @@ export const SECURITY_SECTIONS: SecuritySection[] = [
                     'services/userListsService.ts (sanitizeText); the only dangerouslySetInnerHTML in app, components, hooks, utils or services is the fixed consent script in components/utility/Analytics.tsx',
             },
             {
-                text: 'Error reports sent to Sentry have the email address and IP address removed.',
-                evidence: 'instrumentation-client.ts, instrumentation.ts',
+                text: 'No third-party error reporter runs, and server error logs drop the query string of the request path.',
+                evidence: 'instrumentation.ts, lib/log.ts',
             },
         ],
     },

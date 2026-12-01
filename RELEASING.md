@@ -43,7 +43,7 @@ Write them as patch notes: what a user can now do, or what works better, in plai
 |---|---|
 | `fix(marquee): debounce ResizeObserver` | `fix: the logo strip no longer stutters when you resize the window` |
 | `feat: owner round 10` | `feat: a dino game in the AI kit, and a rebuilt Loadout` |
-| `perf: lazy Sentry and LazyMotion` | `perf: pages load about a second faster on phones` |
+| `perf: lazy icons and LazyMotion` | `perf: pages load about a second faster on phones` |
 
 - Say what changed for the user, not which file, library or test changed.
 - A change no user would notice (a flaky test, a CI fix) isn't a `fix`: use `test`, `ci` or `chore`.

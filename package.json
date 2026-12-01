@@ -50,7 +50,6 @@
         "@opennextjs/cloudflare": "1.20.19",
         "@react-email/components": "^1.0.1",
         "@react-email/render": "^2.3.1",
-        "@sentry/nextjs": "^11.20.0",
         "bcryptjs": "^3.0.3",
         "browser-image-compression": "^2.0.2",
         "date-fns": "^4.1.0",

@@ -14,7 +14,7 @@ Live at **https://net-trailers.n8builds.dev**.
 
 | Frontend          | Backend                     | Database           | APIs             | Styling             | State Management | Monitoring              | Testing           |
 | ----------------- | --------------------------- | ------------------ | ---------------- | ------------------- | ---------------- | ----------------------- | ----------------- |
-| ▲ **Next.js 16**  | 🗄️ **Turso (libSQL)**       | 🌿 **Drizzle ORM** | 🎬 **TMDB**      | 🎨 **Tailwind CSS** | 🐻 **Zustand**   | 🛡️ **Sentry**           | 🧪 **Jest**       |
+| ▲ **Next.js 16**  | 🗄️ **Turso (libSQL)**       | 🌿 **Drizzle ORM** | 🎬 **TMDB**      | 🎨 **Tailwind CSS** | 🐻 **Zustand**   |                         | 🧪 **Jest**       |
 | **TS TypeScript** | 🔐 **Auth.js (magic link)** | 📧 **CF Email**    | 🤖 **Gemini AI** | 🎭 **Material-UI**  |                  | 📊 **GA4**              | 🧪 **RTL**        |
 | ⚛️ **React 19**   | ☁️ **Cloudflare Workers**   |                    |                  | 🦸 **Heroicons**    |                  | ☁️ **CF Web Analytics** | 🎭 **Playwright** |
 
@@ -260,7 +260,7 @@ Live at **https://net-trailers.n8builds.dev**.
     - Next.js 16 with React 19 and App Router patterns
     - Turso (libSQL/SQLite) via Drizzle ORM, accessed server-side through API routes
     - About 85 API route handlers under `app/api/`, organized by feature
-    - Sentry error monitoring (client & server-side)
+    - Structured server logs in Cloudflare Workers Logs (`lib/log.ts`)
     - Google Analytics 4 integration behind a consent banner
     - Cloudflare Web Analytics for page views and Core Web Vitals
     - Bundle analyzer for optimization
@@ -324,7 +324,7 @@ _Experience all features or continue as guest to explore the platform_
     CRON_SECRET=your_random_secret_string
     ```
 
-    `.env.example` lists every variable the code reads, grouped as required, optional features (GitHub sign-in, Turnstile, Sentry, analytics, email sender), optional limits with their defaults, and test-only values.
+    `.env.example` lists every variable the code reads, grouped as required, optional features (GitHub sign-in, Turnstile, analytics, email sender), optional limits with their defaults, and test-only values.
     Email needs no key: the deployed Worker sends through its Cloudflare Email Service binding, and locally nothing is sent.
 
 4. **Database & Auth Setup**
@@ -625,16 +625,10 @@ npm run test:e2e      # Playwright end-to-end tests (see playwright.config.ts)
 
 ## 📊 Monitoring & Analytics
 
-### Sentry Error Monitoring
+### Server Logs
 
-- **Client-side**: Configured via `instrumentation-client.ts`
-- **Server-side**: Configured via `instrumentation.ts` (Next.js 15+ standard)
-- **Features**:
-    - Automatic error capture and stack traces
-    - A small sample of page-load traces
-    - Breadcrumb tracking
-    - Privacy protection (PII filtering)
-    - Ignores common browser errors
+- **Errors**: unhandled server errors are written as one JSON line each (`onRequestError` in `instrumentation.ts`, `lib/log.ts`) and read in Cloudflare Workers Logs
+- **No browser error reporting**: nothing is sent from the visitor's browser
 
 ### Google Analytics 4
 
@@ -720,7 +714,7 @@ See DEPLOYMENT.md. In short:
 - [ ] Email: the `send_email` binding in `wrangler.jsonc` (domain onboarded for Cloudflare Email Service)
 - [ ] Set `ADMIN_EMAILS` in `wrangler.jsonc` for admin access
 - [ ] Create the R2 buckets named in `wrangler.jsonc` (image uploads and the Next.js cache)
-- [ ] Set the build-time `NEXT_PUBLIC_*` values in the deploy workflow (Sentry, GA4, Web Analytics, Turnstile)
+- [ ] Set the build-time `NEXT_PUBLIC_*` values in the deploy workflow (GA4, Web Analytics, Turnstile)
 - [ ] Test guest mode and smart search against the deployed site
 
 ## 🔮 Future Enhancements
