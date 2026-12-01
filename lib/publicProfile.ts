@@ -40,7 +40,8 @@ import {
     userPreferences,
     watchHistory,
 } from '@/db/schema'
-import { DEFAULT_PROFILE_VISIBILITY, type ProfileVisibility } from '@/types/profile'
+import { isPublicProfileEnabled, resolveProfileVisibility } from '@/db/queries/profileVisibility'
+import type { ProfileVisibility } from '@/types/profile'
 import type { Ranking } from '@/types/rankings'
 import type { Movie, TVShow } from '@/typings'
 import type { UserList } from '@/types/collections'
@@ -148,11 +149,8 @@ export async function buildPublicProfilePayload(
 
     // ── Resolve visibility ─────────────────────────────────────────────────────
     const rawVisibility = profileRow?.visibility ?? null
-    const visibility: ProfileVisibility = {
-        ...DEFAULT_PROFILE_VISIBILITY,
-        ...(rawVisibility ?? {}),
-    }
-    const isPublicEnabled = visibility.enablePublicProfile !== false
+    const visibility: ProfileVisibility = resolveProfileVisibility(rawVisibility)
+    const isPublicEnabled = isPublicProfileEnabled(visibility)
     if (!isPublicEnabled && !(await canViewDisabled())) return null
 
     // ── Build profile identity ─────────────────────────────────────────────────

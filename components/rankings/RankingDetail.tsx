@@ -291,12 +291,18 @@ export function RankingDetail({
                                 </div>
                             )}
                             <div>
-                                <Link
-                                    href={`/users/${ranking.userUsername || ranking.userId}`}
-                                    className="text-white font-semibold text-lg hover:text-brand-300 transition-colors"
-                                >
-                                    {ranking.userName || 'Unknown User'}
-                                </Link>
+                                {ranking.authorProfilePublic ? (
+                                    <Link
+                                        href={`/users/${ranking.userUsername || ranking.userId}`}
+                                        className="text-white font-semibold text-lg hover:text-brand-300 transition-colors"
+                                    >
+                                        {ranking.userName || 'Unknown User'}
+                                    </Link>
+                                ) : (
+                                    <span className="text-white font-semibold text-lg">
+                                        {ranking.userName || 'Unknown User'}
+                                    </span>
+                                )}
                                 <div className="flex items-center gap-2 text-sm text-gray-400">
                                     <ClockIcon className="w-4 h-4" />
                                     <span>

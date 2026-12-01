@@ -27,6 +27,7 @@ export interface Ranking {
     userName: string // Creator's display name (for community display)
     userAvatar: string | null // Creator's avatar URL (for community display)
     userUsername?: string // Creator's unique username for profile links
+    authorProfilePublic?: boolean // Set by the list and detail queries: the creator's profile page is public, so the name may link to it
 
     // Content
     title: string // e.g., "Top 10 Psychological Thrillers"

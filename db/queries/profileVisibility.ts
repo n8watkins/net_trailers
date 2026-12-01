@@ -1,0 +1,52 @@
+/**
+ * Who has a public profile. The single place that turns a stored visibility
+ * into the "is this profile shown to visitors" decision, shared by the profile
+ * page payload (lib/publicProfile.ts), the per-user list routes and the lists
+ * that link an author's name to the profile.
+ */
+
+import { inArray } from 'drizzle-orm'
+
+import { db } from '@/db'
+import { profiles } from '@/db/schema'
+import { DEFAULT_PROFILE_VISIBILITY, type ProfileVisibility } from '@/types/profile'
+
+/** A stored (possibly partial or missing) visibility merged over the private default. */
+export function resolveProfileVisibility(
+    raw: Partial<ProfileVisibility> | null | undefined
+): ProfileVisibility {
+    return { ...DEFAULT_PROFILE_VISIBILITY, ...(raw ?? {}) }
+}
+
+/** Whether the owner has the public profile switched on. */
+export function isPublicProfileEnabled(visibility: ProfileVisibility): boolean {
+    return visibility.enablePublicProfile !== false
+}
+
+/**
+ * Which of these user ids have a public profile, in one query. An account with
+ * no profile row has none: its profile page shows "not available".
+ */
+export async function getPublicProfileUserIds(userIds: string[]): Promise<Set<string>> {
+    const ids = [...new Set(userIds.filter(Boolean))]
+    if (ids.length === 0) return new Set()
+
+    const rows = await db
+        .select({ userId: profiles.userId, visibility: profiles.visibility })
+        .from(profiles)
+        .where(inArray(profiles.userId, ids))
+
+    return new Set(
+        rows
+            .filter((r) => isPublicProfileEnabled(resolveProfileVisibility(r.visibility)))
+            .map((r) => r.userId)
+    )
+}
+
+/** Add `authorProfilePublic` to each item, using one query for the whole list. */
+export async function withAuthorProfilePublic<T extends { userId: string }>(
+    items: T[]
+): Promise<(T & { authorProfilePublic: boolean })[]> {
+    const publicIds = await getPublicProfileUserIds(items.map((i) => i.userId))
+    return items.map((item) => ({ ...item, authorProfilePublic: publicIds.has(item.userId) }))
+}

@@ -14,6 +14,7 @@
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 
 import { db } from '@/db'
+import { withAuthorProfilePublic } from '@/db/queries/profileVisibility'
 import { rankingLikes, rankings } from '@/db/schema'
 import {
     RANKING_CONSTRAINTS,
@@ -138,7 +139,8 @@ export async function createRanking(
 export async function getRanking(rankingId: string): Promise<Ranking | null> {
     const rows = await db.select().from(rankings).where(eq(rankings.id, rankingId)).limit(1)
 
-    return rows.length > 0 ? rowToRanking(rows[0]) : null
+    if (rows.length === 0) return null
+    return (await withAuthorProfilePublic([rowToRanking(rows[0])]))[0]
 }
 
 /** Fetch all rankings belonging to a user, newest-updated first. */
@@ -150,7 +152,7 @@ export async function getUserRankings(userId: string): Promise<Ranking[]> {
         .orderBy(desc(rankings.updatedAt))
         .limit(50)
 
-    return rows.map(rowToRanking)
+    return withAuthorProfilePublic(rows.map(rowToRanking))
 }
 
 /**
@@ -191,7 +193,7 @@ export async function getPublicRankings(
 
     const hasMore = rows.length > limitCount
     return {
-        data: rows.slice(0, limitCount).map(rowToRanking),
+        data: await withAuthorProfilePublic(rows.slice(0, limitCount).map(rowToRanking)),
         hasMore,
     }
 }
@@ -496,5 +498,5 @@ export async function getUserLikedRankings(
         .filter((r): r is NonNullable<typeof r> => r != null)
         .map(rowToRanking)
 
-    return { data, hasMore }
+    return { data: await withAuthorProfilePublic(data), hasMore }
 }
