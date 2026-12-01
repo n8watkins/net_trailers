@@ -59,13 +59,14 @@ Fixed, merged and checked on the live site the same day (not yet in a release; t
   `ReportModal` was kept on purpose (decision 2 below).
 - Small fixes: the About text matches how For you picks work, a shared collection's tab title is `<name> - NetTrailers`, and the author name on a ranking card uses the room it has.
 
-Still open on 2026-11-30:
-
-- **New accounts private by default (#125, draft).**
+- New accounts are private by default (#125).
   The owner decided on 2026-11-30 that a new account shows nothing publicly until its owner switches sections on (`DEFAULT_PROFILE_VISIBILITY` in `types/profile.ts`).
   Existing accounts keep what they have, because the visibility is saved when a profile is created.
-  Merge it only after the owner has run the seed once more against production (the command is under "Blocked on the owner"), so the Picks profile has its saved "everything public" setting; then check `/users/picks` on the live site.
-  The live site cannot show whether that run happened; the seed's `--dry-run` can ("Nothing to do" means it did).
+  The owner ran the seed against production first ("Updated the house profile"), so the Picks profile has its saved "everything public" setting.
+  Checked on the live site after the deploy: `/users/picks` shows its rankings, threads and polls, and an unknown profile shows "Profile not available".
+
+Still open on 2026-11-30:
+
 - A local dev server (`next dev` with a file database) did not load community content in the test browser on 2026-11-30, on `main` as well, so browser checks that day were done on the live site.
 
 Found and left for the owner to decide:
@@ -165,8 +166,8 @@ The owner gave standing permission on 2026-11-29 to delete old branches (merged,
 v1.8.0 is the published release, and the portfolio session (`n8builds-bf`) was told on 2026-11-30.
 The audit fixes above landed after it.
 
-1. Owner: run the seed against production once more, then the agent merges #125 and checks `/users/picks`.
-2. Done: the accessibility and unused code pull requests are merged.
-3. Owner: the three decisions under "Audit on 2026-11-30".
-4. Owner: cut the next release when he wants the fixes in the public changelog (the agent cannot run the publishing steps).
-5. Optional for the owner: a look at the signed-in pages (problem 4).
+Every audit fix an agent could make is merged and live; nothing is in progress.
+
+1. Owner: the three decisions under "Audit on 2026-11-30".
+2. Owner: cut the next release when he wants the fixes in the public changelog (the agent cannot run the publishing steps).
+3. Optional for the owner: a look at the signed-in pages (problem 4), including the signed-in dialogs after #129.
