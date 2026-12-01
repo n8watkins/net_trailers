@@ -59,9 +59,14 @@ What was found was fixed, merged and deployed the same day (after v1.9.0, so not
 - Docs and packages (#150 and the pull request that added this section): stale statements corrected, dead types removed, three unused development packages removed.
 - New end-to-end tests: `e2e/ranking-create.spec.ts` and `e2e/dialogs-and-author-links.spec.ts`.
 
-One deploy that day (the one for #152) was marked failed: its check of the live site saw pages from the previous build for over a minute, the built-in second deploy mostly repaired it, and a few stale answers still showed.
-The next deploy, three minutes later with the same changes plus #153, passed its check first time, and the site then served one build.
-#152 and #153 were merged five seconds apart; if a deploy check fails again without back-to-back merges, look at `worker/edgeCache.ts` ("One build per cached answer") and the Worker's version rollout.
+**Open: some deploys leave visitors with broken pages for about a minute.**
+3 of the last 12 deploy runs were marked failed by the check of the live site (`scripts/check-deploy.ts`): the v1.9.0 release commit on 2026-11-30, and #152 and #154 on 2026-12-01.
+Each time the site was healthy a few minutes later (one build on every page, every `/_next/static` file loading; checked by hand after #154).
+What the check saw: for more than 75 seconds after the deploy, some requests were still answered by the previous Worker version, including pages rendered fresh (`cf-cache-status` MISS), and those pages name the previous build's `/_next/static` files, which already answered 404.
+So this is the new version reaching Cloudflare's locations slowly while the old build's files are already gone, not the edge cache serving a stored page; the version checks in `worker/edgeCache.ts` cannot help with a page the old version renders itself.
+The workflow's second deploy brings the site right, and the run stays red on purpose (DEPLOYMENT.md, "After each deploy").
+A fix would be to keep the previous build's static files reachable for a while after a deploy (OpenNext calls this skew protection); it changes how deploys work, so it was not done as part of a review.
+Until then, a red deploy run with a clean "Check the live site again" at its end needs no action beyond a look at the site.
 
 Left as they are, on purpose:
 
