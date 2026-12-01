@@ -137,6 +137,12 @@ The app handles both movies and TV shows through a unified type system:
 - `/api/shares/[shareId]` - Get shared content
 - `/api/public-profile/[userId]` - Public profile data
 
+**Moderation** (content reports):
+
+- `/api/reports` - A signed-in user reports a thread, reply or poll (`db/queries/contentReports.ts`)
+- `/api/admin/reports/[id]/dismiss` - Admin marks a report reviewed and leaves the content as it is
+- `/api/admin/reports/[id]/remove` - Admin deletes the reported item and closes every open report on it (fresh sign-in needed)
+
 **Cron Jobs** (weekly, 02:00 UTC, run by the Worker's Cron Triggers):
 
 - `/api/cron/update-trending` - Trending digest, in-app notifications only (Monday)
@@ -327,6 +333,16 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
 - **Authentication required**: All forum features require authentication (no guest access)
 - **Turso/Drizzle backend**: Full CRUD via `db/queries/*` + `/api/threads`, `/api/polls`
 - **Access control**: Server-side ownership checks in API routes (session-derived user id)
+- **Reporting**:
+    - A small flag button (`components/forum/ReportButton.tsx`) on a thread, on each reply and on a poll opens `ReportModal`
+    - It shows only to a signed-in user and never on their own content; it is not on list cards
+    - The one client path is `forumStore.reportContent` to `POST /api/reports`
+    - The server answers 404 for a missing item or a hidden poll the reporter cannot see, 400 for the reporter's own item, and success without a second row when the reporter already has a pending report on the same item
+    - Reports are limited to 10 per hour per user, and the reporter name comes from the profile
+    - Admins act on reports in `/admin/content`: **Dismiss** (status `dismissed`) or **Remove content** (status `removed`)
+    - Remove deletes the item with the owner's delete queries (`deleteThread`, `deleteReply`, `deletePoll`), so replies, likes and votes go with it, and closes every pending report on it (for a thread, also the reports on its replies)
+    - Both actions record `reviewedBy` and `reviewedAt` on the report and write `report.dismiss` or `report.remove` to the admin audit log
+    - Nobody is emailed or notified about a report
 
 ### Child Safety Mode
 

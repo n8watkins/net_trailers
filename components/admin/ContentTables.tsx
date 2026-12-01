@@ -1,9 +1,13 @@
 'use client'
 
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+
 import Link from '@/components/common/Link'
 
+import { adminPost, ConfirmDialog, useReauthDialog } from '@/components/admin/AdminDialogs'
 import { DataTable, type FilterGroup } from '@/components/admin/shell/DataTable'
-import { CARD } from '@/components/admin/shell/ui'
+import { BUTTON, CARD } from '@/components/admin/shell/ui'
 import { formatDate } from '@/lib/admin/format'
 
 export type RankingRow = {
@@ -23,9 +27,111 @@ export type ReportRow = {
     contentType: string
     reason: string
     details: string | null
+    reporterName: string | null
+    /** `pending`, `dismissed` or `removed`. */
     status: string
     createdAt: number
+    reviewedAt: number | null
+    /** A short quote of the reported item, null once it is deleted. */
+    itemExcerpt: string | null
+    itemGone: boolean
     href: string | null
+}
+
+const STATUS_LABEL: Record<string, string> = {
+    pending: 'Open',
+    dismissed: 'Dismissed',
+    removed: 'Content removed',
+}
+
+/** Dismiss, or remove the reported item after a confirm step (the admin's guard rails). */
+function ReportActions({ report }: { report: ReportRow }) {
+    const router = useRouter()
+    const [busy, setBusy] = useState(false)
+    const [confirming, setConfirming] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+    const { needReauth, dialog: reauthDialog } = useReauthDialog()
+
+    const run = async (action: 'dismiss' | 'remove') => {
+        setBusy(true)
+        setError(null)
+        const result = await adminPost(`/api/admin/reports/${report.id}/${action}`, {})
+        setBusy(false)
+        setConfirming(false)
+        if (result.ok) {
+            router.refresh()
+        } else if (result.reauth) {
+            needReauth()
+        } else {
+            setError(result.error)
+            // Someone else may have reviewed it already: show the current state.
+            router.refresh()
+        }
+    }
+
+    if (report.status !== 'pending') {
+        return (
+            <p className="text-[13px] text-gray-400">
+                {STATUS_LABEL[report.status] ?? report.status}
+                {report.reviewedAt ? ` · ${formatDate(report.reviewedAt)}` : ''}
+            </p>
+        )
+    }
+
+    const noun = report.contentType === 'thread' ? 'thread and all its replies' : report.contentType
+    return (
+        <div className="flex flex-col items-start gap-1.5">
+            <div className="flex flex-wrap gap-2">
+                <button
+                    type="button"
+                    onClick={() => run('dismiss')}
+                    disabled={busy}
+                    aria-label={`Dismiss this ${report.contentType} report`}
+                    className={BUTTON.secondary}
+                >
+                    Dismiss
+                </button>
+                {!report.itemGone && (
+                    <button
+                        type="button"
+                        onClick={() => setConfirming(true)}
+                        disabled={busy}
+                        aria-label={`Remove the reported ${report.contentType}`}
+                        className={BUTTON.danger}
+                    >
+                        Remove content
+                    </button>
+                )}
+            </div>
+            {error && (
+                <p role="alert" className="text-[13px] text-red-300">
+                    {error}
+                </p>
+            )}
+            {confirming && (
+                <ConfirmDialog
+                    title={`Remove this ${report.contentType}?`}
+                    confirmLabel="Remove content"
+                    danger
+                    busy={busy}
+                    onConfirm={() => run('remove')}
+                    onCancel={() => setConfirming(false)}
+                >
+                    <p>
+                        This deletes the reported {noun} for good, with its likes and votes, and
+                        closes every open report on it.
+                    </p>
+                    {report.itemExcerpt && (
+                        <p className="break-words rounded-lg bg-white/5 px-3 py-2 text-gray-200">
+                            {report.itemExcerpt}
+                        </p>
+                    )}
+                    <p className="text-gray-400">Reported as {report.reason}. Nobody is emailed.</p>
+                </ConfirmDialog>
+            )}
+            {reauthDialog}
+        </div>
+    )
 }
 
 const RANKING_FILTERS: FilterGroup<RankingRow>[] = [
@@ -144,11 +250,25 @@ export function ContentTables({
                                         )}
                                         <span className="text-gray-400">: {r.reason}</span>
                                     </p>
+                                    {r.itemGone ? (
+                                        <p className="text-[13px] text-gray-500">
+                                            The {r.contentType} was deleted.
+                                        </p>
+                                    ) : (
+                                        r.itemExcerpt && (
+                                            <p className="text-[13px] break-words text-gray-400">
+                                                &ldquo;{r.itemExcerpt}&rdquo;
+                                            </p>
+                                        )
+                                    )}
                                     {r.details && (
                                         <p className="text-[13px] break-words text-gray-500">
                                             {r.details}
                                         </p>
                                     )}
+                                    <p className="text-[13px] text-gray-500">
+                                        Reported by {r.reporterName ?? 'a user'}
+                                    </p>
                                 </div>
                             ),
                         },
@@ -157,6 +277,11 @@ export function ContentTables({
                             header: 'When',
                             className: 'whitespace-nowrap',
                             cell: (r) => formatDate(r.createdAt),
+                        },
+                        {
+                            key: 'actions',
+                            header: 'Status',
+                            cell: (r) => <ReportActions report={r} />,
                         },
                     ]}
                 />

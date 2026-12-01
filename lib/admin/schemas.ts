@@ -16,3 +16,6 @@ export const activityQuery = z.object({
     period: z.enum(['week', 'month']).default('month'),
     userId: userId.optional(),
 })
+
+/** The [id] of /api/admin/reports/[id]/dismiss and /remove */
+export const reportIdParam = z.string().trim().min(1).max(100)
