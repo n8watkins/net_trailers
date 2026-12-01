@@ -31,6 +31,8 @@ Where to read more:
 - Every push to `main` deploys to production (`deploy.yml`), then checks the deployment.
 - Dependabot opens grouped update pull requests.
   `auto-merge.yml` merges patch updates once checks pass and minor updates after they have been open 3 days.
+  A pull request that updates `wrangler` is never merged by it: it gets the label "needs-review: held dependency" and waits for a person.
+  A `wrangler` update also makes `worker/runtime.d.ts` stale, which fails the Cloudflare types check: run `npm ci` and `npm run cf-typegen` on the Dependabot branch and commit the file (done for #139).
 - Releases are cut by release-kit (`npm run release`, or the Monday release train); never edit `CHANGELOG.md`, bump versions or tag by hand.
   For v1.8.0 an agent's permissions denied the publishing steps and the owner ran them with the `!` prefix.
   For v1.9.0, after the owner said "you can cut the next release", the agent ran `npm run release -- --push --yes --summary "..."` and nothing was denied: release-kit opened the release pull request (#143), waited for the required checks, merged it and pushed the tag.
@@ -123,7 +125,7 @@ Follow-ups an agent can take:
 Smaller findings not yet fixed:
 
 - 5 search tests are skipped, and the seed script has no tests.
-- Dependabot's #120 (13 minor updates) is open and waits for its 3 days.
+- Dependabot's `cross-spawn` update (#144) is open and waits for its 3 days.
 
 ### Status on 2026-11-29
 
@@ -210,5 +212,6 @@ The portfolio session (`n8builds-bf`) was told about v1.8.0 on 2026-11-30 and ow
 
 Every decision from the audit is made and built, and the owner has no steps left.
 
-1. Dependabot opened the `cross-spawn` update itself (#144) and a group of minor updates (#139); `auto-merge.yml` merges them, so only look if one sits with failing checks.
+1. Dependabot's `cross-spawn` update (#144) passes its checks and `auto-merge.yml` merges it once it has been open 3 days (from 2026-12-04); it also clears the failing OSV check, so only look if it sits there after that.
+   The group of 9 minor updates with `wrangler` 4.169.0 (#139) was merged on 2026-11-30 on the owner's word, after the Cloudflare types were regenerated on its branch.
 2. Optional for the owner: a look at the signed-in pages on his own phone; the collection creator, list picker and row editor dialogs (#129) are still covered by unit tests only.
