@@ -41,7 +41,7 @@ The app uses **Zustand** with focused stores, one per concern (see `stores/`; `c
 - **Storage adapters**: ApiStorageAdapter (auth users → Turso via `/api/user/preferences`) and LocalStorageAdapter (guests)
 - **Store factory pattern**: createUserStore.ts for shared auth/guest store logic
 
-**Zustand Stores** (19; `stores/` is the authority):
+**Zustand Stores** (18; `stores/` is the authority):
 
 **Core App Stores**:
 
@@ -64,7 +64,6 @@ The app uses **Zustand** with focused stores, one per concern (see `stores/`; `c
 - `stores/loadingStore.ts` - Loading states across app
 - `stores/notificationStore.ts` - In-app notifications (kept fresh by polling)
 - `stores/aiQuotaStore.ts` - The visitor's remaining live AI searches today
-- `stores/debugOperationsStore.ts` - Mutual exclusion for debug seed and clear operations
 
 **Search & Discovery Stores**:
 
@@ -559,7 +558,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 
 - **ListSelectionModal**: Split into a small modal plus the sub-components in `components/modals/list-selection/`
 - **Store migration**: All components migrated from useAppStore to focused stores
-- **Component splitting**: Phase 1-7 refactoring documented in `docs/archive/`
+- **Component splitting**: the plans for the Phase 1-7 refactoring are in git history (the commit that removed `docs/archive`)
 
 ## Feature Flags & Toggles
 
@@ -626,7 +625,7 @@ export async function myAction() {
 ## Key Metrics
 
 Counts go stale, so count from the code when you need one (for example `find app/api -name route.ts`).
-Roughly: about 85 API route handlers, 19 Zustand stores, over 200 component files and about 1,700 commits.
+Roughly: about 85 API route handlers, 18 Zustand stores, over 200 component files and about 1,700 commits.
 
 <!-- release-kit -->
 

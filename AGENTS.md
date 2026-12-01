@@ -37,7 +37,7 @@
 ## Security & Configuration Tips
 
 - Secrets are managed via environment variables; never hard-code TMDB, Gemini, Turso or other keys.
-- Debug-only tooling (e.g., `components/debug/**`) must stay development-gated with `process.env.NODE_ENV !== 'development'` checks.
+- Keep any debug-only tooling out of production builds (gate it on `process.env.NODE_ENV`).
 
 <!-- release-kit -->
 

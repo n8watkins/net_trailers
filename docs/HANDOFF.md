@@ -183,7 +183,7 @@ Smaller findings not yet fixed:
   One Dependabot alert is open, for `cross-spawn` (development only), and closes when #144 merges; there are no open secret scanning alerts, and `npm audit --omit=dev` reports nothing.
 - `/api/health/ai` reports `ok`, so the Gemini key on the Worker works.
 - The TMDB API key has been replaced: the owner confirmed on 2026-11-29 that he recently changed it.
-  The old key was public in `docs/archive/security/SECURITY_AUDIT.md` from 2025-11-09 until it was redacted on 2026-11-01 and is still in git history, so replacing it was the fix; nothing more is needed.
+  The old key was public in `SECURITY_AUDIT.md` (an old audit file, since deleted) from 2025-11-09 until it was redacted on 2026-11-01 and is still in git history, so replacing it was the fix; nothing more is needed.
   Agents have not tested the old key themselves.
 - The crons (two since #134) run on the Worker (`CRONS_ENABLED` is `"true"` in `wrangler.jsonc`); Vercel only redirects.
 - Lint: 0 errors, 0 warnings (since #107); keep it there.
@@ -223,7 +223,7 @@ Items 1 and 4 are done; 2, 3 and 5 are still open.
 Done on 2026-11-29: Firebase names and wording (#106), all 258 lint warnings (#107), CI and deploy on Node 24 (#105).
 Also done that day and confirmed on the live site: the collection wizard's preview, step numbers and saved actor IDs (#108, #109, #111); actor and director filters for guests and for a director alone, sent as `castIds` and `directorId` by `utils/collectionContentRequest.ts` (#112); the 60 pixel header below 1024 pixels, which the owner picked from a preview, with page spacing set by the `subpage-main` class in `styles/globals.css` (#113); and no sideways scroll on the smart search page when AI search is unavailable (#114).
 
-Finished plans, reviews and migration notes were moved to `docs/archive/` on 2026-11-29 (`docs/archive/README.md`); nothing there is current.
+Finished plans, reviews and migration notes were kept in `docs/archive/` until the debug tooling cleanup deleted them; they are in git history, in the commit that removed `docs/archive`.
 
 ### Keys
 
@@ -249,7 +249,7 @@ The old `TODO.md` list of keys that need new values is closed except for one ite
 - Nothing else at the moment.
 
 Secret scanning and push protection were turned on at the owner's request on 2026-11-30.
-GitHub at once reported two old Google API keys in the public git history (neither is in the current files): the Firebase web config key, and one that appears only in `docs/archive/security/SECURITY_AUDIT.md`.
+GitHub at once reported two old Google API keys in the public git history (neither is in the current files): the Firebase web config key, and one that appears only in the old `SECURITY_AUDIT.md` audit file in git history.
 The owner confirmed the same day that both had already been dealt with, and both alerts are closed as revoked.
 The history was not rewritten: the keys are dead, and a rewrite needs a force push that breaks every existing commit link.
 
