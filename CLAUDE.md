@@ -409,7 +409,7 @@ In short:
 - Optional GitHub sign-in: `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`; Turnstile on the sign-in form: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`
 - Sentry DSN, Google Analytics measurement ID and the Cloudflare Web Analytics token (`NEXT_PUBLIC_*`, set at build time by the deploy workflow)
 - Email (the magic-link sign-in; nothing else sends email): Cloudflare Email Service through the Worker's `send_email` binding `EMAIL`, from `EMAIL_FROM` (`net-trailers@n8builds.dev`, a `wrangler.jsonc` var); no API key. Every send goes through the capped email gate (`lib/email/gate.ts`)
-- Image uploads: the Cloudflare R2 bucket binding `UPLOADS` (`wrangler.jsonc`, `lib/uploads.ts`); there is no variable for them
+- Image uploads: the Cloudflare R2 bucket binding `UPLOADS` (`wrangler.jsonc`, `lib/uploads.ts`); there is no variable for them; a thread's or reply's images are deleted with the post (`lib/postUploads.ts`)
 - Limits (AI quota, email caps, sign-in limits) have defaults and can be changed with the variables in `.env.example`
 
 ### Next.js Configuration
