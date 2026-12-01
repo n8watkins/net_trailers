@@ -84,7 +84,7 @@ Off Workers (`next dev`, `next start`, tests) there is no binding, so nothing is
 Every page gets a fresh script nonce and its Content-Security-Policy from the proxy (`proxy.ts`, `lib/csp.ts`).
 Scripts run only with that nonce, plus what those scripts load themselves (`'strict-dynamic'`: YouTube's player, Google Analytics, Turnstile, lazily loaded chunks), so production allows neither `'unsafe-inline'` nor `'unsafe-eval'` for scripts.
 Next puts the nonce on its own scripts; the root layout reads it (which renders every page per request) and passes it to the analytics scripts.
-Styles keep `'unsafe-inline'` for React style attributes and MUI.
+Styles keep `'unsafe-inline'` for React style attributes.
 A new third-party script must be loaded by a nonced script or get the nonce; a new host the browser talks to goes in `connect-src` or `frame-src`.
 
 ## Turnstile on sign-in

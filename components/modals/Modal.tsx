@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useRef, useCallback, MouseEvent } from 'react'
-import MuiModal from '@mui/material/Modal'
+import ModalShell from '../common/ModalShell'
 import { useModalStore } from '../../stores/modalStore'
 import { useLoadingStore } from '../../stores/loadingStore'
 import { createErrorHandler } from '../../utils/errorHandler'
@@ -79,8 +79,8 @@ function Modal() {
     const [player, setPlayer] = useState<HTMLVideoElement | null>(null)
     const [secondsPlayed, setSecondsPlayed] = useState(0)
     const divRef = useRef<HTMLDivElement>(null)
-    // The window panel mounts in a portal a pass after the modal opens, so it is
-    // tracked in state: the focus trap starts once the panel really exists.
+    // The window panel mounts in a portal (ModalShell), so it is tracked in
+    // state: the focus trap starts once the panel really exists.
     const panelRef = useRef<HTMLDivElement | null>(null)
     const [panelMounted, setPanelMounted] = useState(false)
     const setPanel = useCallback((node: HTMLDivElement | null) => {
@@ -454,9 +454,11 @@ function Modal() {
         }
     }, [])
 
-    // Handle keyboard shortcuts for modal
+    // Handle keyboard shortcuts for modal. Escape is not one of them: ModalShell
+    // closes this window on Escape only while it is the top layer (hooks/useEscapeKey),
+    // so the list picker or the JSON viewer on top of it closes on its own first.
     useEffect(() => {
-        // Disable keyboard shortcuts on mobile/tablet devices (except ESC for accessibility)
+        // Disable keyboard shortcuts on mobile/tablet devices
         const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0
         const isSmallScreen = window.innerWidth < 1024 // lg breakpoint
 
@@ -466,21 +468,11 @@ function Modal() {
                 return
             }
 
-            // On mobile/tablet, only allow ESC key for accessibility (to close modal)
-            if ((isTouchDevice || isSmallScreen) && e.key !== 'Escape') {
+            if (isTouchDevice || isSmallScreen) {
                 return
             }
 
-            if (e.key === 'Escape') {
-                e.preventDefault()
-                if (showJsonDebug) {
-                    // Close JSON debug modal first if it's open
-                    setShowJsonDebug(false)
-                } else if (showModal) {
-                    // Close main modal if JSON debug is not open
-                    handleClose()
-                }
-            } else if (e.key === 'm' || e.key === 'M') {
+            if (e.key === 'm' || e.key === 'M') {
                 // Toggle mute when 'm' is pressed (only if trailer exists)
                 if (trailer && showModal && !showJsonDebug) {
                     e.preventDefault()
@@ -648,17 +640,11 @@ function Modal() {
     })
 
     return (
-        <MuiModal
+        <ModalShell
             open={showModal}
             onClose={handleClose}
-            disableAutoFocus
-            disableEnforceFocus
-            sx={{
-                zIndex: Z_INDEX.MODAL_STANDARD,
-                '& .MuiBackdrop-root': {
-                    backgroundColor: 'rgba(0, 0, 0, 0.9)',
-                },
-            }}
+            zIndex={Z_INDEX.MODAL_STANDARD}
+            backdropColor="rgba(0, 0, 0, 0.9)"
         >
             <div
                 className={`fixed inset-0 flex flex-col justify-center items-center ${
@@ -1007,7 +993,7 @@ function Modal() {
                     data={enhancedMovieData}
                 />
             </div>
-        </MuiModal>
+        </ModalShell>
     )
 }
 
