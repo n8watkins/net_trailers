@@ -19,6 +19,7 @@ import { withAuth } from '@/lib/auth-middleware'
 import { currentUserId } from '@/db/queries/_helpers'
 import { createThread, getLikedThreadIds, listThreads } from '@/db/queries/threads'
 import type { ForumCategory, ForumSortBy } from '@/types/forum'
+import { clampLimit, clampOffset } from '@/lib/pagination'
 
 /* -------------------------------------------------------------------------- */
 /*  GET /api/threads                                                            */
@@ -28,8 +29,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const { searchParams } = request.nextUrl
     const category = (searchParams.get('category') ?? undefined) as ForumCategory | undefined
     const sortBy = (searchParams.get('sortBy') ?? 'recent') as ForumSortBy
-    const limit = Math.min(parseInt(searchParams.get('limit') ?? '20', 10), 100)
-    const offset = Math.max(parseInt(searchParams.get('offset') ?? '0', 10), 0)
+    const limit = clampLimit(searchParams.get('limit'), 20, 100)
+    const offset = clampOffset(searchParams.get('offset'))
 
     const threadList = await listThreads({ category, sortBy, limit, offset })
 

@@ -19,10 +19,11 @@
  * bcryptjs runs entirely server-side in this route (and in db/queries/childSafety.ts).
  * The hash is never returned in any response.
  *
- * Rate limiting: wrong PINs are counted per userId in the database
- * (lib/durableLimit.ts), so the count holds across Worker isolates and deploys.
- * After 5 wrong PINs, verify, change and remove are refused until the current
- * 5-minute window ends; a correct PIN resets the count.
+ * Rate limiting: every attempt is spent per userId in the database
+ * (lib/durableLimit.ts) before the PIN is compared, so parallel guesses cannot
+ * share a stale count and the count holds across Worker isolates and deploys.
+ * After 5 attempts without a correct PIN, verify, change and remove are refused
+ * until the current 5-minute window ends; a correct PIN resets the count.
  *
  * A correct PIN on verify also records a one-time unlock: while the account
  * has a PIN, Child Safety Mode can only be turned off by the save that follows
@@ -34,7 +35,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { withAuth } from '@/lib/auth-middleware'
 import { getPINStatus, hasPIN, setPIN, verifyPIN, clearPIN } from '@/db/queries/childSafety'
 import { PIN_CONSTRAINTS } from '@/types/childSafety'
-import { countEvent, readCount, resetLimit, windowInfo } from '@/lib/durableLimit'
+import { consumeLimits, resetLimit } from '@/lib/durableLimit'
 import { recordPinUnlock } from '@/lib/childSafetyLock'
 
 /* -------------------------------------------------------------------------- */
@@ -45,20 +46,26 @@ const RATE_WINDOW = { ms: PIN_CONSTRAINTS.RATE_LIMIT_DURATION * 1_000 } // 300 s
 const MAX_ATTEMPTS = PIN_CONSTRAINTS.MAX_FAILED_ATTEMPTS
 const attemptsKey = (userId: string) => `pin-fail:${userId}`
 
-async function checkRateLimit(
-    userId: string
-): Promise<{ limited: boolean; retryAfterSeconds?: number }> {
-    const failures = await readCount(attemptsKey(userId), RATE_WINDOW)
-    if (failures < MAX_ATTEMPTS) return { limited: false }
-    const endsAt = windowInfo(RATE_WINDOW).endsAt
-    return {
-        limited: true,
-        retryAfterSeconds: Math.max(1, Math.ceil((endsAt - Date.now()) / 1_000)),
-    }
-}
-
-async function incrementRateLimit(userId: string): Promise<void> {
-    await countEvent(attemptsKey(userId), RATE_WINDOW)
+/**
+ * Spends one attempt BEFORE the PIN is compared, atomically in the database, so
+ * parallel guesses cannot all be checked against one stale count. A refused
+ * call returns the 429 response to send back; a correct PIN resets the count.
+ */
+async function spendAttempt(userId: string): Promise<NextResponse | null> {
+    const result = await consumeLimits([
+        { key: attemptsKey(userId), limit: MAX_ATTEMPTS, window: RATE_WINDOW },
+    ])
+    if (result.allowed) return null
+    const retryAfterSeconds = result.retryAfterSeconds
+    return NextResponse.json(
+        {
+            success: false,
+            error: `Too many failed attempts. Try again in ${retryAfterSeconds} seconds.`,
+            rateLimited: true,
+            retryAfterSeconds,
+        },
+        { status: 429, headers: { 'Retry-After': String(retryAfterSeconds) } }
+    )
 }
 
 async function resetRateLimit(userId: string): Promise<void> {
@@ -110,22 +117,8 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
             return NextResponse.json({ success: false, error: 'pin is required' }, { status: 400 })
         }
 
-        // Rate-limit check.
-        const rl = await checkRateLimit(userId)
-        if (rl.limited) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: `Too many failed attempts. Try again in ${rl.retryAfterSeconds} seconds.`,
-                    rateLimited: true,
-                    retryAfterSeconds: rl.retryAfterSeconds,
-                },
-                {
-                    status: 429,
-                    headers: { 'Retry-After': String(rl.retryAfterSeconds) },
-                }
-            )
-        }
+        const refused = await spendAttempt(userId)
+        if (refused) return refused
 
         try {
             const result = await verifyPIN(userId, pin)
@@ -135,7 +128,6 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
                 await recordPinUnlock(userId)
                 return NextResponse.json({ success: true })
             } else {
-                await incrementRateLimit(userId)
                 return NextResponse.json(
                     { success: false, error: result.error ?? 'Incorrect PIN' },
                     { status: 401 }
@@ -172,27 +164,12 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
             )
         }
 
-        // Verify current PIN first.
-        const rl = await checkRateLimit(userId)
-        if (rl.limited) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: `Too many failed attempts. Try again in ${rl.retryAfterSeconds} seconds.`,
-                    rateLimited: true,
-                    retryAfterSeconds: rl.retryAfterSeconds,
-                },
-                {
-                    status: 429,
-                    headers: { 'Retry-After': String(rl.retryAfterSeconds) },
-                }
-            )
-        }
+        const refused = await spendAttempt(userId)
+        if (refused) return refused
 
         try {
             const verifyResult = await verifyPIN(userId, currentPin)
             if (!verifyResult.success) {
-                await incrementRateLimit(userId)
                 return NextResponse.json(
                     { success: false, error: verifyResult.error ?? 'Current PIN is incorrect' },
                     { status: 401 }
@@ -270,28 +247,13 @@ export const DELETE = withAuth(async (request: NextRequest, userId: string) => {
         )
     }
 
-    // Rate-limit check.
-    const rl = await checkRateLimit(userId)
-    if (rl.limited) {
-        return NextResponse.json(
-            {
-                success: false,
-                error: `Too many failed attempts. Try again in ${rl.retryAfterSeconds} seconds.`,
-                rateLimited: true,
-                retryAfterSeconds: rl.retryAfterSeconds,
-            },
-            {
-                status: 429,
-                headers: { 'Retry-After': String(rl.retryAfterSeconds) },
-            }
-        )
-    }
+    const refused = await spendAttempt(userId)
+    if (refused) return refused
 
     try {
         // Verify before deleting.
         const verifyResult = await verifyPIN(userId, pin)
         if (!verifyResult.success) {
-            await incrementRateLimit(userId)
             return NextResponse.json(
                 { success: false, error: verifyResult.error ?? 'Incorrect PIN' },
                 { status: 401 }

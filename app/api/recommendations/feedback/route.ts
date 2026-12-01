@@ -30,6 +30,7 @@ import {
 } from '@/types/recommendations'
 import { recordInteraction, getRecentInteractions } from '@/db/queries/interactions'
 import type { InteractionType } from '@/types/interactions'
+import { clampLimit } from '@/lib/pagination'
 
 /* -------------------------------------------------------------------------- */
 /*  FeedbackAction → InteractionType mapping                                  */
@@ -186,9 +187,7 @@ async function handleGetFeedback(request: NextRequest, userId: string): Promise<
         const { searchParams } = new URL(request.url)
         const limitParam = searchParams.get('limit')
         const MAX_LIMIT = 500
-        const feedbackLimit = limitParam
-            ? Math.max(1, Math.min(parseInt(limitParam, 10), MAX_LIMIT))
-            : 100
+        const feedbackLimit = clampLimit(limitParam, 100, MAX_LIMIT)
 
         const thirtyDaysAgo =
             Date.now() - FEEDBACK_CONSTRAINTS.RECENT_WINDOW_DAYS * 24 * 60 * 60 * 1000
