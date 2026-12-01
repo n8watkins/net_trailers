@@ -74,7 +74,6 @@ export default defineConfig({
             // Placeholder: TMDB answers from fixtures (unless E2E_TMDB_RECORD=1).
             TMDB_API_KEY: process.env.TMDB_API_KEY || 'fixture',
             E2E_TMDB_RECORD: process.env.E2E_TMDB_RECORD || '',
-            NEXT_PUBLIC_SENTRY_DSN: '',
             // NEXT_PUBLIC_GA_MEASUREMENT_ID is inlined at build time, so it is
             // set on the build, not here: CI builds with the made-up
             // G-E2ETEST000 (.github/workflows/ci.yml) so e2e/consent.spec.ts

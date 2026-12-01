@@ -162,12 +162,6 @@ export default function PrivacyPage() {
                                 video plays.
                             </li>
                             <li>
-                                <strong>Sentry</strong> receives error reports: what went wrong, on
-                                which page, and the browser and device type. The browser reporter
-                                does not record sessions, and email and IP addresses are removed
-                                from reports.
-                            </li>
-                            <li>
                                 <strong>Google Analytics</strong> receives page views and how the
                                 site is used, under the consent rules in section 5. Advertising
                                 features are always off.

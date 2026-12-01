@@ -47,7 +47,6 @@ export function buildContentSecurityPolicy({ nonce, dev = false }: CspOptions): 
             'https://*.google-analytics.com',
             'https://*.analytics.google.com',
             'https://*.googletagmanager.com',
-            'https://*.sentry.io',
             'https://cloudflareinsights.com',
             'https://www.youtube.com',
             ...(dev ? ['ws:'] : []),
