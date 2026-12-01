@@ -481,41 +481,6 @@ export const userActivity = sqliteTable(
     ]
 )
 
-export const userBadges = sqliteTable(
-    'user_badges',
-    {
-        id: text('id').primaryKey().$defaultFn(uuid),
-        userId: text('userId')
-            .notNull()
-            .references(() => users.id, { onDelete: 'cascade' }),
-        name: text('name').notNull(),
-        description: text('description'),
-        icon: text('icon'),
-        color: text('color'),
-        unlockedAt: integer('unlockedAt').notNull(),
-    },
-    (t) => [index('user_badges_user_idx').on(t.userId)]
-)
-
-export const userFollows = sqliteTable(
-    'user_follows',
-    {
-        id: text('id').primaryKey().$defaultFn(uuid),
-        followerId: text('followerId')
-            .notNull()
-            .references(() => users.id, { onDelete: 'cascade' }),
-        followingId: text('followingId')
-            .notNull()
-            .references(() => users.id, { onDelete: 'cascade' }),
-        createdAt: integer('createdAt').notNull(),
-    },
-    (t) => [
-        index('user_follows_follower_idx').on(t.followerId),
-        index('user_follows_following_idx').on(t.followingId),
-        index('user_follows_pair_idx').on(t.followerId, t.followingId),
-    ]
-)
-
 export const contentReports = sqliteTable(
     'content_reports',
     {
