@@ -94,7 +94,8 @@ Owner decisions on 2026-11-30, and what was done:
    Migration `0006_drop_admin_email` (#137) drops `admin_emails`, the composer's send history, in the same way.
    The repo does not show whether production tracks drizzle's migration table (earlier migrations were applied by hand), so the owner was given a `turso db shell net-trailers` command that drops the three tables (`user_badges`, `user_follows`, `admin_emails`), not `npm run db:migrate`.
    When he ran it on 2026-11-30 it stopped with "no such table: user_badges", so production never had that table and the other two statements did not run.
-   He was given the same command with `IF EXISTS` on each statement; until he confirms it ran, assume `user_follows` and `admin_emails` may still be there.
+   He was given the same command with `IF EXISTS` on each statement and said on 2026-11-30 that he ran it, so the three tables are gone from production.
+   An agent has not looked at the production database to confirm it.
 4. **Privacy page**: the owner said to update it as the agent saw fit.
    It no longer lists follows, says the sign-in link is the only email the site sends, and says what a public profile shows (#134, #137).
 5. **Reporting works end to end** (#138), after he said: "wire up the report button with admin actions".
@@ -207,7 +208,7 @@ The owner gave standing permission on 2026-11-29 to delete old branches (merged,
 v1.9.0 is the published release and holds everything above; nothing is in progress.
 The portfolio session (`n8builds-bf`) was told about v1.8.0 on 2026-11-30 and owns how NetTrailers is written up there.
 
-1. Owner: remove the leftover `user_follows` and `admin_emails` tables in production with `turso db shell net-trailers`, using `IF EXISTS` on each statement (`user_badges` was never there).
-   Every decision from the audit is made and built.
-2. Agent, when the 3-day hold has passed: the `cross-spawn` update, if Dependabot has not already made it.
-3. Optional for the owner: a look at the signed-in pages on his own phone; the collection creator, list picker and row editor dialogs (#129) are still covered by unit tests only.
+Every decision from the audit is made and built, and the owner has no steps left.
+
+1. Dependabot opened the `cross-spawn` update itself (#144) and a group of minor updates (#139); `auto-merge.yml` merges them, so only look if one sits with failing checks.
+2. Optional for the owner: a look at the signed-in pages on his own phone; the collection creator, list picker and row editor dialogs (#129) are still covered by unit tests only.
