@@ -60,6 +60,7 @@ Secrets are set with `npx wrangler secret put <NAME>` (it reads the value from s
 | `GEMINI_API_KEY`                         | smart search and the other AI features                                                   |
 | `CRON_SECRET`                            | the Cron Triggers                                                                        |
 | `TURNSTILE_SECRET_KEY`                   | the Turnstile check on the email sign-in form (`lib/turnstile.ts`)                       |
+| `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`   | GitHub sign-in (optional; set on the live site, "Sign-in and admin" below)               |
 
 Build-time values (inlined into the pages, all public) are set in the deploy workflow: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_SENTRY_DSN`, and `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` from a repository variable.
 For a deploy by hand, export the same values in the shell first.

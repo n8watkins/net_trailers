@@ -96,7 +96,7 @@ The app handles both movies and TV shows through a unified type system:
 
 ### API Architecture
 
-- **About 100 API route handlers** under `app/api/` (`/api/movies/*`, `/api/search`, `/api/gemini/*`, etc.); the TMDB ones proxy TMDB API calls
+- **About 85 API route handlers** under `app/api/` (`/api/movies/*`, `/api/search`, `/api/gemini/*`, etc.); the TMDB ones proxy TMDB API calls
 - **TMDB integration** via query parameter authentication (`?api_key=...`) - TMDB API v3 requirement
 - **Gemini AI integration** through `lib/geminiRouter.ts` (3.5 Flash-Lite, 3.1 Flash-Lite as the backup) with a daily quota (`lib/aiQuota.ts`); see `docs/gemini-api-usage.md`
 - **Comprehensive error handling** via `utils/errorHandler.ts` with user-friendly messages
@@ -376,9 +376,9 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
 - **In-app notifications** with bell icon in header
 - **Polling** (`subscribeToNotifications` polls `/api/notifications` every 2 minutes, backing off to 10, paused while the tab is hidden) for updates
 - **Notification types**:
-    - Trending updates (the weekly trending digest)
-    - System announcements
-    - Collection shares
+    - Collection updates (new titles found by the weekly collection cache refresh; gated by `wantsCollectionUpdates` in `lib/jobs/collectionCache.ts`)
+    - Trending updates (the weekly trending digest, opt-in)
+    - `new_release` and `system` exist as types and can be shown, but nothing creates them
     - Ranking comments and likes (`ranking_comment`, `ranking_like`)
     - Forum replies and likes (`forum_reply`, `forum_like`)
 - **Social notifications** (`lib/socialNotifications.ts`):
@@ -391,7 +391,7 @@ Each unified genre has a `childSafe` flag. When child safety mode is enabled, on
 - **In-app only**: the site sends no notification emails; the only email it sends is the sign-in link, when someone asks for one
 - **Features**:
     - Mark as read (individual or bulk)
-    - Auto-dismiss after 30 days
+    - Old ones are pruned when the account next gets a notification (`pruneOldNotifications` in `db/queries/notifications.ts`): older than 60 days, and beyond the newest 100; the `expiresAt` saved with a notification is not enforced
     - Click actions (navigate to content/collection)
     - Unread badge count
 
@@ -415,7 +415,7 @@ In short:
 ### Next.js Configuration
 
 - **Image optimization** configured for TMDB image domains
-- **Sentry integration** for error monitoring (errors and a small sample of traces, no Session Replay)
+- **Sentry integration** for error monitoring (errors, every server trace and a tenth of browser traces, no Session Replay)
 - **Security headers**: X-Frame-Options, CSP, HSTS, etc.
 - **Performance optimizations** with package import optimization (disabled for @heroicons/react due to runtime errors)
 
@@ -622,7 +622,7 @@ export async function myAction() {
 ## Key Metrics
 
 Counts go stale, so count from the code when you need one (for example `find app/api -name route.ts`).
-Roughly: about 100 API route handlers, 19 Zustand stores, over 200 component files and about 1,700 commits.
+Roughly: about 85 API route handlers, 19 Zustand stores, over 200 component files and about 1,700 commits.
 
 <!-- release-kit -->
 

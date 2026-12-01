@@ -11,12 +11,7 @@
 
 // Forum Categories
 export type ForumCategory =
-    | 'general'
-    | 'movies'
-    | 'tv-shows'
-    | 'recommendations'
-    | 'rankings'
-    | 'announcements'
+    'general' | 'movies' | 'tv-shows' | 'recommendations' | 'rankings' | 'announcements'
 
 export interface CategoryInfo {
     id: ForumCategory
@@ -152,75 +147,6 @@ export interface PollOptionSummary {
     percentage?: number
 }
 
-// User Activity for Enhanced Profiles
-export interface UserActivity {
-    id: string
-    userId: string
-    type: ActivityType
-    timestamp: number
-    // Reference to the activity item
-    referenceId: string
-    referenceType: 'thread' | 'reply' | 'poll' | 'ranking' | 'comment'
-    // Preview data for display
-    preview: {
-        title: string
-        content?: string
-        imageUrl?: string
-    }
-}
-
-export type ActivityType =
-    | 'created_thread'
-    | 'replied_to_thread'
-    | 'created_poll'
-    | 'voted_on_poll'
-    | 'created_ranking'
-    | 'commented_on_ranking'
-    | 'liked_thread'
-    | 'liked_reply'
-
-// User Badge System
-export interface UserBadge {
-    id: string
-    name: string
-    description: string
-    icon: string
-    color: string
-    unlockedAt: number
-}
-
-export type BadgeType =
-    | 'first_post'
-    | 'first_ranking'
-    | 'contributor'
-    | 'popular_creator'
-    | 'discussion_starter'
-    | 'helpful'
-    | 'early_adopter'
-
-// User Following
-export interface UserFollow {
-    id: string
-    followerId: string
-    followingId: string
-    createdAt: number
-}
-
-// Enhanced User Profile Stats
-export interface UserStats {
-    userId: string
-    threadsCreated: number
-    repliesPosted: number
-    pollsCreated: number
-    rankingsCreated: number
-    totalLikesReceived: number
-    followersCount: number
-    followingCount: number
-    badges: BadgeType[]
-    joinedAt: number
-    lastActive: number
-}
-
 // Thread Like
 export interface ThreadLike {
     id: string
@@ -250,12 +176,7 @@ export interface ForumFilters {
 
 // Report/Flag Content
 export type ReportReason =
-    | 'spam'
-    | 'harassment'
-    | 'inappropriate'
-    | 'misinformation'
-    | 'off-topic'
-    | 'other'
+    'spam' | 'harassment' | 'inappropriate' | 'misinformation' | 'off-topic' | 'other'
 
 export type ReportContentType = 'thread' | 'reply' | 'poll'
 

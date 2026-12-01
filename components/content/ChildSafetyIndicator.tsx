@@ -11,11 +11,7 @@ import { useModalStore } from '../../stores/modalStore'
  * - For authenticated users: Indicates Child Safety Mode is active
  * - For guests: Clicking shows auth modal to sign up for this feature
  *
- * FUTURE FEATURE TODO:
- * - Add PIN protection to prevent children from disabling Child Safety Mode
- * - Implement PIN creation/change functionality in settings
- * - Store PIN securely (hashed) in user preferences
- * - Require PIN to turn off Child Safety Mode or change settings
+ * The PIN that locks the mode is in app/api/child-safety/pin and lib/childSafetyLock.ts.
  */
 export function ChildSafetyIndicator() {
     const { isEnabled, isLoading } = useChildSafety()

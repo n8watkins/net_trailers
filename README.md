@@ -197,13 +197,11 @@ Live at **https://net-trailers.n8builds.dev**.
 - **Notification Types**
     - Collection updates (new titles found by the weekly refresh)
     - Trending updates (the weekly trending digest)
-    - System announcements
-    - Collection shares
     - Ranking comments and likes, and forum replies and likes, created in the app when it happens
 
 - **Features**
     - Mark as read (individual or bulk)
-    - Auto-dismiss after 30 days
+    - Old ones are removed: each account keeps its newest 100, and those older than 60 days go the next time it gets a notification
     - Click actions (navigate to content/collection)
     - In-app only: the site sends no notification emails
 
@@ -261,7 +259,7 @@ Live at **https://net-trailers.n8builds.dev**.
     - **Focused Zustand stores** (one per concern, in `stores/`), with `createUserStore.ts` as the shared factory for the signed-in and guest user stores
     - Next.js 16 with React 19 and App Router patterns
     - Turso (libSQL/SQLite) via Drizzle ORM, accessed server-side through API routes
-    - About 100 API route handlers under `app/api/`, organized by feature
+    - About 85 API route handlers under `app/api/`, organized by feature
     - Sentry error monitoring (client & server-side)
     - Google Analytics 4 integration behind a consent banner
     - Cloudflare Web Analytics for page views and Core Web Vitals
@@ -556,13 +554,13 @@ The tables are listed in `db/schema.ts`: the Auth.js adapter tables, user prefer
 
 - Nested arrays/objects (`Content[]`, `rankedItems`, poll `options`, `advancedFilters`)
   are stored as JSON text columns; timestamps are epoch-ms integers.
-- Interactions are retained ~90 days; notifications auto-dismiss after 30 days.
+- Interactions and signed-in page views are retained about 90 days; notifications older than 60 days are removed when the account next gets one.
 - Migrations are managed with drizzle-kit (`npm run db:generate` →
   `npm run db:migrate`); inspect the database with `npm run db:studio`.
 
 ### API Architecture
 
-- **About 100 API routes** organized by feature
+- **About 85 API routes** organized by feature
 - **Internal routes** proxy TMDB API calls (API key hidden server-side)
 - **TMDB API v3**: Uses query parameter authentication (`?api_key=...`)
 - **Error handling** via `utils/errorHandler.ts` with user-friendly messages

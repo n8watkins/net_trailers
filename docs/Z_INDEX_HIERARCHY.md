@@ -33,7 +33,7 @@ Elements within content cards and interactive areas.
 | Constant             | Value | Components                                    |
 | -------------------- | ----- | --------------------------------------------- |
 | `CONTENT_DECORATION` | 10    | SmartInput shimmer effects, input decorations |
-| `CONTENT_BADGE`      | 20    | ContentCard badges (rating, new release)      |
+| `CONTENT_BADGE`      | 20    | (no component uses it today)                  |
 | `CONTENT_OVERLAY`    | 30    | Text overlays, action buttons on cards        |
 | `CONTENT_HOVER`      | 40    | ContentCard hover elevation                   |
 

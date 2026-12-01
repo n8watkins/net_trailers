@@ -9,10 +9,10 @@
  * Notification types
  */
 export type NotificationType =
-    | 'collection_update' // New content added to followed collection
-    | 'new_release' // Movie/show from watchlist released
-    | 'trending_update' // New content entered trending
-    | 'system' // App updates, announcements
+    | 'collection_update' // New titles found for one of the user's own collections (weekly job)
+    | 'new_release' // Nothing creates this today
+    | 'trending_update' // The weekly trending digest
+    | 'system' // Nothing creates this today
     | 'ranking_comment' // Comment on user's ranking
     | 'ranking_like' // Like on user's ranking
     | 'forum_reply' // Reply to user's thread or reply
@@ -169,8 +169,7 @@ export interface NotificationStats {
  *
  * Notifications are in-app only: the site sends no notification emails, so
  * there is no email switch. Older saved preferences may still carry `email`
- * and `emailDigest`; nothing reads them for notifications (admin emails still
- * read `email`, see lib/admin/recipients.ts).
+ * and `emailDigest`; nothing reads them.
  */
 export interface NotificationPreferences {
     /** Enable in-app notifications (the master switch) */
