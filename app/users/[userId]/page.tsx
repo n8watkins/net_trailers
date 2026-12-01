@@ -98,7 +98,7 @@ export default function UserProfilePage() {
     if (error || !profileData) {
         return (
             <SubPageLayout
-                title="User Not Found"
+                title="Profile not available"
                 icon={<UserIcon className="w-8 h-8" />}
                 iconColor="text-blue-400"
             >
@@ -106,8 +106,9 @@ export default function UserProfilePage() {
                     <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-zinc-800 flex items-center justify-center">
                         <UserIcon className="w-10 h-10 text-gray-600" />
                     </div>
-                    <h2 className="text-2xl font-bold text-white mb-2">User Not Found</h2>
-                    <p className="text-gray-400">{error || 'This user does not exist.'}</p>
+                    <h2 className="text-2xl font-bold text-white mb-2">Profile not available</h2>
+                    {/* A private profile and a missing one get the same answer, on purpose. */}
+                    <p className="text-gray-400">This profile is private or does not exist.</p>
                 </div>
             </SubPageLayout>
         )
