@@ -746,9 +746,6 @@
         #0a0a0a 100%
     );
 }
-.MuiTooltip-tooltipPlacementTop {
-    margin-bottom: 30px;
-}
 
 /* Move Sentry feedback button to bottom-left using CSS custom properties */
 #sentry-feedback {
