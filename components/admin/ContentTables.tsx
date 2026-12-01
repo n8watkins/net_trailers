@@ -81,7 +81,8 @@ function ReportActions({ report }: { report: ReportRow }) {
     const noun = report.contentType === 'thread' ? 'thread and all its replies' : report.contentType
     return (
         <div className="flex flex-col items-start gap-1.5">
-            <div className="flex flex-wrap gap-2">
+            {/* Stacked on a phone, where the column is too narrow for both side by side */}
+            <div className="flex flex-col gap-2 whitespace-nowrap sm:flex-row sm:flex-wrap">
                 <button
                     type="button"
                     onClick={() => run('dismiss')}
@@ -268,6 +269,10 @@ export function ContentTables({
                                     )}
                                     <p className="text-[13px] text-gray-500">
                                         Reported by {r.reporterName ?? 'a user'}
+                                        <span className="sm:hidden">
+                                            {' '}
+                                            · {formatDate(r.createdAt)}
+                                        </span>
                                     </p>
                                 </div>
                             ),
@@ -275,6 +280,7 @@ export function ContentTables({
                         {
                             key: 'when',
                             header: 'When',
+                            hideOnPhone: true,
                             className: 'whitespace-nowrap',
                             cell: (r) => formatDate(r.createdAt),
                         },
