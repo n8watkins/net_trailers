@@ -165,6 +165,8 @@ export async function removeReportedContent(
     const { contentType, contentId } = report
     let contentGone = false
     let removedImages: PostImage[] = []
+    // Reports the delete itself closed (db/queries/reportClosing.ts), reviewed by this admin.
+    const closedByDelete = new Set<string>()
     // [type, ids] groups whose pending reports are closed along with this one.
     const closeTargets: Array<[string, string[]]> = [[contentType, [contentId]]]
 
@@ -177,14 +179,17 @@ export async function removeReportedContent(
         const deleted = await deleteThread(contentId, adminId, true)
         contentGone = !deleted
         removedImages = deleted?.images ?? []
+        for (const id of deleted?.closedReportIds ?? []) closedByDelete.add(id)
     } else if (contentType === 'reply') {
         const deleted = await deleteReply(contentId, adminId, true)
         contentGone = !deleted
         removedImages = deleted?.images ?? []
+        for (const id of deleted?.closedReportIds ?? []) closedByDelete.add(id)
     } else if (contentType === 'poll') {
         if (await getPollById(contentId)) {
             try {
-                await deletePoll(contentId, adminId)
+                const deleted = await deletePoll(contentId, adminId)
+                for (const id of deleted.closedReportIds) closedByDelete.add(id)
             } catch (error) {
                 // Its owner may delete it between the check and here: that is content gone.
                 if (await getPollById(contentId)) throw error
@@ -198,8 +203,9 @@ export async function removeReportedContent(
     }
 
     const reviewedAt = Date.now()
-    let closed = 0
-    let closedThisReport = false
+    // What the delete did not close (an item already gone) is closed here.
+    let closed = closedByDelete.size
+    let closedThisReport = closedByDelete.has(reportId)
     for (const [type, ids] of closeTargets) {
         for (let i = 0; i < ids.length; i += 50) {
             const rows = await db

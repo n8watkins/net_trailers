@@ -8,6 +8,7 @@
 import { eq, inArray } from 'drizzle-orm'
 
 import { db } from '@/db'
+import { closeReportsOnDeletedContent } from '@/db/queries/reportClosing'
 import {
     accounts,
     childSafetyPins,
@@ -105,6 +106,13 @@ export async function deleteUserAccount(userId: string): Promise<void> {
         const ownPollIds = (
             await tx.select({ id: polls.id }).from(polls).where(eq(polls.userId, userId))
         ).map((r) => r.id)
+
+        // Open reports on everything about to go: the content is gone, so they close as `removed`.
+        await closeReportsOnDeletedContent(tx, [
+            ['thread', ownThreadIds],
+            ['reply', allReplyIds],
+            ['poll', ownPollIds],
+        ])
 
         if (ownPollIds.length) {
             await tx.delete(pollVotes).where(inArray(pollVotes.pollId, ownPollIds))
