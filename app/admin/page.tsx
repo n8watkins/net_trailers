@@ -1,7 +1,8 @@
 import Link from '@/components/common/Link'
 import { desc, isNotNull } from 'drizzle-orm'
-import { ArrowRight, CircleAlert, CircleCheck, CircleDashed, LoaderCircle } from 'lucide-react'
+import { ArrowRightIcon, CheckCircleIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline'
 
+import { DashedCircleIcon, SpinnerIcon } from '@/components/common/icons'
 import { AdminPageHeader } from '@/components/admin/shell/AdminPageHeader'
 import { CARD } from '@/components/admin/shell/ui'
 import { db } from '@/db'
@@ -38,7 +39,7 @@ function Tile({
         >
             <span className="flex items-center justify-between gap-2 text-[13px] text-gray-400">
                 {label}
-                <ArrowRight
+                <ArrowRightIcon
                     aria-hidden
                     className="size-3.5 text-gray-600 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-300"
                 />
@@ -75,12 +76,12 @@ function Tile({
 }
 
 const JOB_ICON = {
-    ok: <CircleCheck aria-label="Succeeded" className="size-4 shrink-0 text-emerald-400" />,
-    failed: <CircleAlert aria-label="Failed" className="size-4 shrink-0 text-red-400" />,
+    ok: <CheckCircleIcon aria-label="Succeeded" className="size-4 shrink-0 text-emerald-400" />,
+    failed: <ExclamationCircleIcon aria-label="Failed" className="size-4 shrink-0 text-red-400" />,
     running: (
-        <LoaderCircle aria-label="Running" className="size-4 shrink-0 animate-spin text-sky-400" />
+        <SpinnerIcon aria-label="Running" className="size-4 shrink-0 animate-spin text-sky-400" />
     ),
-    never: <CircleDashed aria-label="Never run" className="size-4 shrink-0 text-gray-500" />,
+    never: <DashedCircleIcon aria-label="Never run" className="size-4 shrink-0 text-gray-500" />,
 } as const
 
 function PanelHead({ title, href, link }: { title: string; href: string; link: string }) {
@@ -227,7 +228,10 @@ export default async function AdminOverview() {
                     <PanelHead title="Needs attention" href="/admin/jobs" link="Jobs" />
                     {alerts.length === 0 ? (
                         <p className="flex min-h-10 items-center gap-2 text-sm text-gray-400">
-                            <CircleCheck aria-hidden className="size-4 shrink-0 text-emerald-400" />
+                            <CheckCircleIcon
+                                aria-hidden
+                                className="size-4 shrink-0 text-emerald-400"
+                            />
                             Nothing right now: every job's last run passed and email is under its
                             caps.
                         </p>
@@ -239,7 +243,7 @@ export default async function AdminOverview() {
                                         href={a.href}
                                         className="flex min-h-10 items-center gap-2 text-sm text-gray-200 hover:text-white"
                                     >
-                                        <CircleAlert
+                                        <ExclamationCircleIcon
                                             aria-hidden
                                             className={`size-4 shrink-0 ${a.tone === 'bad' ? 'text-red-400' : 'text-amber-300'}`}
                                         />

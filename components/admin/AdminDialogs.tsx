@@ -2,7 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { signOut } from 'next-auth/react'
-import { ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react'
+import {
+    ExclamationTriangleIcon,
+    ShieldCheckIcon,
+    ShieldExclamationIcon,
+} from '@heroicons/react/24/outline'
 
 import { BUTTON } from './shell/ui'
 
@@ -125,12 +129,12 @@ function Backdrop({
 function FreshNote({ minutes }: { minutes: number }) {
     return minutes > 0 ? (
         <p className="mb-5 flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-[13px] text-emerald-200">
-            <ShieldCheck aria-hidden className="size-4 shrink-0" />
+            <ShieldCheckIcon aria-hidden className="size-4 shrink-0" />
             Fresh sign-in: {minutes} more minute{minutes === 1 ? '' : 's'} to act.
         </p>
     ) : (
         <p className="mb-5 flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-[13px] text-amber-200">
-            <ShieldAlert aria-hidden className="size-4 shrink-0" />
+            <ShieldExclamationIcon aria-hidden className="size-4 shrink-0" />
             This needs a sign-in from the last 15 minutes. Sign in again first.
         </p>
     )
@@ -180,7 +184,9 @@ export function ConfirmDialog({
                         disabled={busy}
                         className={danger ? BUTTON.danger : BUTTON.primary}
                     >
-                        {danger && <TriangleAlert aria-hidden className="size-4 shrink-0" />}
+                        {danger && (
+                            <ExclamationTriangleIcon aria-hidden className="size-4 shrink-0" />
+                        )}
                         {busy ? 'Working...' : confirmLabel}
                     </button>
                 ) : (

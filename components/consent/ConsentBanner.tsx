@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type TransitionEvent } from 'react'
 import Link from '@/components/common/Link'
-import { Check, Cookie } from 'lucide-react'
+import { CheckIcon } from '@heroicons/react/24/outline'
+import { CookieIcon } from '@/components/common/icons'
 import { getConsent, type ConsentChoice } from '@/lib/consent'
 
 /**
@@ -145,7 +146,7 @@ export default function ConsentBanner({
                     id={titleId}
                     className="flex items-center gap-2 text-[1.05rem] font-bold text-white"
                 >
-                    <Cookie aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-400" />
+                    <CookieIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-brand-400" />
                     Cookies
                 </h2>
                 <p id={bodyId} className="mt-1.5 text-[0.92rem] leading-relaxed text-gray-300">
@@ -179,7 +180,7 @@ export default function ConsentBanner({
                     className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-500 px-7 text-base font-bold text-white shadow-lg shadow-black/50 transition-colors hover:bg-brand-600 sm:flex-none ${focusRing}`}
                     onClick={() => close('granted')}
                 >
-                    <Check aria-hidden="true" className="h-5 w-5" />
+                    <CheckIcon aria-hidden="true" className="h-5 w-5" />
                     Accept
                 </button>
             </div>

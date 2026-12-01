@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 
 import { Empty, Loading, cx } from './ui'
 
@@ -79,7 +79,7 @@ export function DataTable<T>({
                     {search && (
                         <label className="relative min-w-0 flex-1 basis-56">
                             <span className="sr-only">{search.placeholder}</span>
-                            <Search
+                            <MagnifyingGlassIcon
                                 aria-hidden
                                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-500"
                             />
@@ -190,7 +190,7 @@ export function DataTable<T>({
                                 aria-label="Previous page"
                                 className="grid size-8 place-items-center rounded-lg hover:bg-white/5 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-brand-400"
                             >
-                                <ChevronLeft aria-hidden className="size-4" />
+                                <ChevronLeftIcon aria-hidden className="size-4" />
                             </button>
                             <span className="tabular-nums">
                                 Page {current + 1} of {pages}
@@ -202,7 +202,7 @@ export function DataTable<T>({
                                 aria-label="Next page"
                                 className="grid size-8 place-items-center rounded-lg hover:bg-white/5 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-brand-400"
                             >
-                                <ChevronRight aria-hidden className="size-4" />
+                                <ChevronRightIcon aria-hidden className="size-4" />
                             </button>
                         </div>
                     )}

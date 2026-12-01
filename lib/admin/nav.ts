@@ -3,15 +3,15 @@
  * route, so the sidebar, the tab bar and a pasted link all land on the same page.
  */
 
+import type { ComponentType, SVGProps } from 'react'
 import {
-    Activity,
-    Clapperboard,
-    LayoutDashboard,
-    type LucideIcon,
-    Server,
-    Timer,
-    Users,
-} from 'lucide-react'
+    ChartBarIcon,
+    ClockIcon,
+    FilmIcon,
+    ServerIcon,
+    Squares2X2Icon,
+    UsersIcon,
+} from '@heroicons/react/24/outline'
 
 export type AdminTab = { href: string; label: string }
 
@@ -19,18 +19,18 @@ export type AdminSection = {
     id: string
     href: string
     label: string
-    icon: LucideIcon
+    icon: ComponentType<SVGProps<SVGSVGElement>>
     tabs?: AdminTab[]
 }
 
 export const ADMIN_SECTIONS: AdminSection[] = [
-    { id: 'overview', href: '/admin', label: 'Overview', icon: LayoutDashboard },
-    { id: 'users', href: '/admin/users', label: 'Users', icon: Users },
+    { id: 'overview', href: '/admin', label: 'Overview', icon: Squares2X2Icon },
+    { id: 'users', href: '/admin/users', label: 'Users', icon: UsersIcon },
     {
         id: 'activity',
         href: '/admin/activity',
         label: 'Activity',
-        icon: Activity,
+        icon: ChartBarIcon,
         tabs: [
             { href: '/admin/activity', label: 'Logins' },
             { href: '/admin/activity/views', label: 'Page views' },
@@ -41,14 +41,14 @@ export const ADMIN_SECTIONS: AdminSection[] = [
         id: 'content',
         href: '/admin/content',
         label: 'Content and Rankings',
-        icon: Clapperboard,
+        icon: FilmIcon,
     },
-    { id: 'jobs', href: '/admin/jobs', label: 'Jobs', icon: Timer },
+    { id: 'jobs', href: '/admin/jobs', label: 'Jobs', icon: ClockIcon },
     {
         id: 'system',
         href: '/admin/system',
         label: 'System',
-        icon: Server,
+        icon: ServerIcon,
         tabs: [
             { href: '/admin/system', label: 'Audit log' },
             { href: '/admin/system/email', label: 'Email' },

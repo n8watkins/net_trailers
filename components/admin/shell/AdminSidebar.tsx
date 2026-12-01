@@ -4,7 +4,14 @@ import Link from '@/components/common/Link'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronsLeft, ChevronsRight, Home, Menu, X } from 'lucide-react'
+import {
+    ArrowUpRightIcon,
+    Bars3Icon,
+    ChevronDoubleLeftIcon,
+    ChevronDoubleRightIcon,
+    HomeIcon,
+    XMarkIcon,
+} from '@heroicons/react/24/outline'
 
 import { ADMIN_SECTIONS, isTabActive, sectionFor } from '@/lib/admin/nav'
 
@@ -80,7 +87,7 @@ function Footer({ email, collapsed }: { email: string | null; collapsed: boolean
                 className={`${link} ${collapsed ? 'justify-center px-0' : ''}`}
                 title="Back to NetTrailers"
             >
-                <Home aria-hidden className="size-4 shrink-0" />
+                <HomeIcon aria-hidden className="size-4 shrink-0" />
                 <span className={collapsed ? 'sr-only' : ''}>Back to the site</span>
             </Link>
             <a
@@ -100,7 +107,9 @@ function Footer({ email, collapsed }: { email: string | null; collapsed: boolean
                     className="shrink-0 rounded-[3px]"
                 />
                 <span className={collapsed ? 'sr-only' : ''}>All apps</span>
-                {!collapsed && <ArrowUpRight aria-hidden className="ml-auto size-3.5 shrink-0" />}
+                {!collapsed && (
+                    <ArrowUpRightIcon aria-hidden className="ml-auto size-3.5 shrink-0" />
+                )}
             </a>
             {email && !collapsed && (
                 <p className="truncate px-3 pt-1 text-xs text-gray-500" title={email}>
@@ -186,7 +195,7 @@ export function AdminSidebar({ email }: { email: string | null }) {
                     aria-controls="admin-drawer"
                     className="-ml-2 grid size-10 place-items-center rounded-lg text-gray-200 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-brand-400"
                 >
-                    <Menu aria-hidden className="size-5" />
+                    <Bars3Icon aria-hidden className="size-5" />
                 </button>
                 <span className="truncate text-sm font-semibold text-white">
                     <span className="text-brand-400">Admin</span> · {current.label}
@@ -217,7 +226,7 @@ export function AdminSidebar({ email }: { email: string | null }) {
                                 aria-label="Close the admin menu"
                                 className="grid size-10 place-items-center rounded-lg text-gray-300 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-brand-400"
                             >
-                                <X aria-hidden className="size-5" />
+                                <XMarkIcon aria-hidden className="size-5" />
                             </button>
                         </div>
                         <nav aria-label="Admin" className="flex-1">
@@ -250,9 +259,9 @@ export function AdminSidebar({ email }: { email: string | null }) {
                         className="grid size-9 place-items-center rounded-lg text-gray-400 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-brand-400"
                     >
                         {collapsed ? (
-                            <ChevronsRight aria-hidden className="size-4" />
+                            <ChevronDoubleRightIcon aria-hidden className="size-4" />
                         ) : (
-                            <ChevronsLeft aria-hidden className="size-4" />
+                            <ChevronDoubleLeftIcon aria-hidden className="size-4" />
                         )}
                     </button>
                 </div>

@@ -49,7 +49,6 @@
         "browser-image-compression": "^2.0.2",
         "date-fns": "^4.1.0",
         "drizzle-orm": "^0.45.2",
-        "lucide-react": "^1.82.0",
         "nanoid": "^6.0.2",
         "next": "^16.4.6",
         "next-auth": "^5.0.0-beta.32",

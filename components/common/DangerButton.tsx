@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { AlertTriangle, Trash2 } from 'lucide-react'
+import { ExclamationTriangleIcon, TrashIcon } from '@heroicons/react/24/outline'
 
 /**
  * The one look for a destructive action.
@@ -25,7 +25,7 @@ export default function DangerButton({
     type = 'button',
     ...props
 }: DangerButtonProps) {
-    const Icon = icon === 'trash' ? Trash2 : AlertTriangle
+    const Icon = icon === 'trash' ? TrashIcon : ExclamationTriangleIcon
     return (
         <button type={type} className={`${DANGER_BUTTON_CLASS} ${className}`.trim()} {...props}>
             <Icon aria-hidden className="size-4 shrink-0" />

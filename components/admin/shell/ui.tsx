@@ -1,4 +1,5 @@
-import { Inbox, LoaderCircle } from 'lucide-react'
+import { InboxIcon } from '@heroicons/react/24/outline'
+import { SpinnerIcon } from '@/components/common/icons'
 import { DANGER_BUTTON_CLASS } from '@/components/common/DangerButton'
 
 /** The shared pieces every admin page is built from (server- and client-safe). */
@@ -39,7 +40,7 @@ export function Loading({ label = 'Loading' }: { label?: string }) {
             role="status"
             className="flex items-center justify-center gap-2 py-10 text-sm text-gray-400"
         >
-            <LoaderCircle aria-hidden className="size-4 animate-spin text-brand-400" />
+            <SpinnerIcon aria-hidden className="size-4 animate-spin text-brand-400" />
             {label}
         </div>
     )
@@ -48,7 +49,7 @@ export function Loading({ label = 'Loading' }: { label?: string }) {
 export function Empty({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-sm text-gray-400">
-            <Inbox aria-hidden className="size-6 text-gray-600" />
+            <InboxIcon aria-hidden className="size-6 text-gray-600" />
             {children}
         </div>
     )
