@@ -30,7 +30,8 @@ Where to read more:
   `Security scan` runs the OSV and secret checks.
 - Every push to `main` deploys to production (`deploy.yml`), then checks the deployment.
 - Dependabot opens grouped update pull requests.
-  `auto-merge.yml` merges patch updates once checks pass and minor updates after they have been open 3 days.
+  `auto-merge.yml` merges a patch update once its pull request has been open 7 days and a minor update after 14 days, with checks passing (`.release.json` `autoMerge`, the owner's choice on 2026-12-01; the kit's defaults are 0 and 3).
+  The wait applies to Dependabot's security updates too; merge one by hand to skip it.
   A pull request that updates `wrangler` is never merged by it: it gets the label "needs-review: held dependency" and waits for a person.
   A `wrangler` update also makes `worker/runtime.d.ts` stale, which fails the Cloudflare types check: run `npm ci` and `npm run cf-typegen` on the Dependabot branch and commit the file (done for #139).
 - Releases are cut by release-kit (`npm run release`, or the Monday release train); never edit `CHANGELOG.md`, bump versions or tag by hand.
@@ -76,9 +77,9 @@ Nothing deletes from R2: the prefix grows by at most about 6 MB a deploy, and a 
 
 Open after this:
 
-- **Dependabot is the owner's decision.**
-  Recommended to him: keep auto-merge and lengthen the waits (`"autoMerge": { "patchWaitDays": 7, "minorWaitDays": 14 }` in `.release.json`, then `npx release-kit apply .`); release-kit has no monthly option.
-  Nothing was changed.
+- Dependabot: the owner chose to keep auto-merge and slow it down ("slow dependabot", 2026-12-01).
+  `.release.json` now has `"autoMerge": { "patchWaitDays": 7, "minorWaitDays": 14 }`; the auto-merge job reads it from `main` on each run, so no workflow file changed.
+  release-kit has no monthly option, and Dependabot still opens its grouped pull request weekly.
 - Leftovers an agent can take, none urgent: the gated per-area helpers in `utils/debugLogger.ts` (`authLog`, `sessionLog` and the like, called from about 50 files) can no longer be switched on by anything; the person and genre pages render a second title window next to the global one (`app/person/[id]/PersonClient.tsx`, `app/genres/[type]/[id]/GenreClient.tsx`); `components/modals/list-selection/CreateListSection.tsx` still has a blue button where the site uses red.
 
 ### Final review on 2026-12-01
@@ -293,9 +294,10 @@ v1.9.0 is the published release; everything done on 2026-12-01 (the final review
 The next release is the owner's to ask for.
 The portfolio session (`n8builds-bf`) was told about v1.8.0 on 2026-11-30 and owns how NetTrailers is written up there.
 
-Every decision from the audit and the final review is made and built.
-One decision is open, and it is the owner's: the Dependabot setting (see "Slimming, sharing and the deploy fix on 2026-12-01").
+Every decision from the audit and the final review is made and built, and none is open.
 
-1. Dependabot's `cross-spawn` update (#144) passes its checks and `auto-merge.yml` merges it once it has been open 3 days (from 2026-12-04); it also clears the failing OSV check, so only look if it sits there after that.
+1. Dependabot's `cross-spawn` update (#144, a minor update of a development-only package) passes its checks.
+   Under the 14-day wait `auto-merge.yml` merges it from 2026-12-15 (it was opened on 2026-12-01); it also clears the failing OSV check and the one open Dependabot alert.
+   The owner can have it merged by hand sooner.
    The group of 9 minor updates with `wrangler` 4.169.0 (#139) was merged on 2026-11-30 on the owner's word, after the Cloudflare types were regenerated on its branch.
 2. Optional for the owner: a look at the signed-in pages on his own phone; the collection creator, list picker and row editor dialogs (#129) are still covered by unit tests only.

@@ -8,6 +8,10 @@
       "commits.yml"
     ]
   },
+  "autoMerge": {
+    "patchWaitDays": 7,
+    "minorWaitDays": 14
+  },
   "timeZone": "America/Los_Angeles",
   "repository": "n8watkins/net_trailers",
   "visibility": "public"
