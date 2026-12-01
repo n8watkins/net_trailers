@@ -1,6 +1,6 @@
 # NetTrailers handoff
 
-## Current state and open work (2026-11-30): start here
+## Current state and open work (2026-12-01): start here
 
 This section is the entry point for a fresh session.
 Where older docs disagree with it, this section wins.
@@ -39,18 +39,57 @@ Where to read more:
   Cut a release only when the owner asks for one.
 - Put worktrees in `~/n8builds/worktrees/net_trailers-<branch>` and remove them when the pull request merges.
 
+### Final review on 2026-12-01
+
+The owner asked for an overall view, a final security review and a final deep review.
+Four independent reviewers read the code (auth and platform, the data routes, everything changed since v1.8.0, and docs against code), and the live site was probed signed out.
+The report is at https://claude.ai/artifact/Jv3XZ9SAoxRvT7mPcY1v84 (private to the owner).
+
+Result: no critical or high security problem, and no way found for one user to read or change another's private data.
+What was found was fixed, merged and deployed the same day (after v1.9.0, so not yet in a release):
+
+- Platform (#149): the notifications cache in the Worker keys only on the session cookie Auth.js reads (`worker/notificationsCache.ts`); the Worker removes a visitor's `X-Forwarded-Host` (`worker/canonical.ts`), which OpenNext would otherwise hand to Next.js as the host; sign-in link values are hidden from Sentry; the deploy workflow gives the Cloudflare token only to the deploy steps.
+- API (#153): PIN attempts are counted atomically before the check; ranking create and edit share one validator that rebuilds every item from a whitelist (`lib/rankingValidation.ts`); `limit` and `offset` are clamped everywhere (`lib/pagination.ts`); poll edits, profile edits, interactions, collection copies and test notifications check their input; the username check uses the session and is rate limited.
+- Profiles (#154): **a new account's profile settings never saved.**
+  A new account has no row in `profiles`, and `PATCH /api/profiles/[userId]` only updated rows, so display name, username, bio, picture and the visibility switches saved nothing while answering success; the client assumed the route created the row.
+  The owner's first save now creates it from the account record (`createProfileForAccount` in `db/queries/profiles.ts`), with the account's name or "User" as the display name, never one made from the email address.
+  Found while checking the author link in a browser; covered by `__tests__/app/api/profileCreate.test.ts` and the settings test in `e2e/dialogs-and-author-links.spec.ts`.
+- Correctness (#154): a dialog opened from another dialog no longer fights it for Tab (`hooks/useFocusTrap.ts` keeps a stack); an author's name links to the profile only when that profile is public (`authorProfilePublic`); one visibility decision for every route (`db/queries/profileVisibility.ts`, only a saved `true` counts); open reports close when their content is deleted; account deletion also removes other members' reply images on the deleted threads.
+- Text and settings (#152): three notification switches that nothing acted on are gone (new releases, system announcements, browser push); the weekly collection job honours the Collection Updates and in-app switches; the privacy page says that signed-in page views and sign-ins are recorded and for how long.
+- Docs and packages (#150 and the pull request that added this section): stale statements corrected, dead types removed, three unused development packages removed.
+- New end-to-end tests: `e2e/ranking-create.spec.ts` and `e2e/dialogs-and-author-links.spec.ts`.
+
+One deploy that day (the one for #152) was marked failed: its check of the live site saw pages from the previous build for over a minute, the built-in second deploy mostly repaired it, and a few stale answers still showed.
+The next deploy, three minutes later with the same changes plus #153, passed its check first time, and the site then served one build.
+#152 and #153 were merged five seconds apart; if a deploy check fails again without back-to-back merges, look at `worker/edgeCache.ts` ("One build per cached answer") and the Worker's version rollout.
+
+Left as they are, on purpose:
+
+- The site-wide daily cap on sign-in emails (200) can be used up by someone who solves 200 Turnstile challenges from several addresses, which blocks new email sign-ins until midnight UTC; GitHub sign-in and existing sessions keep working.
+  A fix would be to keep part of the cap for addresses that already have an account.
+- Public pages cached at the edge reuse one CSP nonce until the cache entry expires (`worker/edgeCache.ts` explains why that is safe today).
+- The TMDB proxy routes have no per-visitor limit; they cost Worker time only, and the AI routes are covered by the quota.
+- Server traces go to Sentry at 100% (`instrumentation.ts`); browser traces at 10%.
+- Columns nothing reads: `users.githubLogin`, `signup_log.email`, `profiles.isPublic`. Dropping them needs a migration run by the owner, for no visible gain.
+- A notification's saved `expiresAt` is not enforced; old notifications are pruned when the account next gets one.
+
+One decision is the owner's: **collection share links do not work, and never did end to end.**
+Nothing in the app creates a share (Settings, Share and Export, Manage Sharing only lists existing ones), `getSharedCollectionData` refuses the ids the database generates (`isValidShareId` allows 32 characters, the ids are 36), and `/shared/<id>` loads its titles from a route that does not exist.
+The choice is to finish it (a Share button on a collection, the id check, and the page showing the saved titles) or to remove it (the routes, the `shares` table, the settings card and the README lines).
+Until he decides, nothing was changed there.
+
 ### Audit on 2026-11-30
 
 The owner asked for a full audit after v1.8.0: security, features, UX, caching and docs.
 The report is at https://claude.ai/artifact/71XNDuTwfEmRJqSGcg52X6 (private to the owner).
 It found no critical or high security problem and no way for one user to read another's private data.
 
-Fixed, merged and checked on the live site the same day (not yet in a release; the next release is the owner's to cut):
+Fixed, merged and checked on the live site the same day (all of it is in v1.9.0):
 
 - Visitor bugs (#121): a profile opened by username (`/users/picks/...`) now loads its sub pages through `utils/publicProfileClient.ts`; a missing thread or poll shows a not found page; old thread links and `/threads`, `/polls` redirect; pages have their own tab titles (`lib/pageTitles.ts`).
 - Caching (#122): `public/_headers` gives `/_next/static/*` a one-year immutable cache; TMDB catalogue fetches revalidate hourly.
   Search routes are deliberately not cached, because each distinct phrase would add an entry that never expires.
-- Security (#123): a switched-off profile answers 404 on every route to anyone but its owner or an admin (`lib/publicProfile.ts`); profile answers are `private, no-store`; hourly limits on uploads, rankings, threads, replies, polls, comments and reports; a thread edit can only attach the editor's own uploads; hidden polls and private rankings cannot be read, voted on or commented on by others; numeric ids are checked (`lib/numericId.ts`); the unsubscribe token lookup is rate limited.
+- Security (#123): a switched-off profile answers 404 on every route to anyone but its owner or an admin (`lib/publicProfile.ts`); profile answers are `private, no-store`; hourly limits on uploads, rankings, threads, replies, polls, comments and reports; a thread edit can only attach the editor's own uploads; hidden polls and private rankings cannot be read, voted on or commented on by others; numeric ids are checked (`lib/numericId.ts`).
 - Seed (#124): the house account's profile visibility is saved explicitly, so it does not follow the default for new accounts.
 - Docs (#127): README, `.env.example`, CLAUDE.md, DEPLOYMENT.md, the Gemini reference and the security docs were corrected against the code.
 
@@ -59,7 +98,7 @@ Fixed, merged and checked on the live site the same day (not yet in a release; t
   The signed-in dialogs (collection creator, list picker, row editor) are covered by unit tests and CI only.
   Escape does nothing while focus is inside the Turnstile box in the sign-in window, because that box is another site's frame.
 - Unused code (#130): about 100 files nothing imported or called, five API routes with no caller (`/api/discover/by-actor`, `/api/content/[id]`, `/api/rankings/[id]/delete`, `/api/admin/init-stats`, `/api/activity`) and a home page effect that never ran.
-  `ReportModal` was kept on purpose (decision 2 below).
+  `ReportModal` was kept on purpose (decision 5 below).
 - Small fixes: the About text matches how For you picks work, a shared collection's tab title is `<name> - NetTrailers`, and the author name on a ranking card uses the room it has.
 
 - New accounts are private by default (#125).
@@ -89,11 +128,11 @@ Owner decisions on 2026-11-30, and what was done:
    The bell notifies on a like on your ranking, thread or reply, a comment on your ranking, and a reply to your comment, thread or reply.
    Each is created on the server in the request that performs the action, never for your own action, and once per action (a deterministic id, `createNotificationOnce`).
    The switch is `notifications.types.social` ("Likes, Comments and Replies" in settings, on by default) plus the master `inApp` switch.
-   Covered by 20 tests on the module; not clicked through in a browser, because that needs two signed-in accounts.
+   Covered by 20 tests on the module, and since #142 by `e2e/social-and-reports.spec.ts` with two signed-in accounts in a browser.
 3. **Follows and badges are removed** (#133): the routes, queries and table definitions.
    Migration `0005_drop_follows_and_badges` drops the two tables.
-   Production still has them until the owner drops them; the code no longer touches them, so nothing depends on it.
    Migration `0006_drop_admin_email` (#137) drops `admin_emails`, the composer's send history, in the same way.
+   The code stopped touching all three tables with those pull requests; removing them from production was a separate step for the owner, described next.
    The repo does not show whether production tracks drizzle's migration table (earlier migrations were applied by hand), so the owner was given a `turso db shell net-trailers` command that drops the three tables (`user_badges`, `user_follows`, `admin_emails`), not `npm run db:migrate`.
    When he ran it on 2026-11-30 it stopped with "no such table: user_badges", so production never had that table and the other two statements did not run.
    He was given the same command with `IF EXISTS` on each statement and said on 2026-11-30 that he ran it, so the three tables are gone from production.
@@ -105,8 +144,7 @@ Owner decisions on 2026-11-30, and what was done:
    The server refuses a missing item, the reporter's own item and anything they cannot see, and a second pending report on the same item creates no new row.
    On Admin, Content, an open report can be dismissed or its content removed (`POST /api/admin/reports/[id]/dismiss` and `/remove`, `requireAdmin`, remove needs a fresh sign-in); remove reuses the owner's delete queries and closes every pending report on the item.
    Both are written to the admin audit log (`report.dismiss`, `report.remove`), and nothing is emailed or notified.
-   Covered by tests on the routes and the window; not seen in a browser signed in.
-   For the owner to look at on a phone: the flag next to a long poll title, and the Reports table with its two buttons per row.
+   Covered by tests on the routes and the window, and since #142 by `e2e/social-and-reports.spec.ts` at phone width (the flag next to a long poll title, and the Reports table with its two buttons per row).
 
 Follow-ups an agent can take:
 
@@ -117,6 +155,7 @@ Follow-ups an agent can take:
   To look at signed-in pages again: `npx next build`, then `npx playwright test e2e/social-and-reports.spec.ts`; screenshots land in `.e2e/shots/`.
   If the build fails on `.next/dev/types`, an old dev server left a stale cache: trash `.next` and build again.
 - A new account with no display name shows as "User" on its posts and "Someone" in notifications until it has a name.
+  Until #154 it could not get one: its profile settings did not save (see "Final review on 2026-12-01").
 - `cross-spawn` 7.0.6 (under eslint and jest, development only) has the advisory GHSA-ghv9-86vm-4v8m, a Windows-only issue, fixed in 7.1.0.
   The OSV check fails on it but does not gate merges.
   `npm update cross-spawn` would not move it on 2026-11-30 because the owner's npm setting holds back versions younger than 3 days (7.1.0 came out on 2026-11-28); do not bypass that, let Dependabot or a later `npm update cross-spawn --package-lock-only` pick it up.
@@ -124,16 +163,19 @@ Follow-ups an agent can take:
 
 Smaller findings not yet fixed:
 
-- 5 search tests are skipped, and the seed script has no tests.
+- 5 search tests are skipped (`__tests__/hooks/useSearch.pagination.test.ts`: fetching every page of a long result), and the seed script has no tests.
 - Dependabot's `cross-spawn` update (#144) is open and waits for its 3 days.
+- `utils/recommendations/interactionAggregator.ts` labels genres as `Genre <id>` instead of their names.
 
-### Status on 2026-11-29
+### Status
 
 - The site is up; the home page answered in about 1 second.
 - The latest release is v1.9.0 (2026-11-30), with everything from the audit and the owner's decisions of that day.
+  The fixes of the final review on 2026-12-01 are merged and live but not in a release yet; the next release is the owner's to ask for.
 - Before it came v1.8.0 (2026-11-30), published by the Release workflow after the owner pushed the tag.
   Its notes leave out the #106 line (problem 2), removed with the owner's approval before the release pull request (#118).
-- `main` is green and there are no open Dependabot alerts.
+- `main` is green.
+  One Dependabot alert is open, for `cross-spawn` (development only), and closes when #144 merges; there are no open secret scanning alerts, and `npm audit --omit=dev` reports nothing.
 - `/api/health/ai` reports `ok`, so the Gemini key on the Worker works.
 - The TMDB API key has been replaced: the owner confirmed on 2026-11-29 that he recently changed it.
   The old key was public in `docs/archive/security/SECURITY_AUDIT.md` from 2025-11-09 until it was redacted on 2026-11-01 and is still in git history, so replacing it was the fix; nothing more is needed.
@@ -142,7 +184,9 @@ Smaller findings not yet fixed:
 - Lint: 0 errors, 0 warnings (since #107); keep it there.
 - Checked in a real browser at 390 and 1440 pixels wide: no sideways scroll and no console errors on the home page, a title window, smart search, community, changelog and security pages.
 
-### Open problems, highest first
+### Problems from 2026-11-29, with what became of each
+
+Items 1 and 4 are done; 2, 3 and 5 are still open.
 
 1. **Done on 2026-11-30: the community pages show starter content instead of placeholder demo data.**
    The only public ranking, the threads and the poll belonged to `demo-seed-user`, with text such as "Seeded demo thread" and grey tiles instead of posters.
@@ -163,9 +207,10 @@ Smaller findings not yet fixed:
 3. **A director filter matches any crew credit, not only directing.**
    The cascading fetch (`utils/unifiedCascadingFetch.ts`) sends the director as TMDB's `with_crew`, so a Christopher Nolan filter also returns films he produced.
    Seen on the live site on 2026-11-29; not changed, because narrowing it means a credits lookup per title.
-4. **Signed-in pages have not been checked by an agent.**
-   Sign-in needs the owner's inbox or his GitHub account, so every browser check in this file is signed out.
-   Worth a look by the owner after #112 and #113: a saved collection with an actor filter, and the profile pages at phone width.
+4. **Done: signed-in pages are checked through the end-to-end setup.**
+   On the live site sign-in needs the owner's inbox or his GitHub account, so live checks stay signed out.
+   The end-to-end setup signs test accounts in by magic link against a local build, and the signed-in specs (`e2e/signed-in.spec.ts`, `collections.spec.ts`, `social-and-reports.spec.ts`, `ranking-create.spec.ts`, `dialogs-and-author-links.spec.ts`) run in CI on every pull request.
+   Still worth a look by the owner on his own phone: a saved collection with an actor filter, and the profile pages.
 5. **Code and dependency debt**, lowest priority:
     1. `@mui/material` sits alongside Tailwind and is a candidate for removal.
     2. Write-only state left after the lint cleanup (#107), for example `const [, setShowCreateList] = useState(false)` in `components/modals/ListSelectionModal.tsx` and `AdvancedFiltersModal.tsx`: the setters are still called but nothing reads the value.
@@ -207,10 +252,11 @@ The owner gave standing permission on 2026-11-29 to delete old branches (merged,
 
 ### Next steps in order
 
-v1.9.0 is the published release and holds everything above; nothing is in progress.
+v1.9.0 is the published release; the final review's fixes of 2026-12-01 are on `main` and live, and nothing is in progress.
 The portfolio session (`n8builds-bf`) was told about v1.8.0 on 2026-11-30 and owns how NetTrailers is written up there.
 
-Every decision from the audit is made and built, and the owner has no steps left.
+Every decision from the audit is made and built.
+One decision from the final review is open, and it is the owner's: finish or remove collection share links (see "Final review on 2026-12-01").
 
 1. Dependabot's `cross-spawn` update (#144) passes its checks and `auto-merge.yml` merges it once it has been open 3 days (from 2026-12-04); it also clears the failing OSV check, so only look if it sits there after that.
    The group of 9 minor updates with `wrangler` 4.169.0 (#139) was merged on 2026-11-30 on the owner's word, after the Cloudflare types were regenerated on its branch.

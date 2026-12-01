@@ -168,7 +168,10 @@ The app handles both movies and TV shows through a unified type system:
 - **User Isolation**: API routes derive the user id from the session (`withAuth` /
   `currentUserId()`), never from the request body - a user only ever reads/writes their own rows
 - **Admin**: identified by sign-in email via `ADMIN_EMAILS` (`lib/admin.ts`, `session.user.isAdmin`)
-- **Public Profiles**: `/users/[userId]` routes show public profiles; the owner chooses which sections show (rankings, collections, liked titles, watch history, threads, polls; see `types/profile.ts`, `lib/publicProfile.ts`). Collections can also be shared by link
+- **Public Profiles**: `/users/[userId]` routes show public profiles; the owner chooses which sections show (rankings, collections, liked titles, watch history, threads, polls; see `types/profile.ts`, `lib/publicProfile.ts`)
+    - A profile is private until its owner switches it on, and `db/queries/profileVisibility.ts` is the one place that decides "public or not" (only a saved `true` counts); every route and the author links on rankings (`authorProfilePublic`) use it
+    - A new account has no row in `profiles`: the owner's first save through `PATCH /api/profiles/[userId]` creates it (`createProfileForAccount` in `db/queries/profiles.ts`), with the account's name or "User" as the display name, never one made from the email address
+    - Collection share links (`/shared/[shareId]`, `app/api/shares`) are not usable end to end; see `docs/HANDOFF.md` before touching them
 
 **Turso tables**: see `db/schema.ts` (the Auth.js adapter tables, user preferences and profiles, interactions, notifications, rankings, forum, shares, activity, signup logs, the admin audit log, cron runs, the AI usage and rate-limit counters); queries are in `db/queries/*.ts`.
 
@@ -569,6 +572,7 @@ const showModal = useModalStore((state) => state.modal.isOpen)
 - **Gemini API Key**: Server-side only (`GEMINI_API_KEY`, never `NEXT_PUBLIC_*`)
 - **CRON_SECRET**: Protects cron job endpoints from unauthorized access
 - **Input sanitization**: Gemini API routes sanitize input via `utils/inputSanitization.ts` (control-char removal, length limits, prompt-injection guards)
+- **Request input**: list routes read `limit` and `offset` through `lib/pagination.ts` (never a raw `Number(...)`, a negative limit means "no limit" to SQLite); ranking create and edit share `lib/rankingValidation.ts`, which rebuilds each ranked item from a whitelist; profile edits go through `lib/profileValidation.ts`, poll and thread input through `lib/forumInput.ts`
 - **Data access control**: Server-side ownership checks in API routes (session-derived user id)
 - **Security headers**: CSP, HSTS, X-Frame-Options, etc.
 
