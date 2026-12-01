@@ -22,7 +22,7 @@ test.describe('signed out', () => {
         // The HTML itself, before any script runs, has the title, the menu and the heading
         const html = await (await request.get('/settings/notifications')).text()
         expect(html).toContain(MENU_ITEM)
-        expect(html).toContain('Manage how you receive notifications')
+        expect(html).toContain('Manage the notifications you see in the app')
         expect(html).not.toContain('Loading settings')
         // Guests get the guest menu
         expect(html).not.toContain('Account Management')
