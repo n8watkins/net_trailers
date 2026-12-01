@@ -208,6 +208,8 @@ export const COLLECTION_CONSTRAINTS = {
     MIN_NAME_LENGTH: 3,
     MAX_NAME_LENGTH: 50,
     MAX_DESCRIPTION_LENGTH: 200,
+    /** Titles in one collection (a duplicated shared collection included) */
+    MAX_ITEMS_PER_COLLECTION: 500,
 } as const
 
 /**

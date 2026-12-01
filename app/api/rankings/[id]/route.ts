@@ -12,6 +12,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { currentUserId, isCurrentUserAdmin } from '@/db/queries/_helpers'
 import { deleteRankingWithCascade, getRanking, updateRanking } from '@/db/queries/rankings'
 import { withAuth } from '@/lib/auth-middleware'
+import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
+import { validateRankingFields } from '@/lib/rankingValidation'
 import type { UpdateRankingRequest } from '@/types/rankings'
 
 /* -------------------------------------------------------------------------- */
@@ -84,7 +86,17 @@ export const PATCH = withAuth(
             )
         }
 
-        const updates = body as Omit<UpdateRankingRequest, 'id'>
+        const checked = validateRankingFields(body, 'update')
+        if (!checked.ok) {
+            return NextResponse.json({ success: false, error: checked.error }, { status: 400 })
+        }
+        const updates: Omit<UpdateRankingRequest, 'id'> = checked.value
+
+        // Ordinary editing saves once per edit; this only stops scripted churn.
+        const limited = await consumeLimits([
+            { key: `update-ranking:${userId}`, limit: 60, window: { ms: 60 * 60 * 1000 } },
+        ])
+        if (!limited.allowed) return tooManyRequests(limited)
 
         try {
             await updateRanking(userId, rankingId, { id: rankingId, ...updates })

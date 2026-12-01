@@ -25,7 +25,7 @@ import {
     setPollVisibility,
     updatePoll,
 } from '@/db/queries/polls'
-import type { ForumCategory } from '@/types/forum'
+import { cleanPollOptions, FORUM_CATEGORIES, isForumCategory } from '@/lib/forumInput'
 
 type RouteContext = { params: Promise<{ id: string }> }
 
@@ -103,11 +103,6 @@ export const PATCH = withAuth(
             // Content edits - subject to 5-minute edit window
             const updates: Parameters<typeof updatePoll>[2] = {}
 
-            if (hidden !== undefined) {
-                // Mix: update content AND toggle visibility
-                await setPollVisibility(pollId, userId, Boolean(hidden))
-            }
-
             if (question !== undefined) {
                 if (typeof question !== 'string' || !question.trim()) {
                     return NextResponse.json(
@@ -125,26 +120,27 @@ export const PATCH = withAuth(
             }
 
             if (options !== undefined) {
-                if (!Array.isArray(options)) {
+                const cleaned = cleanPollOptions(options)
+                if (!cleaned.ok) {
                     return NextResponse.json(
-                        { success: false, error: 'options must be an array' },
+                        { success: false, error: cleaned.error },
                         { status: 400 }
                     )
                 }
-                const validOptions = (options as unknown[]).filter(
-                    (o): o is string => typeof o === 'string' && o.trim().length > 0
-                )
-                if (validOptions.length < 2 || validOptions.length > 10) {
-                    return NextResponse.json(
-                        { success: false, error: 'options must have 2–10 non-empty entries' },
-                        { status: 400 }
-                    )
-                }
-                updates.optionTexts = validOptions
+                updates.optionTexts = cleaned.value
             }
 
             if (category !== undefined) {
-                updates.category = category as ForumCategory
+                if (!isForumCategory(category)) {
+                    return NextResponse.json(
+                        {
+                            success: false,
+                            error: `category must be one of: ${FORUM_CATEGORIES.join(', ')}`,
+                        },
+                        { status: 400 }
+                    )
+                }
+                updates.category = category
             }
 
             if (Object.keys(updates).length === 0) {
@@ -152,6 +148,11 @@ export const PATCH = withAuth(
                     { success: false, error: 'No fields to update' },
                     { status: 400 }
                 )
+            }
+
+            if (hidden !== undefined) {
+                // Mix: update content AND toggle visibility (after the edit checked out)
+                await setPollVisibility(pollId, userId, Boolean(hidden))
             }
 
             const poll = await updatePoll(pollId, userId, updates)

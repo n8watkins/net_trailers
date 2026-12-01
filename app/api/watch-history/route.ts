@@ -3,7 +3,7 @@
  *
  * GET    - Authenticated: own history.
  *          Unauthenticated with ?userId=: public history (only when the owner
- *          has enabled showWatchHistory in their profile visibility settings).
+ *          has switched on the public profile and showWatchHistory; see lib/publicProfile.ts).
  * POST   - Add / upsert a watch history entry (authenticated only).
  * DELETE - Clear all watch history for the current user (authenticated only).
  *
@@ -15,9 +15,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
 import { addWatchEntry, listWatchHistory, clearWatchHistory } from '@/db/queries/watchHistory'
-import { db } from '@/db'
-import { profiles } from '@/db/schema'
-import { eq } from 'drizzle-orm'
+import { isWatchHistoryPublic } from '@/lib/publicProfile'
 import type { Content } from '@/typings'
 
 /* -------------------------------------------------------------------------- */
@@ -54,20 +52,8 @@ export async function GET(request: NextRequest) {
 async function handlePublicRead(ownerId: string, request: NextRequest) {
     const { searchParams } = new URL(request.url)
 
-    // Check visibility setting on the owner's profile row.
-    const profileRows = await db
-        .select({ visibility: profiles.visibility, isPublic: profiles.isPublic })
-        .from(profiles)
-        .where(eq(profiles.userId, ownerId))
-        .limit(1)
-
-    const profileRow = profileRows[0]
-
-    // Profile must exist and be public with showWatchHistory enabled.
-    const visibility = profileRow?.visibility
-    const isPublicEnabled = profileRow?.isPublic && visibility?.enablePublicProfile !== false
-
-    if (!isPublicEnabled || visibility?.showWatchHistory === false) {
+    // The same decision the public profile page makes (lib/publicProfile.ts).
+    if (!(await isWatchHistoryPublic(ownerId))) {
         return NextResponse.json({ success: true, history: [] })
     }
 
