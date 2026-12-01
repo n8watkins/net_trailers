@@ -54,3 +54,17 @@ export function canonicalRedirect(
     target.search = url.search
     return { location: target.toString(), status }
 }
+
+/**
+ * The request without a visitor-supplied X-Forwarded-Host. OpenNext copies
+ * that header into the Host header Next.js sees (requestHandler.js), and
+ * lib/requestOrigin.ts and lib/csrfProtection.ts trust Host, so the Worker
+ * removes it before anything else: the host Next sees is then the one the
+ * request came in on.
+ */
+export function withoutForwardedHost(request: Request): Request {
+    if (!request.headers.has('x-forwarded-host')) return request
+    const headers = new Headers(request.headers)
+    headers.delete('x-forwarded-host')
+    return new Request(request, { headers })
+}
