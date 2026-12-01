@@ -537,7 +537,7 @@ export default function PollDetailPage({ params }: PollDetailPageProps) {
                                         !editQuestion.trim() ||
                                         editOptions.filter((o) => o.trim()).length < 2
                                     }
-                                    className="flex-1 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="flex-1 px-4 py-2 bg-brand-500 hover:bg-brand-400 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {isSubmitting ? 'Saving...' : 'Save & Reset Votes'}
                                 </button>
