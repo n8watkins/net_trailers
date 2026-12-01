@@ -563,7 +563,7 @@ interface EmailHistoryEntry {
 ### Existing Dependencies (No Changes)
 
 - `resend` - Already configured
-- `lucide-react` - Icons
+- `@heroicons/react` - Icons
 - Drizzle ORM + Auth.js - User management via the Turso `user` table and the Auth.js session
 
 ---

@@ -19,7 +19,7 @@ This document tracks remaining tasks to complete the portfolio admin panel and t
 - [x] Update Firestore security rules
 - [x] Create historical trending seeding utility
 - [x] Update AuthModal with account stats display
-- [x] Install lucide-react for admin icons
+- [x] Use Heroicons for admin icons
 - [x] Set admin UID in local .env.local (`BHhkBGx80DRfGaAzn7RVM4dqRgP2`)
 
 ---

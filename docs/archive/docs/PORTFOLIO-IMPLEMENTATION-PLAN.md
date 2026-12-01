@@ -280,7 +280,14 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/stores/authStore'
 import { getAccountStats } from '@/utils/accountLimits'
-import { BarChart, Users, TrendingUp, Settings, PlayCircle, RefreshCw } from 'lucide-react'
+import {
+    ChartBarIcon,
+    UsersIcon,
+    ArrowTrendingUpIcon,
+    Cog6ToothIcon,
+    PlayCircleIcon,
+    ArrowPathIcon,
+} from '@heroicons/react/24/outline'
 
 // DEPRECATED: Admin UIDs are now server-side only via useAdminAuth hook
 // See hooks/useAdminAuth.ts for the current implementation
