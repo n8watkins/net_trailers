@@ -75,7 +75,7 @@ test('a ranking saved with catalogue titles shows them on its page', async ({ pa
     expect(saved.status(), await saved.text()).toBe(200)
 
     await page.goto(`/rankings/${rankingId}`)
-    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    await expect(page.getByRole('heading', { name: title }).first()).toBeVisible()
     for (const pick of picks) {
         const name: string = pick.title ?? pick.name
         await expect(page.getByText(name, { exact: true }).first()).toBeVisible()
