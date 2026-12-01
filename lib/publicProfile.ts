@@ -110,6 +110,32 @@ export async function fetchUserIdForUsername(username: string): Promise<string |
 }
 
 /**
+ * The visibility settings of a profile row, one decision for every public
+ * route: a key counts only when it is saved as a real boolean, anything else
+ * (missing, null, a string, a row that is not an object) falls back to the
+ * default, which is off.
+ */
+export function resolveVisibility(raw: unknown): ProfileVisibility {
+    const saved = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+    const out = { ...DEFAULT_PROFILE_VISIBILITY }
+    for (const key of Object.keys(out) as Array<keyof ProfileVisibility>) {
+        if (typeof saved[key] === 'boolean') out[key] = saved[key] as boolean
+    }
+    return out
+}
+
+/** Whether a user's watch history may be shown publicly (the profile page's rule). */
+export async function isWatchHistoryPublic(ownerId: string): Promise<boolean> {
+    const rows = await db
+        .select({ visibility: profiles.visibility })
+        .from(profiles)
+        .where(eq(profiles.userId, ownerId))
+        .limit(1)
+    const visibility = resolveVisibility(rows[0]?.visibility)
+    return visibility.enablePublicProfile && visibility.showWatchHistory
+}
+
+/**
  * Build the full public-profile payload for a given user id.
  * Returns null when neither a profile row nor any rankings exist for the user.
  */
@@ -147,12 +173,8 @@ export async function buildPublicProfilePayload(
     }
 
     // ── Resolve visibility ─────────────────────────────────────────────────────
-    const rawVisibility = profileRow?.visibility ?? null
-    const visibility: ProfileVisibility = {
-        ...DEFAULT_PROFILE_VISIBILITY,
-        ...(rawVisibility ?? {}),
-    }
-    const isPublicEnabled = visibility.enablePublicProfile !== false
+    const visibility = resolveVisibility(profileRow?.visibility)
+    const isPublicEnabled = visibility.enablePublicProfile
     if (!isPublicEnabled && !(await canViewDisabled())) return null
 
     // ── Build profile identity ─────────────────────────────────────────────────
