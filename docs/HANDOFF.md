@@ -69,18 +69,37 @@ Still open on 2026-11-30:
 
 - A local dev server (`next dev` with a file database) did not load community content in the test browser on 2026-11-30, on `main` as well, so browser checks that day were done on the live site.
 
-Found and left for the owner to decide:
+Owner decisions on 2026-11-30, and what was done:
 
-1. Like and comment notifications: the settings switches and the social digest exist, but nothing creates those notifications.
-   Build them (the agent's pick) or remove the switches and the digest.
+1. **Email is for sign-in only.**
+   In his words: "I don't want people to get emails for likes and comments... email should only be enabled for people to be able to log in if they want to log in without authenticating their GitHub."
+   Guests must keep using the app without an account.
+   Done in #134: the weekly social digest (job, cron route and Wednesday trigger), the thread reply email and the weekly trending email are removed, with their templates and the email switch in settings.
+   There are now two crons: trending on Monday (in-app notifications only) and the collection cache on Sunday.
+   The only code that can send email is the sign-in link and the admin composer, both through `lib/email/gate.ts`.
+2. **Like and comment notifications, in the app only** (#134, `lib/socialNotifications.ts`).
+   The bell notifies on a like on your ranking, thread or reply, a comment on your ranking, and a reply to your comment, thread or reply.
+   Each is created on the server in the request that performs the action, never for your own action, and once per action (a deterministic id, `createNotificationOnce`).
+   The switch is `notifications.types.social` ("Likes, Comments and Replies" in settings, on by default) plus the master `inApp` switch.
+   Covered by 20 tests on the module; not clicked through in a browser, because that needs two signed-in accounts.
+3. **Follows and badges are removed** (#133): the routes, queries and table definitions.
+   Migration `0005_drop_follows_and_badges` drops the two tables.
+   Production still has them until the owner drops them; the code no longer touches them, so nothing depends on it.
+   The repo does not show whether production tracks drizzle's migration table (earlier migrations were applied by hand), so the owner was given the `turso db shell net-trailers` commands to count the rows and drop the two tables, not `npm run db:migrate`.
+4. **Privacy page**: the owner said to update it as the agent saw fit.
+   It no longer lists follows, says the site sends no automatic emails about activity, and says what a public profile shows (#134).
+
+Still for the owner to decide:
+
+1. The admin email composer (`/admin`, `app/api/admin/email/**`).
+   It only emails accounts with `notifications.email === true` (`lib/admin/recipients.ts`), and the switch that set it is gone, so it reaches only accounts that opted in before 2026-11-30.
+   Options given to him: remove it (the agent's pick), keep it as it is, or keep it with one "announcements" opt-in.
+   If it is removed, the unsubscribe page and tokens and the privacy sentence about announcements go too.
 2. Reporting: `ReportModal` exists but no button opens it, and admins have no actions on a report.
    Attach it and add admin actions (the agent's pick) or stop claiming it.
-3. Decided on 2026-11-30: remove follows and badges (`/api/follows`, `/api/badges`, their queries and the `user_follows` and `user_badges` tables).
-   The code is removed and migration `0005_drop_follows_and_badges` drops the tables; the owner still has to apply it to production, and the privacy page still lists "follows".
 
 Smaller findings not yet fixed:
 
-- The privacy page does not say what a public profile shows; that is legal text, so the owner approves the wording.
 - 5 search tests are skipped, and the seed script has no tests.
 - Dependabot's #120 (13 minor updates) is open and waits for its 3 days.
 
@@ -94,7 +113,7 @@ Smaller findings not yet fixed:
 - The TMDB API key has been replaced: the owner confirmed on 2026-11-29 that he recently changed it.
   The old key was public in `docs/archive/security/SECURITY_AUDIT.md` from 2025-11-09 until it was redacted on 2026-11-01 and is still in git history, so replacing it was the fix; nothing more is needed.
   Agents have not tested the old key themselves.
-- The three crons run on the Worker (`CRONS_ENABLED` is `"true"` in `wrangler.jsonc`); Vercel only redirects.
+- The crons (two since #134) run on the Worker (`CRONS_ENABLED` is `"true"` in `wrangler.jsonc`); Vercel only redirects.
 - Lint: 0 errors, 0 warnings (since #107); keep it there.
 - Checked in a real browser at 390 and 1440 pixels wide: no sideways scroll and no console errors on the home page, a title window, smart search, community, changelog and security pages.
 
@@ -168,6 +187,6 @@ The audit fixes above landed after it.
 
 Every audit fix an agent could make is merged and live; nothing is in progress.
 
-1. Owner: the three decisions under "Audit on 2026-11-30".
+1. Owner: the two decisions still open under "Audit on 2026-11-30" (the admin email composer, reporting), and dropping the `user_follows` and `user_badges` tables in production.
 2. Owner: cut the next release when he wants the fixes in the public changelog (the agent cannot run the publishing steps).
 3. Optional for the owner: a look at the signed-in pages (problem 4), including the signed-in dialogs after #129.
