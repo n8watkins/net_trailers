@@ -221,7 +221,7 @@ describe('proxy', () => {
         })
 
         it('still blocks every other route without an Origin, even with a token', async () => {
-            for (const path of ['/api/test?token=abc', '/api/email/send-pilot?token=abc']) {
+            for (const path of ['/api/test?token=abc', '/api/notifications/create?token=abc']) {
                 const request = createProxyRequest(path, 'POST', oneClick)
                 expect((await proxy(request)).status).toBe(403)
             }

@@ -7,9 +7,6 @@ export const dynamic = 'force-dynamic'
 
 const KIND_LABELS: Record<EmailKind, string> = {
     'sign-in': 'Sign-in links',
-    'forum-reply': 'Forum replies',
-    'social-digest': 'Social digest',
-    trending: 'Trending digest',
     announcement: 'Announcements',
     custom: 'Custom emails',
 }

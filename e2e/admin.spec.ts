@@ -148,7 +148,6 @@ test.describe('as the admin', () => {
         // Email usage against the caps, and the real weekly jobs
         await expect(page.getByRole('link', { name: /Emails this month \d+ \/ \d+/ })).toBeVisible()
         await expect(page.getByText('Mondays at 02:00 UTC')).toBeVisible()
-        await expect(page.getByText('Wednesdays at 02:00 UTC')).toBeVisible()
         await expect(page.getByText('Sundays at 02:00 UTC')).toBeVisible()
         // The admin's own sign-up is a real, recent account (user.createdAt)
         await expect(page.getByText(ADMIN_EMAIL).first()).toBeVisible()
@@ -499,21 +498,22 @@ test.describe('as the admin', () => {
         await expect(page.getByText(/Collection cache refresh done/)).toBeVisible()
         await expect(cache).toContainText('by admin, admin only')
 
-        const social = page.getByTestId('job-social')
-        await social.getByRole('button', { name: 'Run for all users...' }).click()
-        const dialog = page.getByRole('dialog', { name: /Run the social digest for all users/ })
-        await expect(dialog).toContainText('Emails a digest to everyone')
+        await cache.getByRole('button', { name: 'Run for all users...' }).click()
+        const dialog = page.getByRole('dialog', {
+            name: /Run the collection cache refresh for all users/,
+        })
+        await expect(dialog).toContainText("Refreshes every user's collections")
         await dialog.getByRole('button', { name: 'Cancel' }).click()
-        await social.getByRole('button', { name: 'Run for all users...' }).click()
+        await cache.getByRole('button', { name: 'Run for all users...' }).click()
         await dialog.getByRole('button', { name: 'Run for all users' }).click()
-        await expect(page.getByText(/Social digest done/)).toBeVisible()
-        await expect(social).toContainText('by admin')
+        await expect(page.getByText(/Collection cache refresh done/)).toBeVisible()
+        await expect(cache).toContainText('by admin')
 
         await page.getByTestId('job-trending').getByText('What it does').click()
         await expect(page.getByText('Fetches the current trending movies')).toBeVisible()
 
         await page.goto('/admin/system')
-        await expect(page.getByTestId('audit-log')).toContainText('Ran social (all)')
+        await expect(page.getByTestId('audit-log')).toContainText('Ran cache (all)')
         await page.goto('/admin/system/config')
         await expect(page.getByText('EMAIL_DAILY_CAP')).toBeVisible()
         await expect(page.locator('#admin-main').getByText(ADMIN_EMAIL)).toBeVisible()
@@ -529,11 +529,7 @@ test.describe('as the admin', () => {
         const stats = await response.json()
         expect(stats).toMatchObject({ schema: 1, app: 'nettrailers', name: 'NetTrailers' })
         expect(stats.tile.headline.value).toBeGreaterThan(0)
-        expect(stats.jobs.map((j: { key: string }) => j.key)).toEqual([
-            'trending',
-            'cache',
-            'social',
-        ])
+        expect(stats.jobs.map((j: { key: string }) => j.key)).toEqual(['trending', 'cache'])
         // No addresses, names or ids anywhere in it
         const body = JSON.stringify(stats)
         expect(body).not.toContain('@nettrailers.test')
@@ -541,7 +537,7 @@ test.describe('as the admin', () => {
     })
 
     test('the cron routes cannot be started with an admin session', async () => {
-        for (const route of ['update-trending', 'refresh-collection-cache', 'social-digest']) {
+        for (const route of ['update-trending', 'refresh-collection-cache']) {
             const response = await page.request.get(`/api/cron/${route}?adminOnly=false`)
             expect(response.status(), route).toBe(401)
         }
@@ -555,10 +551,12 @@ test.describe('as the admin', () => {
         await page.goto('/admin/jobs')
         // The confirm dialog says so up front and offers to sign in again
         await page
-            .getByTestId('job-social')
+            .getByTestId('job-cache')
             .getByRole('button', { name: 'Run for all users...' })
             .click()
-        const confirm = page.getByRole('dialog', { name: /Run the social digest for all users/ })
+        const confirm = page.getByRole('dialog', {
+            name: /Run the collection cache refresh for all users/,
+        })
         await expect(
             confirm.getByText('This needs a sign-in from the last 15 minutes')
         ).toBeVisible()
@@ -576,7 +574,7 @@ test.describe('as the admin', () => {
         await expect(dialog).toBeVisible()
         await dialog.getByRole('button', { name: 'Not now' }).click()
 
-        const job = await page.request.post('/api/admin/jobs/social', {
+        const job = await page.request.post('/api/admin/jobs/cache', {
             headers: { Origin: origin },
             data: { scope: 'admin' },
         })

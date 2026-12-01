@@ -1,5 +1,5 @@
 /**
- * The three scheduled jobs, run by the Cloudflare cron (through the CRON_SECRET
+ * The two scheduled jobs, run by the Cloudflare cron (through the CRON_SECRET
  * /api/cron/* routes, worker/crons.ts) or by an admin (POST /api/admin/jobs/[name]).
  * Every run is recorded in `cron_runs`, so the admin page shows real last runs.
  */
@@ -10,10 +10,9 @@ import { db } from '@/db'
 import { cronRuns } from '@/db/schema'
 
 import { runCollectionCacheRefresh } from './collectionCache'
-import { runSocialDigest } from './socialDigest'
 import { runTrendingDigest } from './trendingDigest'
 
-export const JOB_NAMES = ['trending', 'cache', 'social'] as const
+export const JOB_NAMES = ['trending', 'cache'] as const
 export type JobName = (typeof JOB_NAMES)[number]
 
 export type JobScope = 'admin' | 'all'
@@ -42,12 +41,6 @@ export const JOBS: Record<
         cron: '0 2 * * SUN',
         schedule: 'Sundays at 02:00 UTC',
         run: runCollectionCacheRefresh,
-    },
-    social: {
-        title: 'Social digest',
-        cron: '0 2 * * WED',
-        schedule: 'Wednesdays at 02:00 UTC',
-        run: runSocialDigest,
     },
 }
 

@@ -46,15 +46,15 @@
     // is onboarded for sending (no API key). The app's own caps are in
     // lib/email/gate.ts; the binding may send from this one address only.
     "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["net-trailers@n8builds.dev"] }],
-    // The three Vercel crons, same schedules (worker/crons.ts), 02:00 UTC on
-    // Monday, Sunday and Wednesday. Weekdays are named because Cloudflare
-    // counts them from 1 = Sunday, unlike Vercel's 0 = Sunday.
-    "triggers": { "crons": ["0 2 * * MON", "0 2 * * SUN", "0 2 * * WED"] },
+    // The two crons (worker/crons.ts), 02:00 UTC on Monday and Sunday.
+    // Weekdays are named because Cloudflare counts them from 1 = Sunday,
+    // unlike Vercel's 0 = Sunday.
+    "triggers": { "crons": ["0 2 * * MON", "0 2 * * SUN"] },
     "vars": {
         // Replaces VERCEL_ENV: "production" here; unset locally and in tests.
         "APP_ENV": "production",
         // The Vercel project is a redirect without crons, so the Worker alone
-        // runs the three crons (worker/crons.ts).
+        // runs the two crons (worker/crons.ts).
         "CRONS_ENABLED": "true",
         // The site's one public address; the old nettrailers.n8builds.dev
         // forwards to it (worker/canonical.ts).

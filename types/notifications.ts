@@ -15,6 +15,28 @@ export type NotificationType =
     | 'system' // App updates, announcements
     | 'ranking_comment' // Comment on user's ranking
     | 'ranking_like' // Like on user's ranking
+    | 'forum_reply' // Reply to user's thread or reply
+    | 'forum_like' // Like on user's thread or reply
+
+/** Every notification type, in display order. */
+export const NOTIFICATION_TYPES: readonly NotificationType[] = [
+    'collection_update',
+    'new_release',
+    'trending_update',
+    'system',
+    'ranking_comment',
+    'ranking_like',
+    'forum_reply',
+    'forum_like',
+]
+
+/** The types the single "likes, comments and replies" switch controls. */
+export const SOCIAL_NOTIFICATION_TYPES: readonly NotificationType[] = [
+    'ranking_comment',
+    'ranking_like',
+    'forum_reply',
+    'forum_like',
+]
 
 /**
  * Notification
@@ -65,7 +87,7 @@ export interface Notification {
     /** Expiration timestamp (auto-delete old notifications) */
     expiresAt?: number
 
-    // Social notification fields (ranking_comment and ranking_like)
+    // Social notification fields (ranking_*, forum_*)
     /** Ranking ID for social notifications */
     rankingId?: string
 
@@ -90,8 +112,11 @@ export interface Notification {
     /** Array of liker names for ranking_like notifications */
     likerNames?: string[]
 
-    /** Whether email has been sent for this notification */
-    emailSent?: boolean
+    /** Thread ID for forum notifications */
+    threadId?: string
+
+    /** Name of the person who acted (display name or username, never an email) */
+    actorName?: string
 }
 
 /**
@@ -108,6 +133,18 @@ export interface CreateNotificationRequest {
     actionUrl?: string
     imageUrl?: string
     expiresIn?: number // Days until expiration (default: 30)
+
+    // Social fields, set by the server only (the client create route ignores them)
+    rankingId?: string
+    rankingTitle?: string
+    commenterName?: string
+    commentText?: string
+    commentId?: string
+    isReply?: boolean
+    parentCommentText?: string
+    likerNames?: string[]
+    threadId?: string
+    actorName?: string
 }
 
 /**
@@ -121,28 +158,23 @@ export interface NotificationStats {
     unread: number
 
     /** Notifications by type */
-    byType: {
-        collection_update: number
-        new_release: number
-        trending_update: number
-        system: number
-        ranking_comment: number
-        ranking_like: number
-    }
+    byType: Record<NotificationType, number>
 
     /** Most recent notification */
     mostRecent?: Notification
 }
 
 /**
- * Notification preferences (future feature)
+ * Notification preferences.
+ *
+ * Notifications are in-app only: the site sends no notification emails, so
+ * there is no email switch. Older saved preferences may still carry `email`
+ * and `emailDigest`; nothing reads them for notifications (admin emails still
+ * read `email`, see lib/admin/recipients.ts).
  */
 export interface NotificationPreferences {
-    /** Enable in-app notifications */
+    /** Enable in-app notifications (the master switch) */
     inApp: boolean
-
-    /** Enable email notifications */
-    email: boolean
 
     /** Enable push notifications */
     push: boolean
@@ -153,10 +185,15 @@ export interface NotificationPreferences {
         new_release: boolean
         trending_update: boolean
         system: boolean
+        /** Likes, comments and replies on the user's rankings and forum posts. Missing means on. */
+        social?: boolean
     }
 
-    /** Email digest frequency */
-    emailDigest: 'instant' | 'daily' | 'weekly' | 'never'
+    /** Legacy: stored by older versions, no longer used for notifications. */
+    email?: boolean
+
+    /** Legacy: stored by older versions, no longer used. */
+    emailDigest?: 'instant' | 'daily' | 'weekly' | 'never'
 }
 
 /**
@@ -164,15 +201,14 @@ export interface NotificationPreferences {
  */
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
     inApp: true,
-    email: false, // Disabled by default (not implemented yet)
     push: false, // Disabled by default (not implemented yet)
     types: {
         collection_update: true,
         new_release: true,
         trending_update: false, // Disabled by default (opt-in required)
         system: true,
+        social: true,
     },
-    emailDigest: 'never',
 }
 
 /**
@@ -222,6 +258,16 @@ export const NOTIFICATION_META = {
         bgColor: 'bg-green-600/20',
     },
     ranking_like: {
+        icon: 'HeartIcon',
+        color: 'text-red-500',
+        bgColor: 'bg-red-600/20',
+    },
+    forum_reply: {
+        icon: 'ChatBubbleLeftIcon',
+        color: 'text-green-500',
+        bgColor: 'bg-green-600/20',
+    },
+    forum_like: {
         icon: 'HeartIcon',
         color: 'text-red-500',
         bgColor: 'bg-red-600/20',

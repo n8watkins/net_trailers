@@ -19,7 +19,6 @@ import { deleteOldPageViews } from '@/lib/jobs/retention'
 import { CRON_ROUTES } from '../../worker/crons'
 
 jest.mock('@/lib/jobs/trendingDigest', () => ({ runTrendingDigest: jest.fn() }))
-jest.mock('@/lib/jobs/socialDigest', () => ({ runSocialDigest: jest.fn() }))
 jest.mock('@/lib/jobs/collectionCache', () => ({ runCollectionCacheRefresh: jest.fn() }))
 
 describe('isFreshSignIn', () => {
@@ -83,7 +82,6 @@ describe('job schedules', () => {
         const routes = {
             trending: 'update-trending',
             cache: 'refresh-collection-cache',
-            social: 'social-digest',
         }
         for (const [name, job] of Object.entries(JOBS)) {
             expect(wrangler.triggers.crons).toContain(job.cron)

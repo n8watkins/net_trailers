@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
 import { hasUserLikedRanking, likeRanking, unlikeRanking } from '@/db/queries/rankings'
+import { notifyRankingLike } from '@/lib/socialNotifications'
 
 /* -------------------------------------------------------------------------- */
 /*  POST /api/rankings/[id]/like                                               */
@@ -31,6 +32,8 @@ export const POST = withAuth(
 
         try {
             const added = await likeRanking(userId, rankingId)
+            // In-app notification for the owner; never fails the like.
+            if (added) await notifyRankingLike(userId, rankingId)
             return NextResponse.json({ success: true, added })
         } catch (error) {
             if (error instanceof Error && error.message.includes('not found')) {

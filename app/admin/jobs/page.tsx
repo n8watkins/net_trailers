@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import {
+    Bell,
     CircleAlert,
     CircleCheck,
     CircleDashed,
     LoaderCircle,
-    Mail,
     Play,
     RefreshCw,
-    Users,
 } from 'lucide-react'
 
 import { adminPost, ConfirmDialog, useReauthDialog } from '@/components/admin/AdminDialogs'
@@ -18,7 +17,7 @@ import { BUTTON, CARD, ErrorNote, Loading } from '@/components/admin/shell/ui'
 import { useToast } from '@/hooks/useToast'
 import { formatAgo, formatDateTime } from '@/lib/admin/format'
 
-type JobName = 'trending' | 'cache' | 'social'
+type JobName = 'trending' | 'cache'
 
 type JobInfo = {
     name: JobName
@@ -36,21 +35,20 @@ type JobInfo = {
 }
 
 const ICONS: Record<JobName, React.ReactNode> = {
-    trending: <Mail aria-hidden className="size-5 text-brand-400" />,
+    trending: <Bell aria-hidden className="size-5 text-brand-400" />,
     cache: <RefreshCw aria-hidden className="size-5 text-brand-400" />,
-    social: <Users aria-hidden className="size-5 text-brand-400" />,
 }
 
 /** What each job does, and what "for all users" means for it. */
 const DETAILS: Record<JobName, { summary: string; does: string[]; all: string }> = {
     trending: {
-        summary: "Emails the week's trending titles to opted-in users.",
+        summary: "Notifies opted-in users in the app about the week's trending titles.",
         does: [
             'Fetches the current trending movies and TV shows from TMDB.',
-            'Emails the top 5 of each to users with trending updates and email on.',
-            'Creates in-app notifications for the top 3 of each.',
+            'Creates in-app notifications for the top 3 of each, for users with trending updates on.',
+            'Sends no email.',
         ],
-        all: 'Emails everyone who turned on trending updates and email.',
+        all: 'Notifies everyone who turned on trending updates.',
     },
     cache: {
         summary: 'Refreshes collection caches and deletes page views older than 90 days.',
@@ -60,14 +58,6 @@ const DETAILS: Record<JobName, { summary: string; does: string[]; all: string }>
             'Deletes signed-in page views older than 90 days (all-users runs only).',
         ],
         all: "Refreshes every user's collections and deletes page views older than 90 days.",
-    },
-    social: {
-        summary: "Batches the week's comments and likes into one email per user.",
-        does: [
-            'Collects unsent comment and like notifications from the past 7 days.',
-            'Sends one digest per user and marks them as emailed.',
-        ],
-        all: 'Emails a digest to everyone with unsent comment or like notifications.',
     },
 }
 
@@ -171,13 +161,13 @@ export default function JobsPage() {
                             <p>{DETAILS[confirm.job.name].all}</p>
                             <p>
                                 This is the same run as the schedule ({confirm.job.schedule}) and
-                                can send real email. It is written to the audit log.
+                                creates real notifications. It is written to the audit log.
                             </p>
                         </>
                     ) : (
                         <p>
-                            The same code limited to your own account: anything it emails goes only
-                            to you. It is written to the audit log.
+                            The same code limited to your own account: any notification it creates
+                            goes only to you. It is written to the audit log.
                         </p>
                     )}
                 </ConfirmDialog>

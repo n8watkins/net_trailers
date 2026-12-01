@@ -1,45 +1,16 @@
 import type { LimitRule } from '@/lib/durableLimit'
-import { Content } from '../../typings'
 import { sendEmail } from './gate'
-import { announcementEmail, customEmail, socialDigestEmail, trendingEmail } from './templates'
-import type { DigestInteraction } from './subjects'
+import { announcementEmail, customEmail } from './templates'
 
 /**
- * The app's branded emails. Every send goes through the email gate
- * (lib/email/gate.ts), which enforces the site-wide caps plus any per-caller
- * `limits` passed here, and throws EmailLimitError when one is used up.
- * Each method returns null when no email provider is configured.
+ * The admin composer's branded emails (announcement and custom). Every send
+ * goes through the email gate (lib/email/gate.ts), which enforces the
+ * site-wide caps plus any per-caller `limits` passed here, and throws
+ * EmailLimitError when one is used up. Each method returns null when no email
+ * provider is configured. The sign-in link is sent by the Auth.js provider
+ * (lib/authConfig.ts), not from here.
  */
 export class EmailService {
-    /** Send the weekly social digest (batched comments and likes). */
-    static async sendSocialDigest(
-        params: {
-            to: string
-            userName: string
-            interactions: DigestInteraction[]
-            unsubscribeToken?: string
-        },
-        limits: LimitRule[] = []
-    ) {
-        const { to, ...rest } = params
-        return sendEmail('social-digest', { to, ...(await socialDigestEmail(rest)) }, limits)
-    }
-
-    /** Send trending content (weekly digest, or the admin's pilot email). */
-    static async sendTrendingContent(
-        params: {
-            to: string
-            userName: string
-            movies: Content[]
-            tvShows: Content[]
-            unsubscribeToken?: string
-        },
-        limits: LimitRule[] = []
-    ) {
-        const { to, ...rest } = params
-        return sendEmail('trending', { to, ...(await trendingEmail(rest)) }, limits)
-    }
-
     /** Send an announcement email. */
     static async sendAnnouncement(
         params: {

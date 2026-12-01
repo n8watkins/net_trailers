@@ -1,4 +1,4 @@
-// The Cron Triggers that replaced the three Vercel crons (vercel.json), with
+// The Cron Triggers that replaced the Vercel crons (vercel.json), with
 // the same schedules. Each calls its existing /api/cron/* route in-process
 // through the OpenNext handler (no network hop), with the same
 // `Authorization: Bearer $CRON_SECRET` Vercel Cron sent, so the routes and the
@@ -19,7 +19,6 @@ export type WorkerEnv = CloudflareEnv & { CRON_SECRET?: string }
 export const CRON_ROUTES: Record<string, string> = {
     '0 2 * * MON': '/api/cron/update-trending',
     '0 2 * * SUN': '/api/cron/refresh-collection-cache',
-    '0 2 * * WED': '/api/cron/social-digest',
 }
 
 // Handled in-process, so the host never resolves. The host header must match
@@ -34,8 +33,8 @@ export async function runCron(
 ): Promise<{ route: string; status: number } | { skipped: string }> {
     const route = CRON_ROUTES[cron]
     if (!route) throw new Error(`No route for cron "${cron}"`)
-    // Vercel runs the same crons against the same database until that project
-    // is turned off, and two social digests at once could email people twice.
+    // Vercel ran the same crons against the same database until that project
+    // was turned off, and two runs at once would notify people twice.
     // The owner sets CRONS_ENABLED to "true" in wrangler.jsonc when Vercel stops.
     if (env.CRONS_ENABLED !== 'true') return { skipped: 'CRONS_ENABLED is not "true"' }
     if (!env.CRON_SECRET) throw new Error('CRON_SECRET is not set')

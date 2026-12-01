@@ -14,6 +14,7 @@ import { canViewRanking } from '@/db/queries/rankings'
 import { currentUserId } from '@/db/queries/_helpers'
 import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
 import { createComment, getRankingComments } from '@/db/queries/rankingComments'
+import { notifyRankingComment } from '@/lib/socialNotifications'
 import type { CreateCommentRequest } from '@/types/rankings'
 
 /* -------------------------------------------------------------------------- */
@@ -120,6 +121,14 @@ export const POST = withAuth(
                 author.avatar ?? undefined,
                 createRequest
             )
+            // In-app notification for the person answered and the ranking's owner;
+            // never fails the comment.
+            await notifyRankingComment(userId, {
+                id: comment.id,
+                rankingId,
+                parentCommentId: createRequest.parentCommentId,
+                text: createRequest.text,
+            })
             return NextResponse.json({ success: true, comment }, { status: 201 })
         } catch (error) {
             const msg = error instanceof Error ? error.message : 'Failed to create comment'

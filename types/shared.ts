@@ -112,15 +112,14 @@ export const defaultAuthSession: AuthSession = {
         trackWatchHistory: true, // Enabled by default
         notifications: {
             inApp: true,
-            email: false,
             push: false,
             types: {
                 collection_update: true,
                 new_release: true,
                 trending_update: false, // Disabled by default (opt-in required)
                 system: true,
+                social: true,
             },
-            emailDigest: 'never',
         },
         myRatings: [],
     },
@@ -150,15 +149,14 @@ export const defaultGuestSession: GuestSession = {
         trackWatchHistory: true, // Enabled by default
         notifications: {
             inApp: true,
-            email: false,
             push: false,
             types: {
                 collection_update: true,
                 new_release: true,
                 trending_update: false, // Disabled by default (opt-in required)
                 system: true,
+                social: true,
             },
-            emailDigest: 'never',
         },
         myRatings: [],
     },

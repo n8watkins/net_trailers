@@ -25,15 +25,15 @@ describe('email gate', () => {
 
     it('applies the caller rules before the site caps', async () => {
         const perUser = [{ key: 'email:test:user-1', limit: 1, window: 'day' as const }]
-        expect(await gate.reserveEmail('forum-reply', perUser, day1)).toEqual({ allowed: true })
-        const refused = await gate.reserveEmail('forum-reply', perUser, day1)
+        expect(await gate.reserveEmail('custom', perUser, day1)).toEqual({ allowed: true })
+        const refused = await gate.reserveEmail('custom', perUser, day1)
         expect(refused).toMatchObject({ allowed: false, siteCap: false })
     })
 
     it('stops every kind at the daily cap and logs it', async () => {
         const error = jest.spyOn(console, 'error').mockImplementation(() => undefined)
         expect((await gate.reserveEmail('sign-in', [], day1)).allowed).toBe(true)
-        expect((await gate.reserveEmail('trending', [], day1)).allowed).toBe(true)
+        expect((await gate.reserveEmail('announcement', [], day1)).allowed).toBe(true)
         const refused = await gate.reserveEmail('sign-in', [], day1)
         expect(refused).toMatchObject({ allowed: false, siteCap: true })
         expect(error).toHaveBeenCalledWith(expect.stringContaining('daily limit 3'))
@@ -53,8 +53,8 @@ describe('email gate', () => {
         const usage = await gate.getEmailUsage(day1)
         expect(usage).toMatchObject({ today: 3, thisMonth: 4, dailyCap: 3, monthlyCap: 4 })
         expect(usage.byKind['sign-in']).toEqual({ sent: 1, refused: 1 })
-        expect(usage.byKind['forum-reply']).toEqual({ sent: 1, refused: 1 })
-        expect(usage.byKind.trending).toEqual({ sent: 1, refused: 0 })
+        expect(usage.byKind.custom).toEqual({ sent: 1, refused: 1 })
+        expect(usage.byKind.announcement).toEqual({ sent: 1, refused: 0 })
     })
 
     it('sendEmail throws EmailLimitError and does not call the provider when refused', async () => {
@@ -97,7 +97,7 @@ describe('email gate', () => {
             now: new Date('2027-01-15T09:00:00Z'),
             doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'setInterval', 'queueMicrotask'],
         })
-        await gate.sendEmail('trending', {
+        await gate.sendEmail('announcement', {
             to: 'a@example.com',
             subject: 'Hi',
             html: '<p>Hi</p>',

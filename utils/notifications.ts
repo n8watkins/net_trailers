@@ -15,6 +15,7 @@ import {
     CreateNotificationRequest,
     NotificationStats,
     NOTIFICATION_CONSTRAINTS,
+    NOTIFICATION_TYPES,
 } from '../types/notifications'
 import { PaginatedResult, createPaginatedResult } from '../types/pagination'
 
@@ -171,6 +172,12 @@ export async function deleteAllNotifications(_userId: string): Promise<void> {
     }
 }
 
+function countByType(list: Notification[]): NotificationStats['byType'] {
+    return Object.fromEntries(
+        NOTIFICATION_TYPES.map((type) => [type, list.filter((n) => n.type === type).length])
+    ) as NotificationStats['byType']
+}
+
 /**
  * Compute notification statistics from a local list of notifications.
  * (Previously this made a separate Firestore query; now derived client-side.)
@@ -183,14 +190,7 @@ export async function getNotificationStats(userId: string): Promise<Notification
         return {
             total: list.length,
             unread: list.filter((n) => !n.isRead).length,
-            byType: {
-                collection_update: list.filter((n) => n.type === 'collection_update').length,
-                new_release: list.filter((n) => n.type === 'new_release').length,
-                trending_update: list.filter((n) => n.type === 'trending_update').length,
-                system: list.filter((n) => n.type === 'system').length,
-                ranking_comment: list.filter((n) => n.type === 'ranking_comment').length,
-                ranking_like: list.filter((n) => n.type === 'ranking_like').length,
-            },
+            byType: countByType(list),
             mostRecent: list.length > 0 ? list[0] : undefined,
         }
     } catch (error) {
@@ -198,14 +198,7 @@ export async function getNotificationStats(userId: string): Promise<Notification
         return {
             total: 0,
             unread: 0,
-            byType: {
-                collection_update: 0,
-                new_release: 0,
-                trending_update: 0,
-                system: 0,
-                ranking_comment: 0,
-                ranking_like: 0,
-            },
+            byType: countByType([]),
         }
     }
 }

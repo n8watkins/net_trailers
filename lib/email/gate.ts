@@ -32,17 +32,9 @@ import { oneClickUnsubscribeUrl } from './brand'
 import { EMAIL_FROM, emailBinding } from './cloudflare'
 import { signInEmail } from './templates'
 
-export type EmailKind =
-    'sign-in' | 'forum-reply' | 'social-digest' | 'trending' | 'announcement' | 'custom'
+export type EmailKind = 'sign-in' | 'announcement' | 'custom'
 
-export const EMAIL_KINDS: EmailKind[] = [
-    'sign-in',
-    'forum-reply',
-    'social-digest',
-    'trending',
-    'announcement',
-    'custom',
-]
+export const EMAIL_KINDS: EmailKind[] = ['sign-in', 'announcement', 'custom']
 
 /** Emails the whole site may send per UTC day. */
 export function emailDailyCap(): number {

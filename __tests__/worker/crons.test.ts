@@ -63,13 +63,12 @@ describe('wrangler.jsonc', () => {
 })
 
 describe('Cron Triggers', () => {
-    it('run the three crons at the schedules Vercel used', () => {
+    it('run the two crons at the schedules Vercel used', () => {
         // The schedules the Vercel project ran (vercel.json, removed at the
         // cutover); weekdays are named because Cloudflare counts from 1 = Sunday.
         const fromVercel = {
             '0 2 * * MON': '/api/cron/update-trending',
             '0 2 * * SUN': '/api/cron/refresh-collection-cache',
-            '0 2 * * WED': '/api/cron/social-digest',
         }
         expect(CRON_ROUTES).toEqual(fromVercel)
         expect([...wrangler().triggers.crons].sort()).toEqual(Object.keys(CRON_ROUTES).sort())
@@ -79,7 +78,7 @@ describe('Cron Triggers', () => {
         expect(wrangler().vars.CRONS_ENABLED).toBe('true')
         const next = app()
         expect(
-            await runCron(next, '0 2 * * WED', env({ CRONS_ENABLED: 'false' }), ctx)
+            await runCron(next, '0 2 * * MON', env({ CRONS_ENABLED: 'false' }), ctx)
         ).toHaveProperty('skipped')
         expect(next.fetch).not.toHaveBeenCalled()
     })
