@@ -2,7 +2,7 @@
 import { devLog } from '../../utils/debugLogger'
 
 import React, { useState } from 'react'
-import { BellIcon, EnvelopeIcon } from '@heroicons/react/24/outline'
+import { BellIcon, ComputerDesktopIcon } from '@heroicons/react/24/outline'
 import { NotificationPreferences } from '../../types/notifications'
 import { useToast } from '../../hooks/useToast'
 import useAuth from '../../hooks/useAuth'
@@ -133,7 +133,8 @@ const NotificationsSection: React.FC<NotificationsSectionProps> = ({
             <div className="mb-6">
                 <h2 className="text-2xl font-bold text-white mb-2">Notifications</h2>
                 <p className="text-[#b3b3b3]">
-                    Manage how you receive notifications about new content and updates
+                    Manage the notifications you see in the app about new content, updates and
+                    activity on your posts
                 </p>
             </div>
 
@@ -282,6 +283,35 @@ const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                                 )}
                         </div>
 
+                        {/* Likes, comments and replies */}
+                        <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                                <label className="block text-sm font-medium text-[#e5e5e5] mb-1">
+                                    Likes, Comments and Replies
+                                </label>
+                                <p className="text-sm text-[#b3b3b3]">
+                                    Get notified in the app when someone likes or comments on your
+                                    rankings, or likes or replies to your forum posts
+                                </p>
+                            </div>
+                            <label className="relative inline-flex items-center cursor-pointer ml-4">
+                                <input
+                                    type="checkbox"
+                                    checked={notifications.types.social ?? true}
+                                    onChange={(e) =>
+                                        onNotificationsChange({
+                                            types: {
+                                                ...notifications.types,
+                                                social: e.target.checked,
+                                            },
+                                        })
+                                    }
+                                    className="sr-only peer"
+                                />
+                                <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500"></div>
+                            </label>
+                        </div>
+
                         {/* System Notifications */}
                         <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -315,7 +345,7 @@ const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 {/* Delivery Methods */}
                 <div>
                     <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
-                        <EnvelopeIcon className="w-5 h-5 mr-2" />
+                        <ComputerDesktopIcon className="w-5 h-5 mr-2" />
                         Delivery Methods
                     </h3>
                     <div className="space-y-6 bg-[#0a0a0a] rounded-lg border border-[#313131] p-6">
@@ -340,85 +370,6 @@ const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                                 />
                                 <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500"></div>
                             </label>
-                        </div>
-
-                        {/* Email Notifications */}
-                        <div className="space-y-4">
-                            <div className="flex items-start justify-between">
-                                <div className="flex-1">
-                                    <label className="block text-sm font-medium text-[#e5e5e5] mb-1">
-                                        Email Notifications
-                                    </label>
-                                    <p className="text-sm text-[#b3b3b3]">
-                                        Receive branded emails for important updates and activity
-                                    </p>
-                                    {notifications.email && (
-                                        <ul className="text-xs text-[#999] mt-2 space-y-1 list-disc list-inside">
-                                            <li>Collection updates (new content added)</li>
-                                            <li>Ranking comments and replies</li>
-                                            <li>Weekly digest (what's new this week)</li>
-                                        </ul>
-                                    )}
-                                </div>
-                                <label className="relative inline-flex items-center cursor-pointer ml-4">
-                                    <input
-                                        type="checkbox"
-                                        checked={notifications.email}
-                                        onChange={(e) =>
-                                            onNotificationsChange({ email: e.target.checked })
-                                        }
-                                        className="sr-only peer"
-                                    />
-                                    <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500"></div>
-                                </label>
-                            </div>
-
-                            {/* Email Digest Frequency */}
-                            {notifications.email && (
-                                <div className="pt-4 border-t border-[#313131]">
-                                    <label className="block text-sm font-medium text-[#e5e5e5] mb-3">
-                                        Weekly Digest
-                                    </label>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <button
-                                            onClick={() =>
-                                                onNotificationsChange({ emailDigest: 'weekly' })
-                                            }
-                                            className={`px-4 py-2 rounded-lg border transition-all duration-200 ${
-                                                notifications.emailDigest === 'weekly'
-                                                    ? 'border-brand-500 bg-brand-500/10 text-white'
-                                                    : 'border-[#313131] bg-[#1a1a1a] text-[#b3b3b3] hover:bg-[#2a2a2a]'
-                                            }`}
-                                        >
-                                            <div className="text-sm font-medium">Weekly</div>
-                                            <div className="text-xs opacity-75 mt-1">
-                                                Sundays at 6 PM
-                                            </div>
-                                        </button>
-                                        <button
-                                            onClick={() =>
-                                                onNotificationsChange({ emailDigest: 'never' })
-                                            }
-                                            className={`px-4 py-2 rounded-lg border transition-all duration-200 ${
-                                                notifications.emailDigest === 'never'
-                                                    ? 'border-brand-500 bg-brand-500/10 text-white'
-                                                    : 'border-[#313131] bg-[#1a1a1a] text-[#b3b3b3] hover:bg-[#2a2a2a]'
-                                            }`}
-                                        >
-                                            <div className="text-sm font-medium">Off</div>
-                                            <div className="text-xs opacity-75 mt-1">
-                                                No digest emails
-                                            </div>
-                                        </button>
-                                    </div>
-                                    <p className="text-xs text-[#808080] mt-3">
-                                        Weekly digests include trending content, your stats, and
-                                        collection updates
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* Email testing moved to Debug Console (Alt+Shift+Q → Email Testing) */}
                         </div>
                     </div>
                 </div>

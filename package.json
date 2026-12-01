@@ -26,7 +26,6 @@
         "test:coverage": "jest --coverage",
         "test:ci": "jest --ci --coverage --watchAll=false",
         "test:cron": "node scripts/test-cron.js",
-        "test:weekly-digest": "npx tsx scripts/test-weekly-digest.ts",
         "analyze": "ANALYZE=true npm run build",
         "db:generate": "drizzle-kit generate",
         "db:push": "drizzle-kit push",

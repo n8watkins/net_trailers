@@ -9,7 +9,6 @@ import {
     ChevronRightIcon,
     TrashIcon,
     CircleStackIcon,
-    EnvelopeIcon,
     ClockIcon,
     BellAlertIcon,
 } from '@heroicons/react/24/outline'
@@ -57,7 +56,7 @@ interface CategoryState {
     cron: boolean
 }
 
-type DebugCategory = 'sync' | 'ui' | 'features' | 'data' | 'email' | 'cron'
+type DebugCategory = 'sync' | 'ui' | 'features' | 'data' | 'cron'
 
 // Static color map for Tailwind - dynamic class names don't work with Tailwind's purge
 const COLOR_CLASSES: Record<string, { enabled: string; disabled: string }> = {
@@ -387,7 +386,6 @@ export default function DebugControls() {
                     'showChildSafetyDebug',
                 ]
             case 'data':
-            case 'email':
             case 'cron':
                 // These categories don't have settings toggles, only action buttons
                 return []
@@ -535,13 +533,8 @@ export default function DebugControls() {
             }
 
             // Show detailed success message for cron jobs
-            if (
-                emailType.includes('Trending') ||
-                emailType.includes('Cache') ||
-                emailType.includes('Social')
-            ) {
+            if (emailType.includes('Trending') || emailType.includes('Cache')) {
                 const details: string[] = []
-                if (data.emailsSent !== undefined) details.push(`${data.emailsSent} emails sent`)
                 if (data.collectionsUpdated !== undefined)
                     details.push(`${data.collectionsUpdated} collections updated`)
                 if (data.notificationsCreated !== undefined)
@@ -551,9 +544,6 @@ export default function DebugControls() {
 
                 const detailsStr = details.length > 0 ? details.join(', ') : 'Completed'
                 showSuccess(`${emailType} complete! ${detailsStr}`)
-            } else if (emailType.includes('Digest')) {
-                const details = `${data.newItems || 0} new items, ${data.notifications || 0} notifications, ${data.emailsSent || 0} emails sent`
-                showSuccess(`${emailType} complete! ${details}`)
             } else {
                 showSuccess(`${emailType} sent to ${user.email}!`)
             }
@@ -859,74 +849,6 @@ export default function DebugControls() {
                             </>
                         )}
 
-                    {/* Email Testing Category - Only visible for admin users */}
-                    {showAllControls &&
-                        isAdmin &&
-                        renderCategory(
-                            'email',
-                            'Email Testing (Admin)',
-                            <EnvelopeIcon className="w-3.5 h-3.5 text-sky-500" />,
-                            <>
-                                {/* Trending Content Email */}
-                                <button
-                                    onClick={() =>
-                                        handleSendEmail('Trending', '/api/email/send-pilot', {
-                                            email: user?.email,
-                                            userName: user?.displayName || '',
-                                        })
-                                    }
-                                    disabled={sendingEmail !== null || !user?.email || !isAdmin}
-                                    className="flex items-center space-x-1 px-2 py-1 rounded transition-colors bg-sky-600/20 text-sky-400 border border-sky-500/30 hover:bg-sky-600/40 disabled:opacity-50 disabled:cursor-not-allowed"
-                                    title="Send trending content email (pilot template with top 5 movies + TV) - Admin only"
-                                >
-                                    <EnvelopeIcon className="w-3 h-3" />
-                                    <span className="text-xs">
-                                        {sendingEmail === 'Trending' ? 'Sending...' : 'Trending'}
-                                    </span>
-                                </button>
-
-                                {/* Weekly Digest - Real */}
-                                <button
-                                    onClick={() =>
-                                        handleSendEmail(
-                                            'Digest (Real)',
-                                            '/api/email/test-weekly-digest',
-                                            { demoMode: false }
-                                        )
-                                    }
-                                    disabled={sendingEmail !== null || !user?.email || !isAdmin}
-                                    className="flex items-center space-x-1 px-2 py-1 rounded transition-colors bg-purple-600/20 text-purple-400 border border-purple-500/30 hover:bg-purple-600/40 disabled:opacity-50 disabled:cursor-not-allowed"
-                                    title="Run weekly digest cron (real data comparison, only emails if new trending found) - Admin only"
-                                >
-                                    <EnvelopeIcon className="w-3 h-3" />
-                                    <span className="text-xs">
-                                        {sendingEmail === 'Digest (Real)' ? 'Running...' : 'Digest'}
-                                    </span>
-                                </button>
-
-                                {/* Weekly Digest - Demo */}
-                                <button
-                                    onClick={() =>
-                                        handleSendEmail(
-                                            'Digest (Demo)',
-                                            '/api/email/test-weekly-digest',
-                                            { demoMode: true }
-                                        )
-                                    }
-                                    disabled={sendingEmail !== null || !user?.email || !isAdmin}
-                                    className="flex items-center space-x-1 px-2 py-1 rounded transition-colors bg-pink-600/20 text-pink-400 border border-pink-500/30 hover:bg-pink-600/40 disabled:opacity-50 disabled:cursor-not-allowed"
-                                    title="Run weekly digest cron (demo mode - always finds new items and sends email) - Admin only"
-                                >
-                                    <EnvelopeIcon className="w-3 h-3" />
-                                    <span className="text-xs">
-                                        {sendingEmail === 'Digest (Demo)'
-                                            ? 'Running...'
-                                            : 'Demo Digest'}
-                                    </span>
-                                </button>
-                            </>
-                        )}
-
                     {/* Cron Jobs Category - Only visible for admin users */}
                     {showAllControls &&
                         isAdmin &&
@@ -1036,28 +958,6 @@ export default function DebugControls() {
                                         {sendingEmail === 'Cache (All)'
                                             ? 'Running...'
                                             : 'Cache (All)'}
-                                    </span>
-                                </button>
-
-                                {/* All Users Social Digest */}
-                                <button
-                                    onClick={() =>
-                                        handleSendEmail(
-                                            'Social (All)',
-                                            '/api/cron/social-digest',
-                                            { adminOnly: false },
-                                            'GET'
-                                        )
-                                    }
-                                    disabled={sendingEmail !== null || !isAdmin}
-                                    className="flex items-center space-x-1 px-2 py-1 rounded transition-colors bg-purple-600/20 text-purple-400 border border-purple-500/30 hover:bg-purple-600/40 disabled:opacity-50 disabled:cursor-not-allowed"
-                                    title="Run social digest for ALL users (production behavior - sends real notifications)"
-                                >
-                                    <ClockIcon className="w-3 h-3" />
-                                    <span className="text-xs">
-                                        {sendingEmail === 'Social (All)'
-                                            ? 'Running...'
-                                            : 'Social (All)'}
                                     </span>
                                 </button>
                             </>

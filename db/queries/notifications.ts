@@ -12,7 +12,7 @@
  *  - id, userId, type, title, message, isRead, createdAt → top-level columns
  *  - everything else (contentId, mediaType, collectionId, shareId, actionUrl,
  *    imageUrl, rankingId, rankingTitle, commenterName, commentText, commentId,
- *    isReply, parentCommentText, likerNames, emailSent, expiresAt) → `data` JSON
+ *    isReply, parentCommentText, likerNames, threadId, actorName, expiresAt) → `data` JSON
  */
 
 import { and, desc, eq, lt, sql } from 'drizzle-orm'
@@ -50,7 +50,8 @@ interface NotificationData {
     isReply?: boolean
     parentCommentText?: string
     likerNames?: string[]
-    emailSent?: boolean
+    threadId?: string
+    actorName?: string
 }
 
 /** Convert a raw DB row to the canonical Notification type used by the app. */
@@ -83,7 +84,8 @@ function rowToNotification(row: typeof notifications.$inferSelect): Notification
             parentCommentText: data.parentCommentText,
         }),
         ...(data.likerNames !== undefined && { likerNames: data.likerNames }),
-        ...(data.emailSent !== undefined && { emailSent: data.emailSent }),
+        ...(data.threadId !== undefined && { threadId: data.threadId }),
+        ...(data.actorName !== undefined && { actorName: data.actorName }),
     }
 }
 
@@ -165,6 +167,29 @@ export async function deleteAllNotificationsForUser(userId: string): Promise<voi
     await db.delete(notifications).where(eq(notifications.userId, userId))
 }
 
+/** Build the JSON `data` blob from the optional fields of a request. */
+function buildData(request: CreateNotificationRequest, now: number): NotificationData {
+    const expirationDays = request.expiresIn ?? NOTIFICATION_CONSTRAINTS.DEFAULT_EXPIRATION_DAYS
+    const data: NotificationData = { expiresAt: now + expirationDays * 24 * 60 * 60 * 1000 }
+    if (request.contentId !== undefined) data.contentId = request.contentId
+    if (request.mediaType !== undefined) data.mediaType = request.mediaType
+    if (request.collectionId !== undefined) data.collectionId = request.collectionId
+    if (request.shareId !== undefined) data.shareId = request.shareId
+    if (request.actionUrl !== undefined) data.actionUrl = request.actionUrl
+    if (request.imageUrl !== undefined) data.imageUrl = request.imageUrl
+    if (request.rankingId !== undefined) data.rankingId = request.rankingId
+    if (request.rankingTitle !== undefined) data.rankingTitle = request.rankingTitle
+    if (request.commenterName !== undefined) data.commenterName = request.commenterName
+    if (request.commentText !== undefined) data.commentText = request.commentText
+    if (request.commentId !== undefined) data.commentId = request.commentId
+    if (request.isReply !== undefined) data.isReply = request.isReply
+    if (request.parentCommentText !== undefined) data.parentCommentText = request.parentCommentText
+    if (request.likerNames !== undefined) data.likerNames = request.likerNames
+    if (request.threadId !== undefined) data.threadId = request.threadId
+    if (request.actorName !== undefined) data.actorName = request.actorName
+    return data
+}
+
 /**
  * Create a notification for a user.
  *
@@ -184,18 +209,6 @@ export async function createNotification(
 ): Promise<Notification> {
     const now = Date.now()
 
-    const expirationDays = request.expiresIn ?? NOTIFICATION_CONSTRAINTS.DEFAULT_EXPIRATION_DAYS
-    const expiresAt = now + expirationDays * 24 * 60 * 60 * 1000
-
-    // Build the JSON data blob from optional fields
-    const data: NotificationData = { expiresAt }
-    if (request.contentId !== undefined) data.contentId = request.contentId
-    if (request.mediaType !== undefined) data.mediaType = request.mediaType
-    if (request.collectionId !== undefined) data.collectionId = request.collectionId
-    if (request.shareId !== undefined) data.shareId = request.shareId
-    if (request.actionUrl !== undefined) data.actionUrl = request.actionUrl
-    if (request.imageUrl !== undefined) data.imageUrl = request.imageUrl
-
     const [inserted] = await db
         .insert(notifications)
         .values({
@@ -205,7 +218,7 @@ export async function createNotification(
             message: request.message,
             isRead: false,
             createdAt: now,
-            data,
+            data: buildData(request, now),
         })
         .returning()
 
@@ -217,76 +230,43 @@ export async function createNotification(
     return rowToNotification(inserted)
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Cron helpers                                                               */
-/* -------------------------------------------------------------------------- */
-
 /**
- * List all notifications of the given type(s) whose `data.emailSent` field is
- * falsy and whose `createdAt` is on or after `sinceMs`.
+ * Create a notification with a caller-chosen, deterministic id, at most once.
  *
- * `emailSent` lives inside the JSON `data` column, so we use SQLite's
- * `json_extract` to filter it.  A missing key (NULL) is treated the same as
- * false - both mean "not yet sent".
- *
- * Used by the social-digest cron to find pending digest candidates.
- *
- * @param types    - Notification type strings to match (e.g. ['ranking_comment', 'ranking_like'])
- * @param sinceMs  - Epoch-ms lower bound for createdAt (inclusive)
+ * The id is the primary key, so the same id can never produce a second row, even
+ * from two requests at the same moment. Used for likes: liking, unliking and
+ * liking again by the same person must notify the owner once. Returns null when
+ * a notification with this id already exists (read, unread or not).
  */
-export async function listUnsentNotificationsByTypes(
-    types: string[],
-    sinceMs: number
-): Promise<Notification[]> {
-    if (types.length === 0) return []
+export async function createNotificationOnce(
+    userId: string,
+    id: string,
+    request: CreateNotificationRequest
+): Promise<Notification | null> {
+    const now = Date.now()
 
-    // Embed the type list as a sql`` template so Drizzle parameterises each
-    // value safely. We join them with commas inside a single sql expression.
-    const typeList = sql.join(
-        types.map((t) => sql`${t}`),
-        sql`, `
+    const [inserted] = await db
+        .insert(notifications)
+        .values({
+            id,
+            userId,
+            type: request.type,
+            title: request.title,
+            message: request.message,
+            isRead: false,
+            createdAt: now,
+            data: buildData(request, now),
+        })
+        .onConflictDoNothing()
+        .returning()
+
+    if (!inserted) return null
+
+    pruneOldNotifications(userId).catch((err) =>
+        console.error('[Notifications] Background cleanup failed:', err)
     )
 
-    const rows = await db
-        .select()
-        .from(notifications)
-        .where(
-            sql`${notifications.type} IN (${typeList})
-            AND ${notifications.createdAt} >= ${sinceMs}
-            AND (json_extract(${notifications.data}, '$.emailSent') IS NULL
-                 OR json_extract(${notifications.data}, '$.emailSent') = 0)`
-        )
-        .orderBy(desc(notifications.createdAt))
-
-    return rows.map(rowToNotification)
-}
-
-/**
- * Mark the `emailSent` flag inside the JSON `data` column to true for a list
- * of notification ids.
- *
- * Each row is updated individually because SQLite's `json_set` cannot be
- * applied in a single WHERE id IN (...) across rows without a subquery; a
- * loop of targeted updates is clearer and safe at the expected batch sizes
- * (tens to low hundreds of rows per weekly digest run).
- *
- * Used by the social-digest cron after a digest email is successfully sent.
- *
- * @param notificationIds - Array of notification ids to mark as sent
- */
-export async function markNotificationsEmailSent(notificationIds: string[]): Promise<void> {
-    if (notificationIds.length === 0) return
-
-    await Promise.all(
-        notificationIds.map((id) =>
-            db
-                .update(notifications)
-                .set({
-                    data: sql`json_set(COALESCE(${notifications.data}, '{}'), '$.emailSent', 1)`,
-                })
-                .where(eq(notifications.id, id))
-        )
-    )
+    return rowToNotification(inserted)
 }
 
 /**

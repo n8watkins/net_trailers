@@ -197,13 +197,13 @@ Live at **https://net-trailers.n8builds.dev**.
     - Trending updates (the weekly trending digest)
     - System announcements
     - Collection shares
-    - Ranking comments and likes
+    - Ranking comments and likes, and forum replies and likes, created in the app when it happens
 
 - **Features**
     - Mark as read (individual or bulk)
     - Auto-dismiss after 30 days
     - Click actions (navigate to content/collection)
-    - Weekly trending and social digest emails, for people who turned email on
+    - In-app only: the site sends no notification emails
 
 ### 👤 User Experience
 
@@ -386,7 +386,7 @@ _Experience all features or continue as guest to explore the platform_
 
 6. **Cron jobs** (optional locally)
 
-    The deployed Worker runs three Cron Triggers (`worker/crons.ts`, `wrangler.jsonc`), each calling its `/api/cron/*` route with `CRON_SECRET`: trending on Monday, the collection cache on Sunday and the social digest on Wednesday, all at 02:00 UTC.
+    The deployed Worker runs two Cron Triggers (`worker/crons.ts`, `wrangler.jsonc`), each calling its `/api/cron/*` route with `CRON_SECRET`: trending on Monday and the collection cache on Sunday, both at 02:00 UTC.
     They can also be run from the admin dashboard; DEPLOYMENT.md shows how to try them locally.
 
 7. **Run the development server**
@@ -598,11 +598,10 @@ See `docs/gemini-api-usage.md` for the routes and what each one sends.
 
 ### Scheduled jobs
 
-The Worker runs three Cron Triggers at 02:00 UTC (`wrangler.jsonc`, `worker/crons.ts`), each calling its `/api/cron/*` route with `CRON_SECRET`:
+The Worker runs two Cron Triggers at 02:00 UTC (`wrangler.jsonc`, `worker/crons.ts`), each calling its `/api/cron/*` route with `CRON_SECRET`:
 
-- Monday: `/api/cron/update-trending`, the weekly trending digest (email and in-app notification)
+- Monday: `/api/cron/update-trending`, the weekly trending digest (in-app notifications for people who turned trending updates on; no email)
 - Sunday: `/api/cron/refresh-collection-cache`, which refreshes the cached results of collections with actor or director filters and notifies owners about new titles
-- Wednesday: `/api/cron/social-digest`, one email per user with the week's comment and like notifications
 
 ## 🧪 Testing
 

@@ -41,6 +41,12 @@ export default function NotificationItem({ notification }: NotificationItemProps
         return 'Just now'
     }
 
+    const isSocial = (type: Notification['type']) =>
+        type === 'ranking_comment' ||
+        type === 'ranking_like' ||
+        type === 'forum_reply' ||
+        type === 'forum_like'
+
     // Check if notification is clickable (has content, action URL, or ranking)
     const isClickable =
         !!(notification.contentId && notification.mediaType) ||
@@ -118,6 +124,10 @@ export default function NotificationItem({ notification }: NotificationItemProps
                 return 'New Comment 💬'
             case 'ranking_like':
                 return 'New Likes ❤️'
+            case 'forum_reply':
+                return 'New Reply 💬'
+            case 'forum_like':
+                return 'New Like ❤️'
             default:
                 return 'Notification'
         }
@@ -125,9 +135,12 @@ export default function NotificationItem({ notification }: NotificationItemProps
 
     // Extract content title from notification title (remove prefix if present)
     const getContentTitle = () => {
-        // For social notifications, use the ranking title
+        // For social notifications, use the ranking or thread title
         if (notification.type === 'ranking_comment' || notification.type === 'ranking_like') {
             return notification.rankingTitle || notification.title || 'Your Ranking'
+        }
+        if (notification.type === 'forum_reply' || notification.type === 'forum_like') {
+            return notification.title || 'Your Post'
         }
 
         // Remove any category prefix from the title
@@ -152,6 +165,9 @@ export default function NotificationItem({ notification }: NotificationItemProps
 
     // Get social notification details
     const getSocialDetails = () => {
+        // Notifications made by the server carry their own sentence.
+        if (isSocial(notification.type) && notification.message) return null
+
         if (notification.type === 'ranking_comment') {
             const commenterName = notification.commenterName
             const commentText = notification.commentText

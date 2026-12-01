@@ -39,7 +39,6 @@ import { GET as jobsGET } from '@/app/api/admin/jobs/route'
 import { GET as filteredGET } from '@/app/api/admin/users/filtered/route'
 import { GET as usersGET } from '@/app/api/admin/users/route'
 import { GET as cacheCronGET } from '@/app/api/cron/refresh-collection-cache/route'
-import { GET as socialCronGET } from '@/app/api/cron/social-digest/route'
 import { GET as trendingCronGET } from '@/app/api/cron/update-trending/route'
 
 jest.mock('@/lib/email/cloudflare', () => ({
@@ -55,10 +54,7 @@ jest.mock('@/lib/email/email-service', () => ({
     EmailService: { sendAnnouncement: jest.fn(), sendCustomEmail: jest.fn() },
 }))
 jest.mock('@/lib/jobs/trendingDigest', () => ({
-    runTrendingDigest: jest.fn(async () => ({ emailsSent: 2, notificationsCreated: 6 })),
-}))
-jest.mock('@/lib/jobs/socialDigest', () => ({
-    runSocialDigest: jest.fn(async () => ({ emailsSent: 0 })),
+    runTrendingDigest: jest.fn(async () => ({ notificationsCreated: 6 })),
 }))
 jest.mock('@/lib/jobs/collectionCache', () => ({
     runCollectionCacheRefresh: jest.fn(async () => ({ collectionsUpdated: 0 })),
@@ -293,7 +289,6 @@ describe('the cron routes', () => {
     const crons = [
         ['update-trending', trendingCronGET],
         ['refresh-collection-cache', cacheCronGET],
-        ['social-digest', socialCronGET],
     ] as const
 
     it.each(crons)('%s ignores an admin session without CRON_SECRET', async (route, GET) => {

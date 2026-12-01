@@ -21,20 +21,18 @@ The costs that grow with accounts are guarded another way:
 
 ## Limits in code
 
-| Limit                                    | Default                                       | Environment variable                                    | Where                                        |
-| ---------------------------------------- | --------------------------------------------- | ------------------------------------------------------- | -------------------------------------------- |
-| Live AI calls per visitor per day        | 10                                            | `AI_DAILY_LIMIT_PER_VISITOR`                            | `lib/aiQuota.ts`                             |
-| Live AI calls site-wide per day          | 300                                           | `AI_DAILY_LIMIT_GLOBAL`                                 | `lib/aiQuota.ts`                             |
-| Emails site-wide per day                 | 200                                           | `EMAIL_DAILY_CAP`                                       | `lib/email/gate.ts`                          |
-| Emails site-wide per month               | 2,000                                         | `EMAIL_MONTHLY_CAP`                                     | `lib/email/gate.ts`                          |
-| Sign-in links per address per day        | 5                                             | `EMAIL_SIGNIN_PER_ADDRESS_DAILY`                        | `lib/email/signInLimits.ts`                  |
-| Sign-in links per IP per day             | 20                                            | `EMAIL_SIGNIN_PER_IP_DAILY`                             | `lib/email/signInLimits.ts`                  |
-| Forum reply emails per sender per day    | 10                                            | `EMAIL_FORUM_PER_SENDER_DAILY`                          | `lib/email/forumReply.ts`                    |
-| Forum reply emails per recipient per day | 5                                             | `EMAIL_FORUM_PER_RECIPIENT_DAILY`                       | `lib/email/forumReply.ts`                    |
-| Admin emails per admin per hour          | 100                                           | none (set in code)                                      | `app/api/admin/email/send/route.ts`          |
-| Admin emails per recipient per day       | 3                                             | none (set in code)                                      | `app/api/admin/email/send/route.ts`          |
-| Smart-search preview requests            | 60 per minute                                 | `SMART_PREVIEW_MAX_REQUESTS`, `SMART_PREVIEW_WINDOW_MS` | `app/api/smart-suggestions/preview/route.ts` |
-| Request body size                        | 1 MB, 500 KB for JSON, uploads 5 MB and a bit | none (set in code)                                      | `proxy.ts`                                   |
+| Limit                              | Default                                       | Environment variable                                    | Where                                        |
+| ---------------------------------- | --------------------------------------------- | ------------------------------------------------------- | -------------------------------------------- |
+| Live AI calls per visitor per day  | 10                                            | `AI_DAILY_LIMIT_PER_VISITOR`                            | `lib/aiQuota.ts`                             |
+| Live AI calls site-wide per day    | 300                                           | `AI_DAILY_LIMIT_GLOBAL`                                 | `lib/aiQuota.ts`                             |
+| Emails site-wide per day           | 200                                           | `EMAIL_DAILY_CAP`                                       | `lib/email/gate.ts`                          |
+| Emails site-wide per month         | 2,000                                         | `EMAIL_MONTHLY_CAP`                                     | `lib/email/gate.ts`                          |
+| Sign-in links per address per day  | 5                                             | `EMAIL_SIGNIN_PER_ADDRESS_DAILY`                        | `lib/email/signInLimits.ts`                  |
+| Sign-in links per IP per day       | 20                                            | `EMAIL_SIGNIN_PER_IP_DAILY`                             | `lib/email/signInLimits.ts`                  |
+| Admin emails per admin per hour    | 100                                           | none (set in code)                                      | `app/api/admin/email/send/route.ts`          |
+| Admin emails per recipient per day | 3                                             | none (set in code)                                      | `app/api/admin/email/send/route.ts`          |
+| Smart-search preview requests      | 60 per minute                                 | `SMART_PREVIEW_MAX_REQUESTS`, `SMART_PREVIEW_WINDOW_MS` | `app/api/smart-suggestions/preview/route.ts` |
+| Request body size                  | 1 MB, 500 KB for JSON, uploads 5 MB and a bit | none (set in code)                                      | `proxy.ts`                                   |
 
 How they work:
 
@@ -49,8 +47,10 @@ How they work:
 
 ## Scheduled jobs
 
-Three Cron Triggers run weekly at 02:00 UTC (`wrangler.jsonc`, `worker/crons.ts`): the trending digest on Monday, the collection cache refresh on Sunday and the social digest on Wednesday.
-The digest emails go through the email gate like any other, so they stop at the caps above.
+Two Cron Triggers run weekly at 02:00 UTC (`wrangler.jsonc`, `worker/crons.ts`): the trending digest on Monday and the collection cache refresh on Sunday.
+Neither sends email.
+The only emails the site sends by itself are sign-in links, and they go through the email gate, so they stop at the caps above.
+Likes, comments and replies create in-app notifications only (`lib/socialNotifications.ts`); the hourly limits on creating comments and replies bound how many.
 Notifications themselves are database rows; the browser checks for new ones every 2 minutes, backing off to 10, and not at all while the tab is hidden (`utils/notifications.ts`).
 
 ## Changing a limit

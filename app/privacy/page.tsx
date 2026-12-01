@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  * code changes what is stored or who receives it, update this page and the
  * date below (a literal, never the render date).
  */
-const LAST_UPDATED = 'November 25, 2026'
+const LAST_UPDATED = 'November 30, 2026'
 
 const ISSUES_URL = 'https://github.com/n8watkins/net_trailers/issues'
 
@@ -84,9 +84,9 @@ export default function PrivacyPage() {
                             <li>
                                 <strong>What you do in the app:</strong> your collections and lists,
                                 likes and hidden titles, watch history, settings and notification
-                                choices, profile, follows, shared collection links, rankings,
-                                comments, forum threads, replies, polls and votes, reports you send,
-                                and images you upload.
+                                choices, profile, shared collection links, rankings, comments, forum
+                                threads, replies, polls and votes, reports you send, and images you
+                                upload.
                             </li>
                             <li>
                                 <strong>Recommendation signals:</strong> which titles you open, add,
@@ -100,8 +100,11 @@ export default function PrivacyPage() {
                             </li>
                         </ul>
                         <p className="mb-4">
-                            Rankings, comments, forum posts, polls and public profiles are visible
-                            to other visitors. The rest is visible only to you.
+                            Public rankings, comments, forum posts and polls are visible to other
+                            visitors, with your display name. Your profile page shows nothing to
+                            others until you switch it on in your settings, where you choose which
+                            sections it shows: rankings, collections, liked titles, watch history,
+                            threads and polls. The rest is visible only to you.
                         </p>
 
                         <h3 className="text-xl font-semibold text-white mb-3">
@@ -303,8 +306,10 @@ export default function PrivacyPage() {
                             </li>
                             <li>
                                 <strong>Emails:</strong> sign-in emails are sent only when you ask
-                                for one. Other emails (such as reply notifications and digests)
-                                follow your notification settings and carry an unsubscribe link.
+                                for one. The site sends no automatic emails about activity: likes,
+                                comments, replies and trending updates appear as notifications in
+                                the app, which you can switch off in Settings. An announcement from
+                                the site owner, if one is ever sent, carries an unsubscribe link.
                             </li>
                             <li>
                                 <strong>Guest data:</strong> clear it from Settings or by clearing

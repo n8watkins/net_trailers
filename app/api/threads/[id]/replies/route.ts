@@ -7,9 +7,9 @@
  * Creating a reply also atomically bumps the thread's replyCount / lastReply
  * (handled inside createReply in the query layer).
  *
- * After a reply is stored, the person it answers may get an email, built on
- * the server from the stored reply (lib/email/forumReply.ts). The reply still
- * succeeds if the email fails.
+ * After a reply is stored, the person it answers and the thread's owner get an
+ * in-app notification (lib/socialNotifications.ts). No email is sent, and the
+ * reply still succeeds if the notification fails.
  */
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -18,8 +18,7 @@ import { getAuthorIdentity } from '@/db/queries/profiles'
 import { createReply, getReplyById, getThreadById, listReplies } from '@/db/queries/threads'
 import { withAuth } from '@/lib/auth-middleware'
 import { consumeLimits, tooManyRequests } from '@/lib/durableLimit'
-import { notifyReply } from '@/lib/email/forumReply'
-import { requestOrigin } from '@/lib/requestOrigin'
+import { notifyThreadReply } from '@/lib/socialNotifications'
 import { ownUploads } from '@/lib/uploads'
 
 interface RouteContext {
@@ -106,11 +105,7 @@ export const POST = withAuth(
             images: ownUploads(images, userId),
         })
 
-        try {
-            await notifyReply(reply.id, userId, await requestOrigin())
-        } catch (error) {
-            console.error('[threads/replies] reply notification failed:', error)
-        }
+        await notifyThreadReply(userId, reply)
 
         return NextResponse.json({ success: true, reply }, { status: 201 })
     }

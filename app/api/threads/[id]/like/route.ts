@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 import { withAuth } from '@/lib/auth-middleware'
 import { hasLikedThread, likeThread, unlikeThread } from '@/db/queries/threads'
+import { notifyThreadLike } from '@/lib/socialNotifications'
 
 interface RouteContext {
     params: Promise<{ id: string }>
@@ -30,6 +31,8 @@ export const POST = withAuth(
         const alreadyLiked = await hasLikedThread(userId, threadId)
         if (!alreadyLiked) {
             await likeThread(userId, threadId)
+            // In-app notification for the thread's owner; never fails the like.
+            await notifyThreadLike(userId, threadId)
         }
 
         return NextResponse.json({ success: true, liked: true })

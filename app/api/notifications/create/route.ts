@@ -77,7 +77,10 @@ export const POST = withAuth(async (request: NextRequest, userId: string) => {
         ...(b.mediaType === 'movie' || b.mediaType === 'tv' ? { mediaType: b.mediaType } : {}),
         ...(typeof b.collectionId === 'string' && { collectionId: b.collectionId }),
         ...(typeof b.shareId === 'string' && { shareId: b.shareId }),
-        ...(typeof b.actionUrl === 'string' && { actionUrl: b.actionUrl }),
+        // Only an address inside the site: the bell navigates to it when clicked.
+        ...(typeof b.actionUrl === 'string' &&
+            b.actionUrl.startsWith('/') &&
+            !b.actionUrl.startsWith('//') && { actionUrl: b.actionUrl }),
         ...(typeof b.imageUrl === 'string' && { imageUrl: b.imageUrl }),
         ...(typeof b.expiresIn === 'number' && { expiresIn: b.expiresIn }),
     }

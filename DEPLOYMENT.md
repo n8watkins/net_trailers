@@ -36,16 +36,15 @@ The old Vercel address, https://net-trailers.vercel.app, now redirects to the ne
 
 ## Cron Triggers
 
-The three Vercel crons are Cron Triggers with the same times (`worker/crons.ts`), each calling its `/api/cron/*` route in-process with `Authorization: Bearer $CRON_SECRET`:
+The two crons are Cron Triggers with the same times as the Vercel ones had (`worker/crons.ts`), each calling its `/api/cron/*` route in-process with `Authorization: Bearer $CRON_SECRET`:
 
 | Route                                | Vercel      | Worker        |
 | ------------------------------------ | ----------- | ------------- |
 | `/api/cron/update-trending`          | `0 2 * * 1` | `0 2 * * MON` |
 | `/api/cron/refresh-collection-cache` | `0 2 * * 0` | `0 2 * * SUN` |
-| `/api/cron/social-digest`            | `0 2 * * 3` | `0 2 * * WED` |
 
 Weekdays are named because Cloudflare counts them from 1 = Sunday, so Vercel's numbers would run a day early or be refused.
-They run while the `CRONS_ENABLED` var is `"true"`, and do nothing otherwise; never run them on two platforms against the same database, or the social digest emails people twice.
+They run while the `CRONS_ENABLED` var is `"true"`, and do nothing otherwise; never run them on two platforms against the same database, or people get the same notifications twice.
 Set it to `"true"` in `wrangler.jsonc` in the same change that turns off the Vercel project.
 
 ## Configuration
@@ -70,7 +69,8 @@ After changing bindings in `wrangler.jsonc`, run `npm run cf-typegen` (CI checks
 
 ## Email
 
-Every email (sign-in links, digests, forum replies, admin email) goes through Cloudflare Email Service: the `send_email` binding `EMAIL` in `wrangler.jsonc`, from `net-trailers@n8builds.dev` (the `EMAIL_FROM` var), with the display name "NetTrailers".
+The site sends no automatic email except the sign-in link; the admin composer sends only what an admin writes.
+Every email (sign-in links and admin email) goes through Cloudflare Email Service: the `send_email` binding `EMAIL` in `wrangler.jsonc`, from `net-trailers@n8builds.dev` (the `EMAIL_FROM` var), with the display name "NetTrailers".
 `n8builds.dev` is onboarded for sending (`npx wrangler email sending list`), so there is no API key, and the binding may send from that one address only (`allowed_sender_addresses`).
 Any address on an onboarded domain can send without further setup, so changing the sender is a `wrangler.jsonc` change alone.
 Replies to the sender address are not routed anywhere unless an Email Routing rule is added for it.
