@@ -4,6 +4,119 @@
   "repository": "n8watkins/net_trailers",
   "releases": [
     {
+      "version": "1.9.0",
+      "tag": "v1.9.0",
+      "date": "2026-11-30",
+      "time": "2026-12-01T03:31:12Z",
+      "url": "https://github.com/n8watkins/net_trailers/releases/tag/v1.9.0",
+      "previous": "v1.8.0",
+      "summary": "In-app notifications, reporting, private profiles by default, and email is now only for signing in.",
+      "breaking": false,
+      "notes": [
+        {
+          "section": "new",
+          "type": "feat",
+          "scope": "profile",
+          "text": "A new account's profile is private until its owner makes it public",
+          "breaking": false,
+          "pr": 125,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/125",
+          "commit": "c284672876157c4ffb58e86bd33007bb0aa7b353",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/c284672876157c4ffb58e86bd33007bb0aa7b353"
+        },
+        {
+          "section": "new",
+          "type": "feat",
+          "scope": "notifications",
+          "text": "Get notified in the app when someone likes or replies to your posts",
+          "breaking": false,
+          "pr": 134,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/134",
+          "commit": "c11fe7bd1844d9f458cdeb563bd4004cc0c040a3",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/c11fe7bd1844d9f458cdeb563bd4004cc0c040a3"
+        },
+        {
+          "section": "new",
+          "type": "feat",
+          "scope": "community",
+          "text": "Report a thread, reply or poll, and admins can act on reports",
+          "breaking": false,
+          "pr": 138,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/138",
+          "commit": "06ebab358cbc212a8765a4f08ef0011e93c381cc",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/06ebab358cbc212a8765a4f08ef0011e93c381cc"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "community",
+          "text": "Profile, thread and poll links no longer dead-end",
+          "breaking": false,
+          "pr": 121,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/121",
+          "commit": "43a424862adb6a9e9b15e9550d044b988d50f9be",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/43a424862adb6a9e9b15e9550d044b988d50f9be"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "a11y",
+          "text": "Keyboard users can open cards and images, and dialogs trap focus and have names",
+          "breaking": false,
+          "pr": 129,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/129",
+          "commit": "67c36a32e84e0bd4a36d455024be45e7449f5c3b",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/67c36a32e84e0bd4a36d455024be45e7449f5c3b"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "ui",
+          "text": "Ranking cards show the author's full name when there is room, and a shared collection's tab shows its name",
+          "breaking": false,
+          "pr": null,
+          "prUrl": null,
+          "commit": "425640e26abdd9a65d8f47a6287c425c99407280",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/425640e26abdd9a65d8f47a6287c425c99407280"
+        },
+        {
+          "section": "fixed",
+          "type": "fix",
+          "scope": "community",
+          "text": "Deleting a thread or reply also deletes its uploaded images",
+          "breaking": false,
+          "pr": 141,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/141",
+          "commit": "80da1f6a2445871cacb4e3af359539ceb64ae7ea",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/80da1f6a2445871cacb4e3af359539ceb64ae7ea"
+        },
+        {
+          "section": "safer",
+          "type": "security",
+          "scope": "api",
+          "text": "A profile you switch off is now fully hidden, and uploads and new posts have sensible hourly limits",
+          "breaking": false,
+          "pr": null,
+          "prUrl": null,
+          "commit": "67547bd32bf9ba8f7cae541def8d4b0168b200b3",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/67547bd32bf9ba8f7cae541def8d4b0168b200b3"
+        },
+        {
+          "section": "faster",
+          "type": "perf",
+          "scope": "cache",
+          "text": "Repeat visits and catalogue pages load faster from browser and server caches",
+          "breaking": false,
+          "pr": 122,
+          "prUrl": "https://github.com/n8watkins/net_trailers/pull/122",
+          "commit": "5d23aab35c41f351d368264d84e00ed6476e429a",
+          "commitUrl": "https://github.com/n8watkins/net_trailers/commit/5d23aab35c41f351d368264d84e00ed6476e429a"
+        }
+      ],
+      "source": "release",
+      "unattributed": 0
+    },
+    {
       "version": "1.8.0",
       "tag": "v1.8.0",
       "date": "2026-11-30",
