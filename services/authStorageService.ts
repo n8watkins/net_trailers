@@ -1,7 +1,7 @@
 import { Content } from '../typings'
 import { UserPreferences, defaultAuthSession } from '../types/shared'
 import { authenticatedFetch } from '../lib/authenticatedFetch'
-import { authLog, authError, authWarn } from '../utils/debugLogger'
+import { authError, authWarn } from '../utils/debugLogger'
 import { CHILD_SAFETY_KEPT_FIELD } from '../lib/childSafetyKept'
 import type { SaveResult } from './storageAdapter'
 
@@ -52,7 +52,6 @@ export class AuthStorageService {
                 const json = await res.json()
                 const data = (json.preferences ?? defaultPreferences()) as AuthPreferences
                 userDataCache.set(userId, { data, timestamp: Date.now() })
-                authLog('✅ [AuthStorageService] Loaded preferences for:', userId)
                 return data
             } catch (error) {
                 authWarn(
@@ -93,7 +92,6 @@ export class AuthStorageService {
                 },
                 timestamp: Date.now(),
             })
-            authLog('✅ [AuthStorageService] Saved preferences for:', userId)
             return { childSafetyKept }
         } catch (error) {
             authError('Failed to save user preferences:', error)
@@ -111,7 +109,6 @@ export class AuthStorageService {
             const json = await res.json()
             const data = (json.preferences ?? defaultPreferences()) as AuthPreferences
             userDataCache.set(userId, { data, timestamp: Date.now() })
-            authLog(`🧹 User data cleared for ${userId}`)
             return data
         } catch (error) {
             authError('Failed to clear user data:', error)
@@ -129,7 +126,6 @@ export class AuthStorageService {
     static async deleteUserAccount(userId: string): Promise<void> {
         await this.clearUserData(userId)
         userDataCache.delete(userId)
-        authLog(`🗑️ User data permanently cleared for ${userId}`)
     }
 
     // Check if user has stored data

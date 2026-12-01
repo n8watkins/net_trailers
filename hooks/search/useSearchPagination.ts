@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react'
 import type { Content } from '../../typings'
 import type { SearchFilters } from '../../stores/searchStore'
-import { guestLog, guestError } from '../../utils/debugLogger'
+import { guestError } from '../../utils/debugLogger'
 import { applyFilters } from './useSearchFilters'
 
 // TMDB hard limit: 500 pages maximum (10,000 results)
@@ -84,12 +84,6 @@ export function useSearchPagination({
                 const targetPages = Math.min(maxPages, calculatedPages, TMDB_MAX_PAGE)
 
                 const logPrefix = loadAll ? '[LoadAll]' : '[QuickSearch]'
-                guestLog(`${logPrefix} Loading additional pages:`, {
-                    totalResults,
-                    calculatedPages,
-                    targetPages,
-                    startPage: currentPageNum,
-                })
 
                 // Load pages until we hit a limit
                 while (
@@ -115,7 +109,6 @@ export function useSearchPagination({
 
                     // Short-circuit if API returns no results
                     if (!data.results || data.results.length === 0) {
-                        guestLog(`${logPrefix} No more results at page`, currentPageNum)
                         break
                     }
 
@@ -124,25 +117,12 @@ export function useSearchPagination({
 
                     // Short-circuit if we got fewer than 20 results (last page)
                     if (data.results.length < RESULTS_PER_PAGE) {
-                        guestLog(
-                            `${logPrefix} Received partial page, stopping at page`,
-                            currentPageNum - 1
-                        )
                         break
                     }
                 }
 
                 // Stopping at maxPages or TMDB's 500-page cap is normal paging, not a
                 // failure: only a failed request marks the results as incomplete.
-
-                guestLog(
-                    `${logPrefix} Loaded`,
-                    allResults.length,
-                    'total results across',
-                    currentPageNum - currentPage - 1,
-                    'pages',
-                    wasTruncated ? '(TRUNCATED)' : ''
-                )
 
                 const filtered = await applyFilters(allResults, filters)
 

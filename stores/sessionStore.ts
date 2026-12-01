@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { SessionStorageService } from '../services/sessionStorageService'
 import { GuestStorageService } from '../services/guestStorageService'
-import { sessionLog } from '../utils/debugLogger'
 import { SessionType } from '../types/shared'
 
 export interface SessionState {
@@ -62,7 +61,6 @@ export const useSessionStore = create<SessionStore>((set) => ({
         })
         // Initialize session isolation service
         SessionStorageService.initializeSession(guestId, 'guest')
-        sessionLog('🎯 [SessionStore] Guest session initialized:', guestId)
     },
 
     /**
@@ -92,8 +90,6 @@ export const useSessionStore = create<SessionStore>((set) => ({
 
         // lastLoginAt/lastActive is stamped server-side when preferences are
         // saved (db/queries/userPreferences); no separate write needed here.
-
-        sessionLog('🎯 [SessionStore] Auth session initialized:', userId)
     },
 
     switchToGuest: () => {
@@ -105,7 +101,6 @@ export const useSessionStore = create<SessionStore>((set) => ({
             isTransitioning: false,
             migrationAvailable: false,
         })
-        sessionLog('🔄 [SessionStore] Switched to guest session:', guestId)
     },
 
     switchToAuth: (userId: string) => {
@@ -115,7 +110,6 @@ export const useSessionStore = create<SessionStore>((set) => ({
             isTransitioning: false,
             migrationAvailable: false,
         })
-        sessionLog('🔄 [SessionStore] Switched to auth session:', userId)
     },
 
     setMigrationAvailable: (available: boolean | ((prev: boolean) => boolean)) => {

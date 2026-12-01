@@ -1,6 +1,5 @@
 'use client'
 import ErrorNote from '@/components/common/ErrorNote'
-import { uiLog } from '../../utils/debugLogger'
 
 import React, { useState, useEffect } from 'react'
 import { SparklesIcon, PencilIcon, ArrowPathIcon, XMarkIcon } from '@heroicons/react/24/outline'
@@ -72,9 +71,7 @@ export function WizardStep3NamePreview({
 
     // Sync preview content to form data whenever it changes
     useEffect(() => {
-        uiLog('WizardStep3 - previewContent changed:', previewContent.length, 'items')
         if (previewContent.length > 0) {
-            uiLog('WizardStep3 - calling onChange with previewContent')
             onChange({ previewContent })
         }
     }, [previewContent])

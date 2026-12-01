@@ -13,7 +13,7 @@
  * - Cache expires after 7 days of inactivity
  */
 
-import { authLog, authError } from './debugLogger'
+import { authError } from './debugLogger'
 
 const AUTH_CACHE_KEY = 'nettrailer_auth_cache'
 const CACHE_EXPIRY_DAYS = 7
@@ -131,7 +131,6 @@ export function cacheAuthState(
             photoURL: userData?.photoURL,
         }
         localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(cache))
-        authLog('[AuthCache] Cached auth state for user:', userId)
     } catch (error) {
         authError('[AuthCache] Error caching auth state:', error)
     }
@@ -145,7 +144,6 @@ export function clearAuthCache(): void {
 
     try {
         localStorage.removeItem(AUTH_CACHE_KEY)
-        authLog('[AuthCache] Cleared auth cache')
     } catch (error) {
         authError('[AuthCache] Error clearing cache:', error)
     }

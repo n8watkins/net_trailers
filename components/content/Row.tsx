@@ -5,7 +5,6 @@ import { InformationCircleIcon } from '@heroicons/react/24/outline'
 import ContentCard from '../common/ContentCard'
 import { filterDislikedContent } from '../../utils/contentFilter'
 import { contentKey } from '../../utils/homeRowDedupe'
-import { uiLog, uiWarn } from '../../utils/debugLogger'
 import { Collection } from '../../types/collections'
 import CollectionEditorModal from '../modals/CollectionEditorModal'
 import SystemRecommendationEditorModal from '../modals/SystemRecommendationEditorModal'
@@ -21,11 +20,6 @@ const SYSTEM_RECOMMENDATION_IDS: SystemRecommendationId[] = [
     'recommended-for-you',
     'trending-actors',
 ]
-
-// Helper for infinite scroll logging with emoji prefix
-const debugLog = (emoji: string, message: string, data?: unknown): void => {
-    uiLog(`${emoji} [Infinite Row Loading] ${message}`, data || '')
-}
 
 interface Props {
     title: string | React.ReactNode
@@ -117,11 +111,6 @@ function Row({
 
     // Update allContent when initial content changes
     useEffect(() => {
-        debugLog('🔄', `Content initialized: ${title}`, {
-            initialContentCount: content.length,
-            hasApiEndpoint: !!apiEndpoint,
-            apiEndpoint,
-        })
         setAllContent(content)
         setCurrentPage(1)
         setHasMore(true)
@@ -137,27 +126,11 @@ function Row({
 
     // Load next page of content
     const loadMoreContent = useCallback(async () => {
-        if (!apiEndpoint) {
-            uiLog('⚠️ [Infinite Row Loading] No API endpoint configured for:', title)
-            return
-        }
+        if (!apiEndpoint) return
 
-        if (isLoading) {
-            uiLog('⏳ [Infinite Row Loading] Already loading, skipping:', title)
-            return
-        }
+        if (isLoading) return
 
-        if (!hasMore) {
-            uiLog('✅ [Infinite Row Loading] No more content available for:', title)
-            return
-        }
-
-        uiLog('🚀 [Infinite Row Loading] Loading next page:', {
-            title,
-            currentPage,
-            nextPage: currentPage + 1,
-            apiEndpoint,
-        })
+        if (!hasMore) return
 
         setIsLoading(true)
         try {
@@ -178,8 +151,6 @@ function Row({
                     url += `&exclude=${excludeIds.join(',')}`
                 }
             }
-
-            uiLog('📡 [Infinite Row Loading] Fetching:', url)
 
             const response = await fetch(url, fetchOptions)
 
@@ -203,10 +174,6 @@ function Row({
                         1000 * Math.pow(2, retryCountRef.current - 1),
                         5000
                     )
-                    uiWarn(
-                        `⚠️ [Infinite Row Loading] Transient error (${response.status}), retry ${retryCountRef.current}/3 after ${backoffDelay}ms:`,
-                        title
-                    )
                     setTimeout(() => loadMoreContent(), backoffDelay)
                     return
                 }
@@ -222,26 +189,11 @@ function Row({
             const data = await response.json()
             const newContent = data.results || []
 
-            uiLog('📦 [Infinite Row Loading] Received data:', {
-                title,
-                newContentCount: newContent.length,
-                totalPages: data.total_pages,
-                currentPage: data.page,
-            })
-
             // Only stop if we've truly run out of content
             // Don't stop on first empty page - might just be duplicates filtered out
+            // (an empty page short of total_pages can be due to filtering: carry on)
             if (currentPage + 1 >= (data.total_pages || 1)) {
-                uiLog('🏁 [Infinite Row Loading] Reached total_pages limit for:', title)
                 setHasMore(false)
-            } else if (newContent.length === 0) {
-                // Empty page but haven't hit total_pages limit
-                // This could be due to filtering - log but continue
-                debugLog('⚠️', `Page ${currentPage + 1} returned 0 items (might be filtered)`, {
-                    title,
-                    currentPage: currentPage + 1,
-                    totalPages: data.total_pages,
-                })
             }
 
             // Deduplicate by id and media_type to prevent duplicate items
@@ -249,13 +201,6 @@ function Row({
             const filtered = newContent.filter(
                 (item: Content) => !existing.has(`${item.media_type}-${item.id}`)
             )
-
-            uiLog('✨ [Infinite Row Loading] Processing new content:', {
-                title,
-                previousCount: allContent.length,
-                newUniqueItems: filtered.length,
-                totalCount: allContent.length + filtered.length,
-            })
 
             // Handle duplicate-only pages intelligently
             if (filtered.length === 0) {
@@ -265,36 +210,17 @@ function Row({
                     '/recommendations/personalized'
                 )
 
-                debugLog(
-                    '⚠️',
-                    `Page ${currentPage + 1} all duplicates (${consecutiveDuplicatesRef.current}${isRecommendationsEndpoint ? '' : '/5'})`,
-                    { title, pageReturned: newContent.length }
-                )
-
                 // Special case: Recommendations endpoint never stops on duplicates alone
                 // It passes exclude IDs to the API, which has fallback content (trending)
                 // So we keep trying indefinitely - only stop if we hit total_pages limit
                 if (isRecommendationsEndpoint) {
                     // Check if we've hit the actual page limit
                     if (currentPage + 1 >= (data.total_pages || 1)) {
-                        debugLog('🏁', 'Stopping: Reached total_pages limit', {
-                            title,
-                            currentPage: currentPage + 1,
-                            totalPages: data.total_pages,
-                        })
                         setHasMore(false)
                         return
                     }
 
                     // Otherwise keep trying - the API will eventually return trending/fallback
-                    debugLog(
-                        '♾️',
-                        `Recommendations: Keep trying despite duplicates (${consecutiveDuplicatesRef.current} so far)`,
-                        {
-                            title,
-                            nextPage: currentPage + 2,
-                        }
-                    )
                     setCurrentPage((prev) => prev + 1)
                     return
                 }
@@ -304,46 +230,26 @@ function Row({
                     consecutiveDuplicatesRef.current >= 5 ||
                     currentPage + 1 >= (data.total_pages || 1)
                 ) {
-                    debugLog('🏁', 'Stopping: Multiple duplicate pages or reached end', {
-                        title,
-                        consecutiveDuplicates: consecutiveDuplicatesRef.current,
-                        currentPage: currentPage + 1,
-                        totalPages: data.total_pages,
-                    })
                     setHasMore(false)
                     return
                 }
 
                 // Skip this duplicate page and increment to try the next one
-                debugLog('⏭️', `Skipping duplicate page, will try page ${currentPage + 2}`, {
-                    title,
-                })
                 setCurrentPage((prev) => prev + 1)
                 return // Intersection Observer will trigger loadMoreContent again
             }
 
             // Reset counter on successful page with unique content
-            if (consecutiveDuplicatesRef.current > 0) {
-                debugLog('🔄', 'Resetting duplicate counter after finding unique content', {
-                    title,
-                    previousCount: consecutiveDuplicatesRef.current,
-                })
-                consecutiveDuplicatesRef.current = 0
-            }
+            consecutiveDuplicatesRef.current = 0
 
             // Update content and increment page only if we have unique items
             setAllContent((prev) => [...prev, ...filtered])
             setCurrentPage((prev) => prev + 1)
-        } catch (error) {
+        } catch {
             // FIX: Network errors are transient - retry up to 3 times
             if (retryCountRef.current < 3) {
                 retryCountRef.current += 1
                 const backoffDelay = Math.min(1000 * Math.pow(2, retryCountRef.current - 1), 5000)
-                uiWarn(
-                    `⚠️ [Infinite Row Loading] Network error, retry ${retryCountRef.current}/3 after ${backoffDelay}ms:`,
-                    title,
-                    error
-                )
                 setTimeout(() => loadMoreContent(), backoffDelay)
                 return
             }
@@ -357,45 +263,21 @@ function Row({
 
     // Detect when user scrolls near the end
     const handleScroll = useCallback(() => {
-        if (!rowRef.current) {
-            uiLog('⚠️ [Infinite Row Loading] No rowRef for:', title)
-            return
-        }
+        if (!rowRef.current) return
 
-        if (!apiEndpoint) {
-            uiLog('⚠️ [Infinite Row Loading] No API endpoint for scroll detection:', title)
-            return
-        }
+        if (!apiEndpoint) return
 
-        if (isLoadingRef.current) {
-            uiLog('⏳ [Infinite Row Loading] Loading in progress, skipping scroll check:', title)
-            return
-        }
+        if (isLoadingRef.current) return
 
-        if (!hasMoreRef.current) {
-            uiLog('✅ [Infinite Row Loading] No more content, skipping scroll check:', title)
-            return
-        }
+        if (!hasMoreRef.current) return
 
         const { scrollLeft, scrollWidth, clientWidth } = rowRef.current
         const scrollPercentage = (scrollLeft + clientWidth) / scrollWidth
         const remainingScroll = scrollWidth - (scrollLeft + clientWidth)
 
-        uiLog('👁️ [Infinite Row Loading] Scroll detected:', {
-            title,
-            scrollLeft,
-            scrollWidth,
-            clientWidth,
-            scrollPercentage: (scrollPercentage * 100).toFixed(1) + '%',
-            remainingScroll: remainingScroll + 'px',
-            threshold: '60% or < 500px remaining',
-            willLoad: scrollPercentage > 0.6 || remainingScroll < 500,
-        })
-
         // Load more when 60% scrolled OR less than 500px remaining
         // This ensures loading even with small amounts of content
         if (scrollPercentage > 0.6 || remainingScroll < 500) {
-            uiLog('🎯 [Infinite Row Loading] Threshold reached! Triggering load for:', title)
             loadMoreContent()
         }
     }, [apiEndpoint, isLoading, hasMore, loadMoreContent, title])
@@ -404,50 +286,26 @@ function Row({
     useEffect(() => {
         const currentRow = rowRef.current
         if (currentRow) {
-            uiLog('👂 [Infinite Row Loading] Attaching scroll listener for:', title)
             currentRow.addEventListener('scroll', handleScroll)
             return () => {
-                uiLog('🔇 [Infinite Row Loading] Removing scroll listener for:', title)
                 currentRow.removeEventListener('scroll', handleScroll)
             }
-        } else {
-            uiLog('⚠️ [Infinite Row Loading] No row element to attach listener:', title)
         }
     }, [handleScroll, title])
 
     // Intersection Observer for sentinel element (primary detection method)
     useEffect(() => {
-        if (!apiEndpoint) {
-            uiLog('⚠️ [Infinite Row Loading] No API endpoint for Intersection Observer:', title)
-            return
-        }
+        if (!apiEndpoint) return
 
         const sentinel = sentinelRef.current
         const row = rowRef.current
 
-        if (!sentinel || !row) {
-            uiLog('⚠️ [Infinite Row Loading] Missing sentinel or row element:', title)
-            return
-        }
-
-        uiLog('🔭 [Infinite Row Loading] Setting up Intersection Observer for:', title)
+        if (!sentinel || !row) return
 
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
-                    uiLog('👁️ [Infinite Row Loading] Observer callback triggered:', {
-                        title,
-                        isIntersecting: entry.isIntersecting,
-                        intersectionRatio: entry.intersectionRatio,
-                        isLoading,
-                        hasMore,
-                    })
-
                     if (entry.isIntersecting && !isLoadingRef.current && hasMoreRef.current) {
-                        uiLog(
-                            '🎯 [Infinite Row Loading] Observer detected sentinel! Loading more:',
-                            title
-                        )
                         loadMoreContent()
                     }
                 })
@@ -460,10 +318,8 @@ function Row({
         )
 
         observer.observe(sentinel)
-        uiLog('✅ [Infinite Row Loading] Observer attached to sentinel for:', title)
 
         return () => {
-            uiLog('🔇 [Infinite Row Loading] Removing Intersection Observer for:', title)
             observer.disconnect()
         }
     }, [apiEndpoint, loadMoreContent, isLoading, hasMore, title])
@@ -474,11 +330,6 @@ function Row({
     }
 
     const handleClick = (direction: string) => {
-        uiLog('🖱️ [Infinite Row Loading] Chevron clicked:', {
-            title,
-            direction,
-        })
-
         setIsMoved(true)
         if (rowRef.current && rowRef.current.children.length > 0) {
             const { scrollLeft, clientWidth } = rowRef.current
@@ -488,15 +339,6 @@ function Row({
             const scrollTo =
                 direction === 'left' ? scrollLeft - scrollDistance : scrollLeft + scrollDistance
 
-            uiLog('📐 [Infinite Row Loading] Chevron scroll calculation:', {
-                title,
-                direction,
-                scrollLeft,
-                clientWidth,
-                scrollDistance,
-                scrollTo,
-            })
-
             rowRef.current.scrollTo({
                 left: scrollTo,
                 behavior: 'smooth',
@@ -505,17 +347,11 @@ function Row({
             // Check if we need to load more after scrolling right
             // We check multiple times to catch the scroll position after animation
             if (direction === 'right') {
-                uiLog(
-                    '⏰ [Infinite Row Loading] Scheduling scroll checks after right chevron click:',
-                    title
-                )
                 // Check at different intervals to catch when scroll animation completes
                 setTimeout(() => {
-                    uiLog('⏰ [Infinite Row Loading] Running scheduled check #1 (500ms):', title)
                     handleScroll()
                 }, 500)
                 setTimeout(() => {
-                    uiLog('⏰ [Infinite Row Loading] Running scheduled check #2 (1000ms):', title)
                     handleScroll()
                 }, 1000)
             }

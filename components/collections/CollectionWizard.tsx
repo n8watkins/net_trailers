@@ -1,5 +1,4 @@
 'use client'
-import { uiLog } from '../../utils/debugLogger'
 
 import React, { useState } from 'react'
 import { CheckIcon } from '@heroicons/react/24/outline'
@@ -71,25 +70,12 @@ export function CollectionWizard({
     // Update form data
     const updateFormData = (updates: Partial<CustomRowFormData>) => {
         setFormData((prev) => {
-            const updated = { ...prev, ...updates }
-            uiLog(
-                'updateFormData - updating:',
-                Object.keys(updates),
-                'new previewContent length:',
-                updated.previewContent?.length || 0
-            )
-            return updated
+            return { ...prev, ...updates }
         })
     }
 
     // Handle final creation
     const handleCreate = async () => {
-        uiLog('handleCreate - formData before onComplete:', {
-            name: formData.name,
-            genres: formData.genres,
-            previewContentLength: formData.previewContent?.length || 0,
-            hasPreviewContent: !!formData.previewContent,
-        })
         setIsLoading(true)
         try {
             await onComplete(formData)

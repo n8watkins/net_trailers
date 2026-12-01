@@ -5,7 +5,6 @@ import { useSessionData } from './useSessionData'
 import { authenticatedFetch } from '@/lib/authenticatedFetch'
 import type { Content } from '@/typings'
 import type { InteractionType, InteractionSource } from '@/types/interactions'
-import { trackingLog } from '@/utils/debugLogger'
 
 /**
  * Helper that converts a Content object into the minimal fields the
@@ -70,18 +69,10 @@ export function useInteractionTracking() {
             }
         ): Promise<void> => {
             // Skip tracking for guest users (no server session)
-            if (sessionType !== 'authenticated') {
-                trackingLog('[Tracking] Skipping interaction (guest mode or no user ID)')
-                return
-            }
+            if (sessionType !== 'authenticated') return
 
             // Skip tracking if user has disabled recommendation improvements
-            if (!improveRecommendations) {
-                trackingLog(
-                    '[Tracking] Skipping interaction (user disabled recommendation improvements)'
-                )
-                return
-            }
+            if (!improveRecommendations) return
 
             try {
                 const payload = buildInteractionPayload(content, interactionType, options)
@@ -91,8 +82,6 @@ export function useInteractionTracking() {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload),
                 })
-
-                trackingLog(`[Tracking] Logged ${interactionType} for content ${content.id}`)
             } catch (error) {
                 // Fail silently - don't disrupt user experience
                 console.error('[Tracking] Failed to log interaction:', error)

@@ -1,6 +1,6 @@
 import { Content } from '../typings'
 import { UserPreferences } from '../types/shared'
-import { guestLog, guestError } from '../utils/debugLogger'
+import { guestError } from '../utils/debugLogger'
 import { StorageQuotaManager } from '../utils/storageQuota'
 
 // Type alias for backward compatibility
@@ -49,10 +49,7 @@ export class GuestStorageService {
 
     // Load guest data
     static loadGuestData(guestId: string): GuestPreferences {
-        guestLog('🔍 [GuestStorageService] loadGuestData called:', { guestId })
-
         if (typeof window === 'undefined') {
-            guestLog('⚠️ [GuestStorageService] SSR environment, returning defaults')
             return this.getDefaultPreferences()
         }
 
@@ -63,27 +60,11 @@ export class GuestStorageService {
             const storageKey = this.getStorageKey(guestId)
             const data = localStorage.getItem(storageKey)
 
-            guestLog('🔍 [GuestStorageService] Reading from localStorage:', {
-                key: storageKey,
-                hasData: !!data,
-                dataLength: data?.length || 0,
-            })
-
             if (!data) {
-                guestLog('⚠️ [GuestStorageService] No data found, returning defaults')
                 return this.getDefaultPreferences()
             }
 
             const parsedData = JSON.parse(data) as GuestPreferences
-
-            guestLog('✅ [GuestStorageService] Successfully loaded data:', {
-                watchlistCount: parsedData.defaultWatchlist?.length || 0,
-                likedCount: parsedData.likedMovies?.length || 0,
-                hiddenCount: parsedData.hiddenMovies?.length || 0,
-                autoMute: parsedData.autoMute,
-                defaultVolume: parsedData.defaultVolume,
-                childSafetyMode: parsedData.childSafetyMode,
-            })
 
             // NEW SCHEMA - No migration needed
             return {
@@ -111,26 +92,13 @@ export class GuestStorageService {
         Object.keys(localStorage).forEach((key) => {
             if (key.startsWith('nettrailer_guest_data_') && !key.includes('_v2_')) {
                 localStorage.removeItem(key)
-                guestLog('🧹 Cleared old v1 guest data:', key)
             }
         })
     }
 
     // Save guest data
     static saveGuestData(guestId: string, preferences: GuestPreferences): void {
-        guestLog('💾 [GuestStorageService] saveGuestData called:', {
-            guestId,
-            preferences: {
-                watchlistCount: preferences.defaultWatchlist?.length || 0,
-                likedCount: preferences.likedMovies?.length || 0,
-                autoMute: preferences.autoMute,
-                defaultVolume: preferences.defaultVolume,
-                childSafetyMode: preferences.childSafetyMode,
-            },
-        })
-
         if (typeof window === 'undefined') {
-            guestLog('⚠️ [GuestStorageService] SSR environment, cannot save')
             return
         }
 
@@ -149,26 +117,9 @@ export class GuestStorageService {
                 throw new Error('Storage quota exceeded')
             }
 
-            guestLog('✅ [GuestStorageService] Successfully saved to localStorage:', {
-                key: storageKey,
-                dataSize: jsonData.length,
-                saved: {
-                    autoMute: dataToSave.autoMute,
-                    defaultVolume: dataToSave.defaultVolume,
-                    childSafetyMode: dataToSave.childSafetyMode,
-                },
-            })
-
             // Verify it was saved correctly
             const verification = localStorage.getItem(storageKey)
-            if (verification) {
-                const parsed = JSON.parse(verification)
-                guestLog('✅ [GuestStorageService] Verification - data in localStorage:', {
-                    autoMute: parsed.autoMute,
-                    defaultVolume: parsed.defaultVolume,
-                    childSafetyMode: parsed.childSafetyMode,
-                })
-            } else {
+            if (!verification) {
                 guestError(
                     '❌ [GuestStorageService] Verification FAILED - data not in localStorage!'
                 )
@@ -377,7 +328,6 @@ export class GuestStorageService {
     static clearCurrentGuestData(guestId: string): GuestPreferences {
         const defaultPrefs = this.getDefaultPreferences()
         this.saveGuestData(guestId, defaultPrefs)
-        guestLog(`🧹 Guest data cleared for ${guestId}`)
         return defaultPrefs
     }
 
@@ -432,9 +382,6 @@ export class GuestStorageService {
     ): boolean {
         try {
             this.saveGuestData(guestId, exportedData.data)
-            guestLog(
-                `📥 Guest data imported for ${guestId} from export dated ${exportedData.exportDate}`
-            )
             return true
         } catch (error) {
             guestError('Failed to import guest data:', error)

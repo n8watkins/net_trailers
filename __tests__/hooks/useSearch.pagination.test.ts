@@ -64,11 +64,8 @@ jest.mock('../../hooks/useChildSafety', () => ({
 
 // Mock debug logger
 jest.mock('../../utils/debugLogger', () => ({
-    guestLog: jest.fn(),
     guestError: jest.fn(),
-    authLog: jest.fn(),
     authError: jest.fn(),
-    sessionLog: jest.fn(),
     sessionError: jest.fn(),
 }))
 
