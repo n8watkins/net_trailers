@@ -75,12 +75,23 @@ Now the deploy workflow copies each build's `/_next/static` files to the cache b
 Evidence: the first deploy with the fix (#162 itself) was red once, as expected, because the version it replaced had no fallback; the next one (#161) passed with 0 files failing, 2 answered from R2, converged in 31 seconds, and files only the previous build had still answered 200 with `X-NetTrailers-Static: r2`.
 Nothing deletes from R2: the prefix grows by at most about 6 MB a deploy, and a lifecycle rule is the owner's to add.
 
-Open after this:
+Settled the same day:
 
 - Dependabot: the owner chose to keep auto-merge and slow it down ("slow dependabot", 2026-12-01).
   `.release.json` now has `"autoMerge": { "patchWaitDays": 7, "minorWaitDays": 14 }`; the auto-merge job reads it from `main` on each run, so no workflow file changed.
   release-kit has no monthly option, and Dependabot still opens its grouped pull request weekly.
-- Leftovers an agent can take, none urgent: the gated per-area helpers in `utils/debugLogger.ts` (`authLog`, `sessionLog` and the like, called from about 50 files) can no longer be switched on by anything; the person and genre pages render a second title window next to the global one (`app/person/[id]/PersonClient.tsx`, `app/genres/[type]/[id]/GenreClient.tsx`); `components/modals/list-selection/CreateListSection.tsx` still has a blue button where the site uses red.
+- Three cleanup leftovers, done in #165 after the owner said "Address it":
+  the person and genre pages no longer render a second title window next to the global one (the live genre page had two windows before and one after; `__tests__/components/singleTitleWindow.test.ts` keeps it in one place);
+  "New Collection" in the list picker and seven other solid blue main action buttons use the site's red (icon-only buttons, switches, selected states and the movie and TV chips keep their colours);
+  the per-area log helpers in `utils/debugLogger.ts` that nothing could switch on are gone, with about 200 calls across 28 files.
+  `utils/childSafetyDebug.ts` stays: `app/api/genres/[type]/[id]/route.ts` still imports it, although its calls can never print on the server.
+- The sign-in email was confirmed by the owner with a real sign-in after #157, and he closed the Sentry projects.
+- **v2.0.0 was released on 2026-12-01** (the owner asked for that number), with everything above.
+  The agent ran `npm run release -- major --push --yes --summary "..."`; release-kit opened the release pull request (#166), waited for the required checks, merged it and pushed the tag, and the Release workflow published it.
+
+One thing to watch: `e2e/signed-in.spec.ts` "creates a collection and adds a title to it" failed once in a local run of the whole end-to-end suite (the collection came back with 12 titles and without the one removed and added again) and passed three times in a row when rerun alone, and in CI.
+The save queue in `stores/createUserStore.ts` (`saveToStorage`) was not changed by the cleanup, so this looks like an old timing problem that shows only under load, in the test or in the app.
+It was not chased further; if it shows up in CI, start with whether the last save can still be in flight when the test leaves the page.
 
 ### Final review on 2026-12-01
 
@@ -202,15 +213,15 @@ Follow-ups an agent can take:
 Smaller findings not yet fixed:
 
 - 5 search tests are skipped (`__tests__/hooks/useSearch.pagination.test.ts`: fetching every page of a long result), and the seed script has no tests.
-- Dependabot's `cross-spawn` update (#144) is open and waits for its 3 days.
+- Dependabot's `cross-spawn` update (#144) is open and waits for its 14 days (until 2026-12-15).
 - `utils/recommendations/interactionAggregator.ts` labels genres as `Genre <id>` instead of their names.
 
 ### Status
 
 - The site is up; the home page answered in about 1 second.
-- The latest release is v1.9.0 (2026-11-30), with everything from the audit and the owner's decisions of that day.
-  The fixes of the final review on 2026-12-01 are merged and live but not in a release yet; the next release is the owner's to ask for.
-- Before it came v1.8.0 (2026-11-30), published by the Release workflow after the owner pushed the tag.
+- The latest release is v2.0.0 (2026-12-01): collection sharing, the final review's fixes, the slimming and the deploy fix.
+- Before it came v1.9.0 (2026-11-30), with everything from the audit and the owner's decisions of that day.
+- Before that came v1.8.0 (2026-11-30), published by the Release workflow after the owner pushed the tag.
   Its notes leave out the #106 line (problem 2), removed with the owner's approval before the release pull request (#118).
 - `main` is green.
   One Dependabot alert is open, for `cross-spawn` (development only), and closes when #144 merges; there are no open secret scanning alerts, and `npm audit --omit=dev` reports nothing.
@@ -290,9 +301,9 @@ The owner gave standing permission on 2026-11-29 to delete old branches (merged,
 
 ### Next steps in order
 
-v1.9.0 is the published release; everything done on 2026-12-01 (the final review's fixes, the slimming, collection sharing and the deploy fix) is on `main` and live but not in a release, and nothing is in progress.
-The next release is the owner's to ask for.
-The portfolio session (`n8builds-bf`) was told about v1.8.0 on 2026-11-30 and owns how NetTrailers is written up there.
+v2.0.0 is the published release and holds everything on `main`; nothing is in progress.
+Cut the next release only when the owner asks for one.
+The portfolio session (`n8builds-bf`) was told about v1.8.0 on 2026-11-30 and owns how NetTrailers is written up there; it has not been told about v2.0.0.
 
 Every decision from the audit and the final review is made and built, and none is open.
 
