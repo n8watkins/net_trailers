@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0 - 2026-12-01
+
+Share a collection by link, a slimmer and faster-to-update site, and a round of fixes from a full security and code review.
+
+### New
+
+- You can share a collection by link from its page: anyone with the link sees its titles, and you can switch the link off or delete it at any time.
+
+### Fixed
+
+- Notification settings now list only the notifications the app sends, and the privacy page says what is recorded while you are signed in.
+- Profile settings now save for new accounts, Tab moves through a window opened from another window, and an author's name links to their profile only when it is public.
+- Pages keep working while a new version of the site is rolling out, and tabs left open across an update no longer lose their scripts.
+- Opening a title from a person or genre page no longer stacks two windows, and main action buttons are the site's red throughout.
+
 ## 1.9.0 - 2026-11-30
 
 In-app notifications, reporting, private profiles by default, and email is now only for signing in.
