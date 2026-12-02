@@ -208,7 +208,14 @@ Follow-ups an agent can take:
 - `cross-spawn` 7.0.6 (under eslint and jest, development only) has the advisory GHSA-ghv9-86vm-4v8m, a Windows-only issue, fixed in 7.1.0.
   The OSV check fails on it but does not gate merges.
   `npm update cross-spawn` would not move it on 2026-11-30 because the owner's npm setting holds back versions younger than 3 days (7.1.0 came out on 2026-11-28); do not bypass that, let Dependabot or a later `npm update cross-spawn --package-lock-only` pick it up.
-- The main checkout's `node_modules` still holds the removed packages until the next `npm ci`.
+- GitHub opened four more Dependabot alerts on 2026-12-01, after the final review: `ws` (high), `terser` (medium) and `minimatch` (high and medium).
+  #168 fixed what an update inside the parents' ranges could fix, in the lockfile only: `ws` 8.23.1 for `@libsql/client` and `jsdom`, and one `minimatch` (11.0.9) for everything.
+  Two have no fix yet and are dismissed as tolerable risk with a note naming the parent:
+    - `ws` 8.21.0 is pinned exactly by `miniflare` (through `wrangler`), the local simulator; its newest release still pins it.
+    - `terser` 5.46.0 is pinned by `@node-minify/terser` 10.5.0, which `@opennextjs/aws` 4.2.1 requires as `^10.5.0`; it is the build's minifier.
+  The OSV check keeps failing on that `ws` copy (and on `cross-spawn` until #144) and does not gate merges.
+  An `osv-scanner.toml` exception for it was tried and stopped by the permission classifier as a change to oversight; adding one needs the owner's word.
+  `npm audit --omit=dev` reports 7 findings, all through `wrangler` and `@opennextjs/cloudflare`; do not take its suggested `--force` downgrades.
 
 Smaller findings not yet fixed:
 
@@ -224,7 +231,9 @@ Smaller findings not yet fixed:
 - Before that came v1.8.0 (2026-11-30), published by the Release workflow after the owner pushed the tag.
   Its notes leave out the #106 line (problem 2), removed with the owner's approval before the release pull request (#118).
 - `main` is green.
-  One Dependabot alert is open, for `cross-spawn` (development only), and closes when #144 merges; there are no open secret scanning alerts, and `npm audit --omit=dev` reports nothing.
+  One Dependabot alert should be open, for `cross-spawn` (development only), and closes when #144 merges.
+  The two `minimatch` alerts were still listed open minutes after #168 merged and should close when GitHub rescans the lockfile, which holds only 11.0.9; check them.
+  There are no open secret scanning alerts.
 - `/api/health/ai` reports `ok`, so the Gemini key on the Worker works.
 - The TMDB API key has been replaced: the owner confirmed on 2026-11-29 that he recently changed it.
   The old key was public in `SECURITY_AUDIT.md` (an old audit file, since deleted) from 2025-11-09 until it was redacted on 2026-11-01 and is still in git history, so replacing it was the fix; nothing more is needed.
