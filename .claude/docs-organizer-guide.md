@@ -151,7 +151,7 @@ net_trailers/
 
 **CRITICAL**: CHANGELOG.md is written by release-kit, never by hand.
 
-- Each release (`npm run release`, or the weekly release train) adds a section built from the `feat`, `fix`, `perf` and `security` commits since the last one.
+- Each release (`npm run release`) adds a section built from the `feat`, `fix`, `perf` and `security` commits since the last one.
 - The `/changelog` page renders the file at build time (`app/changelog/parseChangelog.ts`).
 - To change what a release says, write a better commit subject or a `Release-note:` line in the commit body (RELEASING.md), not the file.
 - The hand-written notes below the release-kit sections are historical; leave them as they are.
