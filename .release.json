@@ -1,13 +1,6 @@
 {
   "versionFiles": [],
   "workflows": "package",
-  "train": {
-    "schedule": "0 16 * * 1",
-    "checks": [
-      "ci.yml",
-      "commits.yml"
-    ]
-  },
   "autoMerge": {
     "patchWaitDays": 7,
     "minorWaitDays": 14

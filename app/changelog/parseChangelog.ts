@@ -1,6 +1,6 @@
 /**
- * Reads CHANGELOG.md, which release-kit writes (npm run release, or the weekly
- * release train). Never edit that file by hand; see RELEASING.md.
+ * Reads CHANGELOG.md, which release-kit writes (npm run release).
+ * Never edit that file by hand; see RELEASING.md.
  *
  * Two kinds of entry live in it:
  * - release-kit releases, newest first:

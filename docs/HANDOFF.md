@@ -34,7 +34,7 @@ Where to read more:
   The wait applies to Dependabot's security updates too; merge one by hand to skip it.
   A pull request that updates `wrangler` is never merged by it: it gets the label "needs-review: held dependency" and waits for a person.
   A `wrangler` update also makes `worker/runtime.d.ts` stale, which fails the Cloudflare types check: run `npm ci` and `npm run cf-typegen` on the Dependabot branch and commit the file (done for #139).
-- Releases are cut by release-kit (`npm run release`, or the Monday release train); never edit `CHANGELOG.md`, bump versions or tag by hand.
+- Releases are cut by release-kit (`npm run release`, by hand; the Monday release train was removed on 2026-12-21); never edit `CHANGELOG.md`, bump versions or tag by hand.
   For v1.8.0 an agent's permissions denied the publishing steps and the owner ran them with the `!` prefix.
   For v1.9.0, after the owner said "you can cut the next release", the agent ran `npm run release -- --push --yes --summary "..."` and nothing was denied: release-kit opened the release pull request (#143), waited for the required checks, merged it and pushed the tag.
   Cut a release only when the owner asks for one.
