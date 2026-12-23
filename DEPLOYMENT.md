@@ -119,7 +119,7 @@ So every build's `/_next/static` files are also kept in R2, where any version ca
   A file R2 does not have gets the same plain 404 as before (`cheapAnswer` in `worker/edgeCache.ts`), and an R2 error is logged as `static_fallback_error` and also falls through to that 404.
 - Next names these files by their content (or puts them under a folder named by the build id), so one key never holds two different files.
 - The fallback reads only keys under `next-static/`, built from paths of plain file-name characters (letters, digits, `_`, `~`, `.`, `-`, and `/` between segments, never a `.` or `..` segment, never an encoded character).
-  OpenNext's own entries in that bucket (`incremental-cache/...`, which can hold rendered pages) are out of reach, and OpenNext never lists or prunes the bucket, so the two prefixes do not touch.
+  OpenNext's own entries in that bucket (`incremental-cache/...`, which can hold rendered pages) are out of reach, OpenNext never lists or prunes the bucket, and the cleanup below lists only `incremental-cache/`, so the two prefixes do not touch.
 - Only the build's `/_next/static` files are uploaded: never HTML, never anything from `public/`.
 
 The workflow keeps a list of the files already uploaded in the Actions cache (keys `next-static-uploaded-<run>`), so each deploy uploads only the files that are new to it, plus any it last uploaded more than 7 days ago (`REFRESH_DAYS` in `scripts/static-upload.ts`).
@@ -134,6 +134,13 @@ Make it well over 7 days plus the longest gap between deploys and how long a tab
 
 The known limit: the version that was live before this change has no fallback, so the first deploy of it was still exposed in the new-page, old-location direction (its pages are covered the other way).
 Every deploy after it is covered both ways, as long as the upload step worked.
+
+## Old builds' caches
+
+OpenNext keeps each build's cached pages and data in its own folder of the `net-trailers-opennext-cache` bucket (`incremental-cache/<build id>/`), and a Worker reads only its own build's.
+After the live check, the workflow removes all but the newest two folders (`scripts/prune-build-cache.ts`): the build just deployed, and the one `wrangler rollback` goes back to.
+It deletes nothing when the new build is not in the bucket or a file there is not in OpenNext's layout, it never lists `next-static/`, and a failure gives a warning without failing the deploy.
+After a rollback of more than one build, the first visits fill that build's cache again.
 
 ## After each deploy
 
