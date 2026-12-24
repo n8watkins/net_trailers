@@ -28,6 +28,7 @@ Where to read more:
   `feat` and `fix` subjects become the public changelog, so write them as patch notes for users.
 - CI (`.github/workflows/ci.yml`) runs type check, lint, Jest, the Worker build and its checks, and Playwright end-to-end tests.
   `Security scan` runs the OSV and secret checks.
+  All of CI runs on a pull request and on "Run workflow"; a push to `main` runs only type check, lint, Jest and the Cloudflare types check.
 - Every push to `main` deploys to production (`deploy.yml`), then checks the deployment.
 - Dependabot opens grouped update pull requests.
   `auto-merge.yml` merges a patch update once its pull request has been open 7 days and a minor update after 14 days, with checks passing (`.release.json` `autoMerge`, the owner's choice on 2026-12-01; the kit's defaults are 0 and 3).

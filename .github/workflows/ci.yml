@@ -1,5 +1,11 @@
 name: CI
 
+# A pull request and "Run workflow" run everything. A push to main runs only the
+# quick checks (lint, types, unit tests, Cloudflare types), which catch two pull
+# requests that pass alone and break together. The Worker build, its checks and
+# the browser tests already passed on the pull request, and Deploy builds the
+# Worker again.
+
 on:
     push:
         branches: [main]
@@ -47,14 +53,17 @@ jobs:
             # next build, turned into the Worker bundle by OpenNext, then a dry-run
             # deploy, so a change that breaks the Cloudflare build fails here.
             - name: Build
+              if: github.event_name != 'push'
               run: npm run build:worker
 
             # Serves the built Worker and sends it requests with a cookie, which
             # the edge cache never answers (scripts/check-worker.ts).
             - name: Built Worker answers requests with a cookie
+              if: github.event_name != 'push'
               run: npm run check:worker
 
             - name: Deploy dry run
+              if: github.event_name != 'push'
               run: npm run check:deploy
 
     # Signed-in flows in a real browser: email magic-link sign-in (test-mode
@@ -62,6 +71,7 @@ jobs:
     # sign-out. Uses a local libSQL file database and recorded TMDB fixtures, so
     # it needs no secrets.
     e2e:
+        if: github.event_name != 'push'
         runs-on: ubuntu-latest
         timeout-minutes: 25
         env:
